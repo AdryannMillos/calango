@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calango — protótipo</title>
+<meta name="claude:search" content="Protótipo 6 de um metroidvania souls-like 2D em que um calango nordestino de armadura de caixa de fósforo luta com um palito. São cinco salas pintadas e ligadas em laço: Terreiro, Lajedo, Lajedo alto, Boca da gruta e Salão das pinturas, onde a chefe Onça-Pintada salta da parede. Espinho que machuca tem ponta vermelha. Tem escalada com garras de lagartixa, ateliê para trocar roupa e arma, comparação com o protótipo 3, mapa em xilogravura de cordel e a cauda que fica para trás quando ele perde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Work+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--noite:#24140d;--tinta:#1b0f10;--creme:#f6e7cf;--palha:#dcc3a4;--amarelo:#f0c645;--vermelho:#b72d22;--azul:#2fc0d8;--painel:#331d13;--papel:#ead9b4;--letra:"Work Sans",system-ui,sans-serif;--titulo:Rye,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--noite);color:var(--creme);font:16px/1.6 var(--letra);overflow-x:clip}
+/*[oficina]*/
+.meio{max-width:1120px;margin:0 auto;padding:0 16px}
+/* o cabeçalho é o rótulo da caixa; a faixa embaixo é a lixa */
+header{background:repeating-conic-gradient(from 0deg at 50% 150%,#f0c645 0 5deg,#e9b73a 5deg 10deg);color:#6f1710;padding:20px 0 18px}
+h1{font:400 clamp(36px,6vw,52px)/1 var(--titulo);margin:0}
+header p{margin:8px 0 0;font-weight:600;text-wrap:balance}
+.lixa{height:16px;background-color:#4a2a22;background-image:radial-gradient(#2a1410 34%,transparent 38%),radial-gradient(#7a5040 26%,transparent 30%);background-size:5px 5px,7px 7px;background-position:0 0,3px 2px}
+main{padding:22px 0 56px}
+/*[/oficina]*/
+#jogo{position:relative;background:#0d0808;border:3px solid #120a06;border-radius:6px;box-shadow:0 0 0 3px var(--amarelo);overflow:hidden}
+#quadro{position:relative;width:100%;aspect-ratio:16/9;container-type:inline-size}
+#jogo:fullscreen{display:grid;place-items:center;border:0;border-radius:0;box-shadow:none}
+#jogo:fullscreen #quadro{width:min(100vw,177.78vh)}
+#c{display:block;width:100%;height:100%;outline:none}
+#c:focus-visible{outline:3px solid var(--azul);outline-offset:-3px}
+#hud{position:absolute;left:1.6cqw;right:1.6cqw;top:1.4cqw;display:none;justify-content:space-between;align-items:flex-start;pointer-events:none;font-weight:600;font-size:clamp(13px,1.75cqw,24px);line-height:1.2}
+#hud.on{display:flex}
+#hud.some{visibility:hidden}
+#hud .esq{display:grid;gap:clamp(3px,.6cqw,8px);justify-items:start}
+#vida,#quentura{display:flex}
+#vida{gap:clamp(1px,.35cqw,5px)}
+#vida i{height:clamp(26px,5cqw,68px);aspect-ratio:12/40;background:var(--i-palito) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+#vida i.gasto{background-image:var(--i-gasto);opacity:.8}
+#quentura{gap:clamp(1px,.25cqw,4px);padding:clamp(2px,.35cqw,5px);background:#4a2a22;border:1px solid var(--tinta);border-radius:3px}
+#quentura i{width:clamp(6px,1cqw,14px);height:clamp(7px,1cqw,14px);border-radius:2px;background:#2a1612}
+#quentura i.on{background:radial-gradient(circle at 50% 40%,#fff1c0,#ffb03a 45%,#e2561c)}
+#quentura i.sem{background:none;box-shadow:inset 0 0 0 1px #76503f}
+.ficha{display:flex;align-items:center;gap:.4em;background:rgba(27,15,16,.72);border-radius:99px;padding:.16em .75em .16em .3em;color:#fff1d6}
+.ficha i{height:1.5em;aspect-ratio:1;background:center/contain no-repeat}
+#rabo i{aspect-ratio:34/20;background-image:var(--i-cauda)}
+.linha{display:flex;gap:.4em;align-items:center}
+#temgarras{width:1.9em;height:1.9em;border-radius:50%;background:rgba(27,15,16,.72) var(--i-garras) center/76% no-repeat}
+#msg{position:absolute;left:50%;top:19%;transform:translateX(-50%);width:max-content;max-width:min(70%,44em);background:rgba(27,15,16,.88);border:2px solid var(--amarelo);border-radius:4px;padding:.45em .95em;font-size:clamp(13px,1.8cqw,22px);line-height:1.4;text-align:center;text-wrap:balance;opacity:0;transition:opacity .3s;pointer-events:none}
+#msg.on{opacity:1}
+#msg.grande{max-width:92%;background:none;border:0;font:400 clamp(26px,6cqw,76px)/1.05 var(--titulo);color:#fff4dc;text-shadow:0 2px 0 var(--tinta),0 0 18px rgba(20,8,8,.9)}
+#chefe{--v:100%;position:absolute;left:50%;bottom:3.2%;width:min(46%,640px);transform:translateX(-50%);display:none;justify-items:center;gap:.12em;pointer-events:none;font:400 clamp(14px,2.3cqw,30px)/1.15 var(--titulo);color:#fff4dc;text-shadow:0 2px 0 var(--tinta),0 0 10px rgba(20,8,8,.95)}
+#chefe.on{display:grid}
+#chefe span{position:relative;width:100%;height:clamp(10px,1.55cqw,20px);background:#2a1612;border:2px solid var(--tinta);border-radius:3px;box-shadow:0 0 0 1px var(--palha);overflow:hidden}
+#chefe i{position:absolute;inset:0 auto 0 0;width:var(--v);background:#f6d27a;transition:width .55s .18s}
+#chefe i+i{background:radial-gradient(circle at 5px 50%,#5a130c 1.6px,transparent 2.1px) 0 0/10px 100%,linear-gradient(#d8452f,#9c241a);transition:none}
+#hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:none;background:rgba(27,15,16,.82);border-radius:4px;padding:.2em .8em;font-size:clamp(13px,1.6cqw,20px);white-space:nowrap;pointer-events:none}
+#hint.on{display:block}
+#fala{position:absolute;left:4%;right:4%;bottom:4%;display:none;grid-template-columns:clamp(58px,15cqw,190px) 1fr;gap:0 clamp(10px,1.8cqw,24px);background:#f3e6c4;color:#2a1611;border:clamp(2px,.4cqw,5px) solid var(--tinta);border-radius:4px;cursor:pointer;text-align:left}
+#fala.on{display:grid}
+#fala.alto{bottom:auto;top:4%}
+#rosto{width:100%;height:100%;min-height:clamp(58px,15cqw,190px);object-fit:cover;display:block;border-right:clamp(2px,.4cqw,5px) solid var(--tinta)}
+#fala div{padding:clamp(6px,1.2cqw,16px) clamp(8px,1.6cqw,22px) clamp(4px,.8cqw,10px) 0;display:grid;grid-template-rows:auto 1fr auto}
+#quem{font:400 clamp(15px,2.2cqw,28px)/1.2 var(--titulo);color:#9c241a}
+#texto{white-space:pre-line;margin:.15em 0 0;font-size:clamp(13px,1.95cqw,25px);line-height:1.4}
+#fala small{font-size:clamp(13px,1.4cqw,17px);font-weight:600;text-align:right;color:#6b4430}
+#mapa{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.4em;background:#1a0f0b;padding:1.2%;cursor:pointer}
+#mapa.on{display:flex}
+#mc{flex:1;min-height:0;max-width:100%;object-fit:contain}
+#mapa p{margin:0;font-size:clamp(13px,1.5cqw,18px);color:var(--palha);text-align:center}
+#carrega{--p:0%;position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:18px;background:#0d0808;text-align:center}
+#carrega.on{display:grid}
+#carrega p{margin:0;font-weight:600;color:var(--palha)}
+.palito{position:relative;width:min(62cqw,520px);height:11px;border-radius:2px;background:linear-gradient(#f3dcae,#dcb87c 60%,#b98d55)}
+.palito::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(#4a3a34,#1c1210);border-radius:2px}
+.palito::after{content:"";position:absolute;left:var(--p);bottom:3px;width:22px;height:34px;margin-left:-11px;background:radial-gradient(ellipse 34% 40% at 50% 70%,#fff6d4,#ffcf4a 55%,transparent 60%),radial-gradient(ellipse 50% 50% at 50% 60%,#ff8a24,rgba(255,110,30,.5) 60%,transparent 72%);border-radius:50% 50% 46% 46%/68% 68% 32% 32%;transform-origin:50% 100%;animation:arde .22s infinite alternate}
+@keyframes arde{to{transform:scale(.88,1.1) rotate(4deg)}}
+#abre{position:absolute;inset:auto 0 0;display:grid;justify-items:center;padding:5cqw 16px clamp(8px,2.6cqw,34px);background:linear-gradient(transparent,rgba(20,9,8,.7))}
+button{font:inherit;cursor:pointer}
+#jogar{min-height:52px;padding:0 clamp(26px,4cqw,54px);font:400 clamp(24px,3.6cqw,44px)/1.2 var(--titulo);color:#7d1a12;background:var(--amarelo);border:3px solid var(--tinta);border-radius:5px;box-shadow:inset 0 0 0 3px #f0c645,inset 0 0 0 5px var(--vermelho),0 4px 0 var(--tinta)}
+#jogar:hover{background:#ffd95f}
+#jogar:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px #f0c645,inset 0 0 0 5px var(--vermelho),0 1px 0 var(--tinta)}
+:is(button,summary,a):focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+.pad{display:none;justify-content:space-between;align-items:flex-end;gap:10px;padding:14px 12px 16px;user-select:none;-webkit-user-select:none}
+.pad .dp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 1 150px;max-width:176px}
+.pad .act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:1 1 144px;max-width:210px}
+.pad button{min-width:44px;height:52px;border-radius:8px;border:2px solid #120a06;background:var(--painel);color:var(--creme);font:600 clamp(13px,3.7vw,15px) var(--letra);touch-action:none;padding:0}
+.pad button:active{background:var(--vermelho)}
+@media (pointer:coarse){.pad{display:flex}}
+/* celular deitado: a imagem ocupa a altura toda e os botões ficam por cima, nos cantos */
+@media (pointer:coarse) and (orientation:landscape){
+#quadro,#jogo:fullscreen #quadro{width:min(100%,177.78svh);margin:0 auto}
+.pad{position:absolute;inset:auto 0 0;padding:0 10px 10px;pointer-events:none}
+.pad button{pointer-events:auto;background:rgba(51,29,19,.6);border-color:rgba(246,231,207,.35);font-size:15px}
+.lendo .pad{visibility:hidden}
+}
+.pe{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:18px}
+.teclas{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:0;list-style:none;color:var(--palha)}
+.teclas.toque{display:none}
+@media (pointer:coarse){.teclas:not(.toque){display:none}.teclas.toque{display:flex}}
+kbd{font:600 14px var(--letra);background:#120a06;border:1px solid #6a4a35;border-bottom-width:3px;border-radius:4px;padding:1px 7px;color:var(--creme)}
+.botoes{display:flex;flex-wrap:wrap;gap:10px}
+#cheia,#ironca{min-height:44px;padding:0 18px;background:none;color:var(--creme);border:2px solid #7a5640;border-radius:6px;font-weight:600}
+#cheia:hover,#ironca:hover{border-color:var(--amarelo)}
+/*[oficina]*/
+h2{font:400 clamp(27px,4vw,36px)/1.1 var(--titulo);color:var(--amarelo);margin:52px 0 6px}
+h2+p{margin:0 0 18px;color:var(--palha);max-width:66ch}
+.bancada{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:22px;align-items:start}
+#mesa,#compara canvas,#inteiro{display:block;width:100%;height:auto;border-radius:5px}
+#mesa{background:#160d0b;border:3px solid #120a06}
+fieldset{border:0;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+fieldset:disabled{opacity:.4}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;font-size:16px;cursor:inherit}
+fieldset span{display:grid;place-items:center;min-height:44px;padding:0 13px;border:2px solid #6a4a35;border-radius:6px;background:var(--painel);font-size:15px;font-weight:600}
+fieldset label:hover span{border-color:var(--palha)}
+fieldset input:checked+span{background:var(--amarelo);border-color:var(--amarelo);color:#4a130c}
+fieldset input:focus-visible+span{outline:3px solid var(--azul);outline-offset:2px}
+#compara{--x:50%;position:relative;border:3px solid #120a06;border-radius:6px;overflow:hidden}
+#antes{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0);image-rendering:pixelated}
+#compara::after{content:"";position:absolute;top:0;bottom:0;left:var(--x);width:4px;margin-left:-2px;background:var(--amarelo);box-shadow:0 0 0 1px var(--tinta);pointer-events:none}
+#compara b{position:absolute;bottom:10px;padding:2px 10px;background:rgba(27,15,16,.82);border-radius:4px;font-size:15px;font-weight:600;pointer-events:none}
+#compara b:first-of-type{left:10px}#compara b:last-of-type{right:10px}
+#regua{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;font-size:16px}
+#compara:focus-within{outline:3px solid var(--azul);outline-offset:3px}
+summary{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid #7a5640;border-radius:6px;font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{border-color:var(--amarelo)}
+#inteiro{margin-top:14px}
+.fontes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px;margin:18px 0 0}
+.fontes dt{font-weight:600;color:#fff4e0}
+.fontes dd{margin:2px 0 0;color:var(--palha)}
+a{color:#7fdcec}
+/*[/oficina]*/
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* tela estreita: o aviso fica à direita da vida, sem cobrir a barra */
+@media (max-width:600px){#msg:not(.grande){left:calc(50% + 34px);max-width:calc(100% - 88px)}}
+/*[oficina]*/
+@media (max-width:760px){.bancada{grid-template-columns:minmax(0,1fr)}}
+/*[/oficina]*/
+@media (prefers-reduced-motion:reduce){#msg,#chefe i{transition:none}.palito::after{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="meio">
+<h1>Calango</h1>
+<p>Protótipo 6: espinho que machuca tem ponta vermelha, pedra firme tem beirada clara, e toda moeda dá para pegar.</p>
+</div></header>
+<div class="lixa"></div>
+<main><div class="meio">
+<div id="jogo">
+<!--[quadro]--><div id="quadro">
+<canvas id="c" width="1200" height="675" tabindex="0" aria-label="Jogo do calango. As teclas estão listadas logo abaixo."></canvas>
+<div id="hud"><div class="esq"><div id="vida"></div><div id="quentura"></div><div class="linha"><span class="ficha"><i style="background-image:var(--i-tostao)"></i><span id="tostoes">0</span></span><span id="temgarras" hidden></span></div></div><span class="ficha" id="rabo" hidden><i></i><span id="rabotxt"></span></span></div>
+<div id="msg" role="status"></div>
+<div id="chefe" aria-hidden="true"><b>Onça-Pintada</b><span><i></i><i></i></span></div>
+<div id="hint"></div>
+<div id="fala"><canvas id="rosto" width="300" height="300"></canvas><div><strong id="quem"></strong><p id="texto" aria-hidden="true"></p><span id="lido" class="so-leitor" aria-live="polite"></span><small id="segue">↑ ou clique para continuar</small></div></div>
+<div id="mapa"><canvas id="mc" width="1180" height="700" role="img" aria-label="Mapa em xilogravura das salas já visitadas"></canvas><p><span id="onde"></span> Faixa listrada: rede. Risco azul: a cauda. Pata: a onça. M, Esc ou um toque fecha.</p></div>
+<div id="abre" hidden><!--{nome}--><button id="jogar">Jogar</button></div>
+<div id="carrega" class="on"><div class="palito"></div><p>Pintando o sertão…</p></div>
+<span id="resumo" class="so-leitor"></span>
+</div><!--[/quadro]-->
+<!--[pad]--><div class="pad" id="pad">
+<div class="dp">
+<button data-k="mapa">Mapa</button><button data-k="u" aria-label="Cima">▲</button><span></span>
+<button data-k="l" aria-label="Esquerda">◀</button><button data-k="dn" aria-label="Baixo">▼</button><button data-k="r" aria-label="Direita">▶</button>
+</div>
+<div class="act">
+<button data-k="h">Curar</button><button data-k="dash">Carreira</button>
+<button data-k="a">Bater</button><button data-k="j">Pular</button>
+</div>
+</div><!--[/pad]-->
+</div>
+
+<div class="pe">
+<!--[teclas]--><ul class="teclas">
+<li><kbd>←</kbd> <kbd>→</kbd> andar</li>
+<li><kbd>Espaço</kbd> pular</li>
+<li><kbd>X</kbd> bater (com <kbd>↑</kbd> ou <kbd>↓</kbd> muda a direção)</li>
+<li><kbd>C</kbd> carreira</li>
+<li>segure <kbd>V</kbd> curar</li>
+<li><kbd>↑</kbd> conversar, ler, deitar</li>
+<li><kbd>↓</kbd> + <kbd>Espaço</kbd> descer da prateleira</li>
+<li>com as garras, segure para o lado da parede e vá pulando</li>
+<li><kbd>M</kbd> mapa</li>
+</ul>
+<ul class="teclas toque">
+<li><kbd>▲</kbd> conversar, ler, deitar</li>
+<li><kbd>Bater</kbd> com <kbd>▲</kbd> ou <kbd>▼</kbd> muda a direção</li>
+<li>parado, segure <kbd>Curar</kbd></li>
+<li><kbd>▼</kbd> + <kbd>Pular</kbd> descer da prateleira</li>
+<li>com as garras, segure para o lado da parede e vá pulando</li>
+</ul><!--[/teclas]-->
+<div class="botoes"><button id="cheia">Tela cheia</button><button id="ironca">Ir direto para a onça</button></div>
+</div>
+
+<section class="oficina" id="atelie">
+<h2>Ateliê</h2>
+<p>Tudo de perto. A roupa e a arma que você escolher aqui também valem dentro do jogo.</p>
+<div class="bancada">
+<canvas id="mesa" width="1120" height="880" role="img" aria-label="Calango em tamanho grande"></canvas>
+<div>
+<fieldset id="g-quem"><legend>Quem</legend></fieldset>
+<fieldset id="g-gesto"><legend>O que está fazendo</legend></fieldset>
+<fieldset id="g-roupa"><legend>Roupa do calango</legend></fieldset>
+<fieldset id="g-arma"><legend>Arma do calango</legend></fieldset>
+</div>
+</div>
+</section>
+
+<section class="oficina">
+<h2>Antes e depois</h2>
+<p>Arraste a linha amarela: de um lado o protótipo 3, do outro o jogo de agora.</p>
+<fieldset id="g-par"><legend class="so-leitor">Sala para comparar</legend></fieldset>
+<div id="compara"><canvas id="depois" width="960" height="540" role="img" aria-label="A sala no jogo de agora"></canvas><canvas id="antes" width="960" height="540" role="img" aria-label="A sala no protótipo 3"></canvas><b>Antes</b><b>Agora</b><input type="range" id="regua" min="0" max="100" value="50" aria-label="Quanto mostrar do protótipo 3"></div>
+<img id="foto-s" alt="" hidden src="__ANTES_s__"><img id="foto-l" alt="" hidden src="__ANTES_l__"><img id="foto-a" alt="" hidden src="__ANTES_a__"><img id="foto-g" alt="" hidden src="__ANTES_g__">
+</section>
+
+<section class="oficina">
+<h2>Mapa</h2>
+<p>Cinco salas em laço: a última devolve você ao começo por dentro da cacimba, e o atalho fica aberto.</p>
+<details id="veja"><summary>Mostrar o mapa inteiro (entrega o caminho)</summary><canvas id="inteiro" width="1180" height="700" role="img" aria-label="Mapa inteiro: Terreiro, Lajedo, Lajedo alto, Boca da gruta e Salão das pinturas"></canvas></details>
+</section>
+
+<section class="oficina">
+<h2>Bichos e pedras de verdade</h2>
+<p>O desenho partiu de coisas que existem.</p>
+<dl class="fontes">
+<div><dt>Cauda azul</dt><dd>Vem do <a href="https://en.wikipedia.org/wiki/Micrablepharus_maximiliani" target="_blank" rel="noopener"><i>Micrablepharus maximiliani</i></a>, lagartinho da Caatinga. O azul <a href="https://www.mdpi.com/1424-2818/13/11/562" target="_blank" rel="noopener">desvia o olhar do predador</a> para a cauda.</dd></div>
+<div><dt>Escorpião</dt><dd>Amarelo, com faixa escura nas costas e triângulo na cabeça, como o <a href="https://en.wikipedia.org/wiki/Tityus_stigmurus" target="_blank" rel="noopener"><i>Tityus stigmurus</i></a>.</dd></div>
+<div><dt>Carcará</dt><dd>Touca preta, cara laranja e cauda clara de ponta escura, como a <a href="https://www.mbr-pwrc.usgs.gov/id/htmid/h3620id.html" target="_blank" rel="noopener">ave de verdade</a>.</dd></div>
+<div><dt>Onça-Pintada</dt><dd>Rodelas escuras com pinta no meio, como na onça de verdade. Em 2007, câmeras escondidas acharam <a href="https://www.cambridge.org/core/journals/oryx/article/density-of-the-near-threatened-jaguar-panthera-onca-in-the-caatinga-of-northeastern-brazil/9D83FCFEE8A78F4FEC37E114B58FDEAE" target="_blank" rel="noopener">doze onças adultas</a> na Serra da Capivara, no Piauí.</dd></div>
+<div><dt>Salão das pinturas</dt><dd>A ideia vem dos paredões pintados da mesma serra, que tem <a href="https://fumdham.org.br/parque/" target="_blank" rel="noopener">mais de mil sítios</a> com pinturas e gravuras na pedra.</dd></div>
+<div><dt>Lajedo</dt><dd>As pedras redondas são do <a href="https://www.viagensecaminhos.com/lajedo-do-pai-mateus/" target="_blank" rel="noopener">Lajedo de Pai Mateus</a>, no Cariri paraibano.</dd></div>
+</dl>
+</section>
+</div></main>
+
+<script>
+/*__JOGO__*/
+</script>
+</body>
+</html>

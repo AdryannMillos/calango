@@ -1,0 +1,105 @@
+/* ---------- ateliê: tudo de perto, e o antes e depois ---------- */
+const LISTA={
+ calango:{nome:'Calango',poses:[['parado','Parado'],['corre','Correndo'],['sobe','Pulando'],['golpeA','Golpe'],['golpeCima','Para cima'],['golpeBaixo','Para baixo'],['dash','Carreira'],['parede','Na parede'],['cura','Cura'],['foge','Fuga']]},
+ esc:{nome:'Escorpião',poses:[['anda','Andando'],['arma','Avisando'],['bote','Ferroada']]},
+ car:{nome:'Carcará',poses:[['voa','Voando'],['arma','Avisando'],['merg','Mergulho']]},
+ onca:{nome:'Onça-Pintada',poses:[['ronda','Rondando'],['agacha','Vem bote'],['salta','Bote'],['patada','Patada'],['raspa','Vem carreira'],['corre','Carreira'],['tonta','Zonza'],['urra','Rugido'],['calma','Dormindo']]},
+ mor:{nome:'Morcego',poses:[['voa','Voando'],['dorme','Dormindo']]},
+ sapo:{nome:'Sapo cordelista',poses:[['quieto','Quieto'],['fala','Conversando']]}
+};
+const mesa=$('mesa'),MK=13;let quem='calango',gesto='parado',mesaFundo=null,mesaT=0,mesaVista=false,mesaSuja=true;
+/* um pedacinho do Terreiro pintado em tamanho grande, para servir de palco */
+async function pintaMesa(){
+ const w=mesa.width/MK,h=mesa.height/MK,c=tela(mesa.width,mesa.height),g=pincel(c),luz=LUZ.dourada,ceu=cena.s?.cam;
+ g.fillStyle='#d9a56a';g.fillRect(0,0,c.width,c.height);
+ if(ceu){const f=tela(300,300*c.height/c.width),q=pincel(f);for(const k of ceu.slice(0,3))q.drawImage(k.c,0,0,k.w*1.9,k.h*1.55);g.drawImage(desfocar(f,2),0,0,c.width,c.height)}
+ const y0=h-13,campo=campoDe((x,y)=>y>=y0+Math.sin(x*.11)*.7,Math.ceil(w),Math.ceil(h),1),t=tela(c.width,c.height);
+ g.save();g.scale(MK,MK);{const longe=(q,x,y,e)=>por(g,{...q,c:desfocar(q.c,1)},x,y,{esc:e,ar:.12,arCor:[.95,.6,.38]});longe(mandacaru(58,4,luz,5),w*.87,y0+3,1);longe(moita(30,15,2,luz,5),w*.99,y0+3,1);longe(moita(26,13,4,luz,5,{seca:.7}),w*.05,y0+3,1)}for(let i=0;i<7;i++)por(g,capim(6+i%3*2,i,luz,MK,{n:14}),w*(.02+i*.16),y0+2);g.restore();
+ await pintaMassa(t,campo,{mat:'barro',luz,ux:660,uy:330,E:MK,esc:2.3,relevo:.42});g.drawImage(t,0,0);
+ g.save();g.scale(MK,MK);por(g,moita(11,6,2,luz,MK,{seca:.2}),w*.1,y0+3);por(g,capim(5,9,luz,MK,{n:12}),w*.76,y0+4);por(g,capim(4,5,luz,MK,{n:10}),w*.34,y0+5);g.restore();
+ mesaFundo=c;mesaSuja=true;
+}
+function desenhaMesa(){
+ if(!mesaFundo)return;const g=mesa.getContext('2d'),w=mesa.width/MK,h=mesa.height/MK,y0=h-12.6;if(!MOLE)mesaT++;const t=mesaT;
+ g.setTransform(1,0,0,1,0,0);g.drawImage(mesaFundo,0,0);g.setTransform(MK,0,0,MK,0,0);GRANDE=true;
+ const chao=(x,l)=>{const q=g.createRadialGradient(0,0,0,0,0,l);q.addColorStop(0,'rgba(20,8,8,.55)');q.addColorStop(1,'rgba(20,8,8,0)');g.save();g.translate(x,y0+.4);g.scale(1,.16);g.fillStyle=q;g.fillRect(-l,-l,l*2,l*2);g.restore()},cic=(n,a)=>{const u=MOLE?a:t%n;return u};
+ if(quem==='calango'){
+  const x=w*.5,golpe=gesto[0]==='g';let u=t,o={fase:t*.42},ex={},y=y0;
+  if(golpe){u=Math.min(14,cic(46,5)*.8);o={ar:gesto==='golpeBaixo'};ex={olho:1};if(gesto==='golpeBaixo'){y-=16;ex.noAr=1}}
+  if(gesto==='sobe'){const v=cic(70,18)/70,q=Math.sin(Math.PI*Math.min(1,v*1.35));y-=q*13;if(v>.74){gestoPose='parado'}else gestoPose=v<.37?'sobe':'cai';ex={noAr:1}}else gestoPose=gesto;
+  if(gesto==='parede'){y-=8;ex={noAr:1}}if(gesto==='dash')ex={olho:1};
+  if(gesto==='cura'){u=cic(120,60);ex={aceso:suave(17,26,u)*(1-suave(100,112,u)),olho:u<18?1:0};if(u>112){u=60}}
+  if(gesto==='foge')ex={cauda:false,boca:1.1,olho:4,semArma:true};
+  if(y>y0-1)chao(x,20);else chao(x,15);
+  const alvo=poseDe(gestoPose,u,o);mesaPose=mesaPose?misturaPose(mesaPose,alvo,golpe?.5:.24):alvo;
+  if(ex.aceso){g.globalCompositeOperation='lighter';clareia(g,'#ffa440',x+10,y-22,34,.5*ex.aceso);g.globalCompositeOperation='source-over'}
+  calango(g,x,y,1,{pose:mesaPose,t,traje,arma,garras:p?.garras||gesto==='parede',...ex});
+  if(golpe)riscoVivo(g,x+(gesto==='golpeA'?3:1),y-(gesto==='golpeCima'?17:gesto==='golpeBaixo'?9:13),1,gesto==='golpeCima'?'u':gesto==='golpeBaixo'?'d':'s',false,u/14,arma);
+ }else{
+  const x=w*.48;g.save();const k=quem==='mor'?1.5:quem==='sapo'?1.08:1.3;
+  if(quem==='esc'){const c=cic(120,gesto==='bote'?60:40),a=gesto==='anda'?0:gesto==='arma'?suave(0,30,c):suave(0,40,c)*(1-suave(52,58,c)),b=gesto==='bote'?suave(54,60,c)*(1-suave(78,100,c)):0;chao(x,30);g.translate(x,y0);g.scale(k,k);escorpiao(g,0,0,{dir:1,t,arma:a,bote:b,parado:gesto!=='anda'})}
+  if(quem==='car'){chao(x,20);g.translate(x,y0-26);g.scale(k,k);carcara(g,0,0,{dir:1,t:MOLE?19:t,arma:gesto==='arma'?1:0,mergulho:gesto==='merg'?1:0})}
+  if(quem==='mor'){chao(x,12);g.translate(x,y0-26);g.scale(k,k);morcego(g,0,0,{dir:1,t,dorme:gesto==='dorme'})}
+  if(quem==='onca'){
+   const z=gesto==='salta'||gesto==='patada'?.6:gesto==='corre'?.64:.68,c=cic(gesto==='patada'?74:gesto==='salta'?96:92,gesto==='patada'?40:gesto==='salta'?26:28);let u=t,o={fase:t*(gesto==='corre'?.4:.13)},y=y0,n=gesto,ol=1;
+   if(gesto==='patada'){if(c<34){n='ergue';u=c}else if(c<52)u=c-34;else{n='aterra';u=c-43}}
+   if(gesto==='salta'){if(c<20){n='agacha';u=c}else if(c<58){const v=(c-20)/38;o.vy=mistura(-7,7,v);y-=Math.sin(v*Math.PI)*17}else{n='aterra';u=c-58}}
+   if(gesto==='urra')u=c;if(gesto==='tonta')ol=3;if(gesto==='calma')ol=2;if(gesto==='ronda')ol=0;
+   const alvo=poseOnca(n,u,o);mesaPose=mesaPose?misturaPose(mesaPose,alvo,n==='patada'?.6:.3):alvo;
+   const X=w*(gesto==='salta'?.5:gesto==='patada'?.47:gesto==='corre'?.57:.565);chao(X,34);g.translate(X,y);g.scale(z,z);onca(g,0,0,{dir:1,t,pose:mesaPose,olho:ol});
+  }
+  if(quem==='sapo'){chao(x,30);g.translate(x,y0);g.scale(k,k);sapo(g,0,0,{t,fala:gesto==='fala'})}
+  g.restore();
+ }
+ GRANDE=false;mesaSuja=false;
+}
+let gestoPose='parado',mesaPose=null;
+function botoes(caixa,nome,itens,atual,muda){
+ const f=$(caixa);f.querySelectorAll('label').forEach(l=>l.remove());
+ for(const[v,t]of itens){const l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');i.type='radio';i.name=nome;i.value=v;i.checked=v===atual;s.textContent=t;l.append(i,s);i.addEventListener('change',()=>{muda(v);mesaSuja=true});f.append(l)}
+}
+function montaAtelie(){
+ {const g=pincel(mesa);g.fillStyle='#d9bfa0';g.font='600 34px "Work Sans",sans-serif';g.textAlign='center';g.fillText('Preparando a mesa…',mesa.width/2,mesa.height/2)}
+ const gestos=()=>botoes('g-gesto','gesto',LISTA[quem].poses,gesto,v=>{gesto=v;mesaT=0;mesa.setAttribute('aria-label',LISTA[quem].nome+' em tamanho grande')});
+ botoes('g-quem','quem',Object.entries(LISTA).map(([k,v])=>[k,v.nome]),quem,v=>{quem=v;gesto=LISTA[v].poses[0][0];mesaT=0;mesaPose=null;mesa.setAttribute('aria-label',LISTA[v].nome+' em tamanho grande');gestos();$('g-roupa').disabled=$('g-arma').disabled=v!=='calango'});gestos();
+ botoes('g-roupa','roupa',Object.entries(TRAJES).map(([k,v])=>[k,v.nome]),traje,v=>{traje=v});
+ botoes('g-arma','arma',Object.entries(ARMAS).map(([k,v])=>[k,v.nome]),arma,v=>{arma=v;if(gesto==='parado'){gesto='golpeA';gestos()}});
+}
+
+/* antes e depois: a foto antiga do protótipo 3 e a mesma ideia de cena no jogo de agora */
+const PARES=[['s','Terreiro',{x:424,cx:356}],['l','Lajedo',{x:522,cx:440,bicho:1}],['a','Lajedo alto',{x:262,y:336,cx:250,bicho:1}],['g','Gruta',{x:270,cx:236,bicho:1}]];
+let par='s';const depois={};
+function fotografa(id){
+ const o=PARES.find(q=>q[0]===id)[2],r=SALA[id],g0={cur,camX,camY,camAX,camAY,estado,bichos,caidos,cauda,quadro,tremor,escuro,faiscas,fera,p:{...p},vis:{...vis}};fera=null;
+ cur=r;trocaClima(r.clima);Object.assign(p,{x:r.x*T+o.x-5,y:r.y*T+(o.y||r.chao[o.x])-20,vx:0,vy:0,face:1,onGround:true,rest:false,atk:0,inv:0,knock:0,dashT:0,healT:0,hasTail:true,t:30,pouso:0,liso:false});p.px=p.x;p.py=p.y;estado='jogo';cauda=null;tremor=escuro=0;faiscas=[];quadro=40;vis.rastro=[];vis.nome='parado';vis.pose=vis.de=poseDe('parado',30);
+ poeBichos();for(const e of bichos){e.ft=8;if(id==='l'&&e.t==='esc'){e.x=r.x*T+562;e.dir=-1}if(id==='l'&&e.t==='car'){e.x=r.x*T+586;e.y=r.y*T+196;e.dir=-1}if(id==='a'&&e.t==='car'){e.x=r.x*T+316;e.y=r.y*T+276;e.dir=-1}if(id==='g'&&e.t==='esc'){e.x=r.x*T+318;e.dir=-1}e.px=e.x;e.py=e.y}
+ camX=camAX=trava(r.x*T+o.cx-VW/2,r.x*T,(r.x+r.w)*T-VW);camY=camAY=trava(p.y-VH*.6,r.y*T,(r.y+r.h)*T-VH);
+ desenha(1);const c=tela(960,540);pincel(c).drawImage(cv,0,0,960,540);depois[id]=c;
+ ({cur,camX,camY,camAX,camAY,estado,bichos,caidos,cauda,quadro,tremor,escuro,faiscas,fera}=g0);Object.assign(p,g0.p);Object.assign(vis,g0.vis);trocaClima(cur.clima);
+ if(id===par)mostraPar();
+}
+/* a foto só é tirada quando a comparação aparece na tela, para não atrapalhar o jogo */
+let comparaVista=false,mesaPede=false,mesaPinta=false;
+function pedeFoto(){if(!comparaVista||depois[par]||estado==='espera')return;if(cena[par])fotografa(par);else apressa(par)}
+async function preparaMesa(){if(!mesaPede||mesaPinta)return;if(!cena.s)return apressa('s');mesaPinta=true;await pintaMesa()}
+function mostraPar(){
+ const a=$('antes'),d=$('depois'),im=$('foto-'+par);const g=pincel(a);g.imageSmoothingEnabled=false;
+ const vai=()=>g.drawImage(im,0,0,960,540);im.complete?vai():im.onload=vai;
+ const q=pincel(d);if(depois[par])q.drawImage(depois[par],0,0);else{q.fillStyle='#160d0b';q.fillRect(0,0,960,540);q.fillStyle='#d9bfa0';q.font='600 26px "Work Sans",sans-serif';q.textAlign='center';q.fillText('Pintando esta sala…',480,280)}
+}
+function montaPares(){
+ botoes('g-par','par',PARES.map(q=>[q[0],q[1]]),par,v=>{par=v;mostraPar();pedeFoto()});
+ const f=$('regua'),m=()=>$('compara').style.setProperty('--x',f.value+'%');f.addEventListener('input',m);m();mostraPar();
+ $('veja').addEventListener('toggle',()=>{if($('veja').open)pintaMapa($('inteiro'),true)});
+}
+/* tudo o que a oficina pede ao jogo passa por aqui. A página só do jogo fica sem este arquivo, e o jogo roda do mesmo jeito */
+const oficina={
+ quadro(){if(mesaVista&&!document.hidden&&(mesaSuja||!MOLE))desenhaMesa()},
+ pintou(id){if(id===par)pedeFoto();if(id==='s')preparaMesa()},
+ monta(){
+  montaAtelie();montaPares();
+  new IntersectionObserver(e=>{mesaVista=e[e.length-1].isIntersecting}).observe(mesa);
+  new IntersectionObserver(e=>{comparaVista=e[e.length-1].isIntersecting;pedeFoto()},{rootMargin:'200px'}).observe($('compara'));
+  new IntersectionObserver(e=>{if(e[e.length-1].isIntersecting){mesaPede=true;preparaMesa()}},{rootMargin:'500px'}).observe(mesa);
+ }
+};

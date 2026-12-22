@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calango</title>
+<meta name="description" content="Um calango nordestino de armadura de caixa de fósforo enfrenta o sertão com um palito. Quando perde, ele foge e deixa a cauda para trás.">
+<meta name="theme-color" content="#0d0808">
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Calango">
+<meta property="og:description" content="Um calango nordestino de armadura de caixa de fósforo enfrenta o sertão com um palito. Joga no navegador, no computador ou no celular.">
+<meta property="og:url" content="__SITE__">
+<meta property="og:image" content="__SITE__capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O calango de chapéu de couro, armadura de caixa de fósforo e palito na mão, no sertão.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Work+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*{estilo}*/
+/* aqui a página é só o jogo: ele ocupa a janela, com os comandos numa faixa embaixo */
+body{overflow:hidden;background:#0d0808;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
+#jogo,#jogo:fullscreen{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:stretch;height:100vh;height:100svh;border:0;border-radius:0;box-shadow:none}
+.palco{container-type:size;display:grid;place-items:center}
+#quadro,#jogo:fullscreen #quadro{width:min(100cqw,177.78cqh)}
+.pe{flex-wrap:nowrap;margin:0;padding:9px 18px;background:var(--noite)}
+.teclas{gap:3px 15px;font-size:14px;line-height:1.6}
+#cheia{flex:none}
+#jogo:fullscreen .pe{display:none}
+/* o contorno de foco mostra onde o teclado está e depois some, para não emoldurar a partida */
+#c:focus-visible{outline-color:transparent;animation:foco 1.6s}
+@keyframes foco{0%,50%{outline-color:var(--azul)}}
+/* capa: o nome no céu, sem a barra de vida na frente */
+#abre{inset:0;align-content:space-between;justify-items:stretch;padding:3.4cqw 5cqw clamp(8px,2.6cqw,34px);background:linear-gradient(transparent 72%,rgba(20,9,8,.7))}
+#abre h1{margin:0;font:400 11.4cqw/1 var(--titulo);color:#fff4dc;text-shadow:0 .045em 0 var(--tinta),0 0 .22em rgba(20,8,8,.55)}
+#jogar{justify-self:center;min-height:clamp(44px,7.4cqw,76px);font-size:clamp(21px,3.6cqw,44px)}
+#hud:has(~#abre:not([hidden])){visibility:hidden}
+/* celular em pé: jogo em cima, comandos no meio e botões perto dos polegares */
+@media (pointer:coarse) and (orientation:portrait){
+#jogo,#jogo:fullscreen{grid-template-rows:auto minmax(0,1fr) auto}
+.palco{height:56.25vw}
+.pe,#jogo:fullscreen .pe{display:flex;flex-direction:column;justify-content:safe center;gap:14px;padding:12px 16px;overflow-y:auto;background:none}
+.teclas.toque{flex-direction:column;gap:5px;font-size:15px}
+.pad{background:var(--noite)}
+}
+@media (pointer:coarse) and (orientation:portrait) and (max-height:620px){
+.pe,#jogo:fullscreen .pe{gap:8px;padding:6px 16px}
+.teclas.toque{gap:2px;font-size:14px}
+.teclas.toque li:last-child{display:none} /* o jogo explica as garras na hora em que elas aparecem */
+}
+/* celular deitado: só o jogo e os botões; a tela cheia vira um botãozinho no canto */
+@media (pointer:coarse) and (orientation:landscape){
+#jogo,#jogo:fullscreen{grid-template-rows:100%}
+.pe,#jogo:fullscreen .pe{display:contents}
+.teclas,.teclas.toque{display:none}
+#cheia{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;font-size:0;border-color:rgba(246,231,207,.35);background:rgba(51,29,19,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6e7cf' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E") center/22px no-repeat}
+#hud{right:max(1.6cqw,calc(58px - (100vw - 100cqw)/2))}
+}
+</style>
+</head>
+<body>
+<main id="jogo">
+<div class="palco">
+<!--{quadro}-->
+</div>
+<div class="pe">
+<!--{teclas}-->
+<button id="cheia">Tela cheia</button>
+</div>
+<!--{pad}-->
+</main>
+<script>
+/*__JOGO__*/
+// no iPhone o navegador não tem tela cheia: o botão some em vez de não fazer nada
+if(!document.fullscreenEnabled)document.getElementById('cheia').hidden=true;
+</script>
+</body>
+</html>
