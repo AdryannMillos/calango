@@ -3,6 +3,7 @@ const VW=400,VH=225; // o que a câmera enxerga, em unidades do mundo
 const CEU={
  dourada:{alto:[.13,.27,.5],meio:[.5,.55,.55],baixo:[1.35,.72,.34],luzCor:[2.6,1.35,.5],lx:.74,ly:.6,nuvem:[1.5,1.0,.72],sombra:[.33,.33,.44],cob:.5,disco:7},
  poente:{alto:[.12,.12,.33],meio:[.62,.3,.38],baixo:[1.5,.52,.26],luzCor:[2.8,1.05,.42],lx:.2,ly:.66,nuvem:[1.7,.66,.46],sombra:[.26,.16,.3],cob:.46,disco:9},
+ aurora:{alto:[.2,.31,.58],meio:[.76,.58,.64],baixo:[1.55,.9,.66],luzCor:[2.5,1.35,.85],lx:.2,ly:.56,nuvem:[1.75,1.16,1.04],sombra:[.44,.38,.56],cob:.52,disco:8},
  luar:{alto:[.008,.015,.05],meio:[.03,.06,.16],baixo:[.14,.16,.28],luzCor:[.35,.42,.6],lx:.72,ly:.3,nuvem:[.3,.36,.52],sombra:[.02,.03,.08],cob:.56,disco:0,estrelas:1}
 };
 async function pintaCeu(clima,w,h,E){
@@ -73,11 +74,24 @@ function desfocar(c,k){let a=c;for(let i=0;i<k;i++){const b=tela(a.width/2,a.hei
 
 /* camadas de fundo por clima: cada uma anda numa velocidade (fx, fy) */
 /* cor do ar de cada clima, ao longe e perto: é o que empurra o enfeite para trás */
-const ARES={dourada:[[.86,.62,.5],[.95,.6,.38]],poente:[[.52,.26,.36],[.86,.34,.24]],luar:[[.045,.07,.16],[.03,.05,.11]],gruta:[[.02,.045,.06],[.02,.045,.06]]};
+const ARES={dourada:[[.86,.62,.5],[.95,.6,.38]],poente:[[.52,.26,.36],[.86,.34,.24]],luar:[[.045,.07,.16],[.03,.05,.11]],gruta:[[.02,.045,.06],[.02,.045,.06]],forno:[[.05,.025,.018],[.05,.025,.018]],aurora:[[.78,.56,.62],[.8,.52,.52]]};
 const longe=(clima,ar,esc=1)=>({ar,arCor:entre(ARES[clima][0],ARES[clima][1],.4),esc});
+/* mar de nuvem visto de cima: a mesma penugem do céu, mais cheia, com o sol batendo de lado */
+async function marDeNuvem(w,h,y0,E,sem,claro,meio,escuro){
+ const e=Math.min(E,2),c=tela(w*e,h*e),W=c.width,H=c.height,g=c.getContext('2d'),im=g.createImageData(W,H),px=im.data;
+ const den=(x,y)=>{const u=x*.62+sem*37,v=y*1.3+sem*11,q=liso(R.medio,u*.5,v*.7)*16;return liso(R.grosso,u*1.1+q,v*1.2)*.5+liso(R.medio,u*.8+q,v*1.1)*.34+liso(R.fino,u*.7+q,v)*.16};
+ for(let Y=0,p=0;Y<H;Y++){if((Y&7)===7&&cansou())await pausa();const y=Y/e;
+  for(let X=0;X<W;X++,p+=4){const x=X/e,topo=y0+(liso(R.largo,x*.5+sem*53,sem*9)-.5)*46+(liso(R.grosso,x*.9+sem*17,sem*31)-.5)*30,f=y-topo;if(f<-30)continue;
+   const d=den(x,y),al=suave(-6,12,f+(d-.5)*52);if(al<=.004)continue;
+   const n=trava(.46+(d-den(x-7,y-6))*4.6,0,1),b=suave(8,-14,f+(d-.5)*34),z=suave(0,h-y0,f),k=trava(n*.86+b*.5-z*.24,0,1);
+   for(let i=0;i<3;i++)px[p+i]=paraTela(k<.5?mistura(escuro[i],meio[i],k*2):mistura(meio[i],claro[i],k*2-1));px[p+3]=al*255}}
+ g.putImageData(im,0,0);return c;
+}
+/* um plano sem beirada nenhuma: serve para pintar parede inteira */
+const PLANO={w:2,h:2,d:new Float32Array(4),oc:new Float32Array(4),gx:new Float32Array(4),gy:new Float32Array(4)};
 async function pintaFundo(sala,E){
  const cl=sala.clima,luz=LUZ[cl],rw=sala.w*T,rh=sala.h*T,cam=[],med=(fx,fy)=>[Math.ceil(VW+fx*(rw-VW)),Math.ceil(VH+fy*(rh-VH))];
- const junta=(c,fx,fy)=>cam.push({c,fx,fy,w:c.width/E,h:c.height/E});
+ const junta=(c,fx,fy)=>{const[w,h]=med(fx,fy);cam.push({c,fx,fy,w,h})};
  if(cl==='gruta'){
   // parede do fundo, no escuro, e colunas no meio do caminho
   {const[w,h]=med(.62,.62),c=tela(w*E,h*E),campo={w:2,h:2,d:new Float32Array(4),oc:new Float32Array(4),gx:new Float32Array(4),gy:new Float32Array(4)};
@@ -94,6 +108,13 @@ async function pintaFundo(sala,E){
  const ce=await pintaCeu(cl,...med(.04,.08),Math.min(E,2));cam.push({c:ce,fx:.04,fy:.08,w:med(.04,.08)[0],h:med(.04,.08)[1]});
  const AR=ARES[cl];
  const r=sorte(sala.x*3+sala.y);
+ if(cl==='aurora'){ // do alto da serra só se vê topo de pedra furando o mar de nuvem
+  {const[w,h]=med(.09,.12);junta(await serra({w,h,E,perfil:mesas(sala.x+3,w,4,34,86,h*.8),luz,esc:3.2,ar:[.6,.94],arCor:AR[0],relevo:.7,mat:'granito'}),.09,.12)}
+  {const[w,h]=med(.15,.2);junta(await marDeNuvem(w,h,h*.6,E,3,[1.9,1.36,1.2],[1.02,.66,.68],[.62,.42,.54]),.15,.2)}
+  {const[w,h]=med(.24,.28),pf=mesas(sala.x+17,w,3,52,120,h*.98);junta(await serra({w,h,E,perfil:pf,luz,esc:2.1,ar:[.32,.86],arCor:AR[0],mat:'granito'}),.24,.28)}
+  {const[w,h]=med(.36,.38);junta(await marDeNuvem(w,h,h*.76,E,8,[1.75,1.16,1.02],[.86,.52,.56],[.44,.29,.42]),.36,.38)}
+  return cam;
+ }
  {const[w,h]=med(.1,.16),b=h*.76;junta(await serra({w,h,E,perfil:mesas(sala.x+3,w,cl==='dourada'?3:4,26,cl==='luar'?34:58,b),luz,esc:3.2,ar:[.62,.9],arCor:AR[0],relevo:.7,mat:cl==='luar'?'granito':'barro'}),.1,.16)}
  {const[w,h]=med(.2,.26),b=h*.85,c=await serra({w,h,E,perfil:morros(sala.x+1,b,26,.8),luz,esc:2.6,ar:[.4,.78],arCor:AR[0],mat:cl==='dourada'?'barro':'granito'}),g=pincel(c);g.scale(E,E);
   const pf=morros(sala.x+1,b,26,.8);

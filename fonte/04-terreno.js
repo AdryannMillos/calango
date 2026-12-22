@@ -1,5 +1,7 @@
 /* ---------- o palco de cada sala: chão, paredes, tetos e prateleiras de pedra ---------- */
-const ROCHA={s:'barro',l:'granito',a:'granito',g:'calcario',p:'calcario'};
+const ROCHA={s:'barro',f:'barro',o:'barro',l:'granito',a:'granito',n:'granito',g:'calcario',r:'calcario',t:'calcario',p:'calcario',c:'calcario',q:'calcario'};
+/* nestas salas a prateleira é um objeto (galho, toldo, tábua), pintado à parte; nas outras é laje de pedra */
+const SEM_LAJE=new Set(['s','f','o','n']);
 /* trechos de prateleira (=) de uma sala */
 function prateleiras(r){
  const out=[];

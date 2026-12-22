@@ -36,9 +36,10 @@ body{overflow:hidden;background:#0d0808;user-select:none;-webkit-user-select:non
 #c:focus-visible{outline-color:transparent;animation:foco 1.6s}
 @keyframes foco{0%,50%{outline-color:var(--azul)}}
 /* capa: o nome no céu, sem a barra de vida na frente */
-#abre{inset:0;align-content:space-between;justify-items:stretch;padding:3.4cqw 5cqw clamp(8px,2.6cqw,34px);background:linear-gradient(transparent 72%,rgba(20,9,8,.7))}
+#abre{inset:0;grid-template-rows:1fr;grid-auto-rows:auto;align-items:start;justify-items:stretch;padding:3.4cqw 5cqw clamp(8px,2.6cqw,34px);background:linear-gradient(transparent 72%,rgba(20,9,8,.7))}
 #abre h1{margin:0;font:400 11.4cqw/1 var(--titulo);color:#fff4dc;text-shadow:0 .045em 0 var(--tinta),0 0 .22em rgba(20,8,8,.55)}
 #jogar{justify-self:center;min-height:clamp(44px,7.4cqw,76px);font-size:clamp(21px,3.6cqw,44px)}
+#denovo{justify-self:center}
 #hud:has(~#abre:not([hidden])){visibility:hidden}
 /* celular em pé: jogo em cima, comandos no meio e botões perto dos polegares */
 @media (pointer:coarse) and (orientation:portrait){

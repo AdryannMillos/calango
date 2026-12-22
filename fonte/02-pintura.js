@@ -69,7 +69,10 @@ const LUZ={
  poente:{dir:norma([-.66,-.5,.56]),sol:[3.1,1.55,.86],ceu:[.46,.38,.6],rebote:[.4,.2,.16]},
  luar:{dir:norma([.5,-.7,.5]),sol:[.95,1.15,1.75],ceu:[.2,.25,.46],rebote:[.1,.1,.2]},
  gruta:{dir:norma([.42,-.78,.46]),sol:[1.05,1.0,.86],ceu:[.17,.24,.3],rebote:[.07,.1,.12]},
- fundo:{dir:norma([.36,-.8,.5]),sol:[.36,.5,.58],ceu:[.1,.17,.22],rebote:[.03,.06,.08]}
+ forno:{dir:norma([.5,-.6,.62]),sol:[1.5,.92,.52],ceu:[.2,.15,.16],rebote:[.24,.1,.05]},
+ aurora:{dir:norma([-.6,-.55,.58]),sol:[2.3,1.5,1.25],ceu:[.5,.46,.66],rebote:[.34,.24,.3]},
+ fundo:{dir:norma([.36,-.8,.5]),sol:[.36,.5,.58],ceu:[.1,.17,.22],rebote:[.03,.06,.08]},
+ galpao:{dir:norma([.3,-.7,.6]),sol:[.62,.4,.29],ceu:[.13,.1,.12],rebote:[.16,.07,.04]}
 };
 
 /* campo de distância a partir de uma função "é sólido?" amostrada de 1 em 1 unidade */

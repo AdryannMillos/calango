@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calango — protótipo</title>
-<meta name="claude:search" content="Protótipo 6 de um metroidvania souls-like 2D em que um calango nordestino de armadura de caixa de fósforo luta com um palito. São cinco salas pintadas e ligadas em laço: Terreiro, Lajedo, Lajedo alto, Boca da gruta e Salão das pinturas, onde a chefe Onça-Pintada salta da parede. Espinho que machuca tem ponta vermelha. Tem escalada com garras de lagartixa, ateliê para trocar roupa e arma, comparação com o protótipo 3, mapa em xilogravura de cordel e a cauda que fica para trás quando ele perde.">
+<meta name="claude:search" content="Protótipo 7 de um metroidvania souls-like 2D em que um calango nordestino de armadura de caixa de fósforo luta com um palito. São quatro mapas de três áreas cada: Vila de Barro, Serra do Lajedo, Gruta do Chocalho e Furna das Pinturas. Cada mapa tem um chefe (Boi de Barro, Carcará-Rei, Dona Cascavel e Onça-Pintada), que deixa um poder ou mais vida. Tem feira para gastar os tostões, ateliê, mapa em xilogravura de cordel e a cauda que fica para trás quando ele perde.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Work+Sans:wght@400;600;800&display=swap" rel="stylesheet">
@@ -31,7 +31,8 @@ main{padding:22px 0 56px}
 #hud{position:absolute;left:1.6cqw;right:1.6cqw;top:1.4cqw;display:none;justify-content:space-between;align-items:flex-start;pointer-events:none;font-weight:600;font-size:clamp(13px,1.75cqw,24px);line-height:1.2}
 #hud.on{display:flex}
 #hud.some{visibility:hidden}
-#hud .esq{display:grid;gap:clamp(3px,.6cqw,8px);justify-items:start}
+#rabotxt{text-wrap:balance}
+#hud .esq{flex:none;margin-right:.5em;display:grid;gap:clamp(3px,.6cqw,8px);justify-items:start}
 #vida,#quentura{display:flex}
 #vida{gap:clamp(1px,.35cqw,5px)}
 #vida i{height:clamp(26px,5cqw,68px);aspect-ratio:12/40;background:var(--i-palito) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
@@ -42,11 +43,13 @@ main{padding:22px 0 56px}
 #quentura i.sem{background:none;box-shadow:inset 0 0 0 1px #76503f}
 .ficha{display:flex;align-items:center;gap:.4em;background:rgba(27,15,16,.72);border-radius:99px;padding:.16em .75em .16em .3em;color:#fff1d6}
 .ficha i{height:1.5em;aspect-ratio:1;background:center/contain no-repeat}
-#rabo i{aspect-ratio:34/20;background-image:var(--i-cauda)}
+#rabo i{flex:none;aspect-ratio:34/20;background-image:var(--i-cauda)}
 .linha{display:flex;gap:.4em;align-items:center}
-#temgarras{width:1.9em;height:1.9em;border-radius:50%;background:rgba(27,15,16,.72) var(--i-garras) center/76% no-repeat}
+#poderes{display:flex;gap:.2em}
+#poderes i{width:1.9em;height:1.9em;border-radius:50%;background:rgba(27,15,16,.72) center/80% no-repeat}
 #msg{position:absolute;left:50%;top:19%;transform:translateX(-50%);width:max-content;max-width:min(70%,44em);background:rgba(27,15,16,.88);border:2px solid var(--amarelo);border-radius:4px;padding:.45em .95em;font-size:clamp(13px,1.8cqw,22px);line-height:1.4;text-align:center;text-wrap:balance;opacity:0;transition:opacity .3s;pointer-events:none}
 #msg.on{opacity:1}
+#msg.grande small{display:block;margin-bottom:.35em;font:600 clamp(14px,2.1cqw,27px)/1.2 var(--letra);color:var(--amarelo)}
 #msg.grande{max-width:92%;background:none;border:0;font:400 clamp(26px,6cqw,76px)/1.05 var(--titulo);color:#fff4dc;text-shadow:0 2px 0 var(--tinta),0 0 18px rgba(20,8,8,.9)}
 #chefe{--v:100%;position:absolute;left:50%;bottom:3.2%;width:min(46%,640px);transform:translateX(-50%);display:none;justify-items:center;gap:.12em;pointer-events:none;font:400 clamp(14px,2.3cqw,30px)/1.15 var(--titulo);color:#fff4dc;text-shadow:0 2px 0 var(--tinta),0 0 10px rgba(20,8,8,.95)}
 #chefe.on{display:grid}
@@ -67,6 +70,9 @@ main{padding:22px 0 56px}
 #mapa.on{display:flex}
 #mc{flex:1;min-height:0;max-width:100%;object-fit:contain}
 #mapa p{margin:0;font-size:clamp(13px,1.5cqw,18px);color:var(--palha);text-align:center}
+#mapa .toca,#mapa:not(.on){display:none}
+@media (pointer:coarse){#mapa .toca{display:inline}#mapa .tecla{display:none}}
+@container (max-width:560px){#mapa .legenda,.largo{display:none}}
 #carrega{--p:0%;position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:18px;background:#0d0808;text-align:center}
 #carrega.on{display:grid}
 #carrega p{margin:0;font-weight:600;color:var(--palha)}
@@ -79,6 +85,8 @@ button{font:inherit;cursor:pointer}
 #jogar{min-height:52px;padding:0 clamp(26px,4cqw,54px);font:400 clamp(24px,3.6cqw,44px)/1.2 var(--titulo);color:#7d1a12;background:var(--amarelo);border:3px solid var(--tinta);border-radius:5px;box-shadow:inset 0 0 0 3px #f0c645,inset 0 0 0 5px var(--vermelho),0 4px 0 var(--tinta)}
 #jogar:hover{background:#ffd95f}
 #jogar:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px #f0c645,inset 0 0 0 5px var(--vermelho),0 1px 0 var(--tinta)}
+#denovo{min-height:44px;margin-top:6px;padding:0 16px;background:rgba(27,15,16,.72);color:var(--creme);border:2px solid var(--tinta);border-radius:5px;font-weight:600;font-size:clamp(14px,1.6cqw,18px)}
+#denovo:hover{color:var(--amarelo)}
 :is(button,summary,a):focus-visible{outline:3px solid var(--azul);outline-offset:3px}
 .pad{display:none;justify-content:space-between;align-items:flex-end;gap:10px;padding:14px 12px 16px;user-select:none;-webkit-user-select:none}
 .pad .dp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 1 150px;max-width:176px}
@@ -99,11 +107,12 @@ button{font:inherit;cursor:pointer}
 @media (pointer:coarse){.teclas:not(.toque){display:none}.teclas.toque{display:flex}}
 kbd{font:600 14px var(--letra);background:#120a06;border:1px solid #6a4a35;border-bottom-width:3px;border-radius:4px;padding:1px 7px;color:var(--creme)}
 .botoes{display:flex;flex-wrap:wrap;gap:10px}
-#cheia,#ironca{min-height:44px;padding:0 18px;background:none;color:var(--creme);border:2px solid #7a5640;border-radius:6px;font-weight:600}
-#cheia:hover,#ironca:hover{border-color:var(--amarelo)}
+#cheia,.atalhos button{min-height:44px;padding:0 18px;background:none;color:var(--creme);border:2px solid #7a5640;border-radius:6px;font-weight:600}
+#cheia:hover,.atalhos button:hover{border-color:var(--amarelo)}
 /*[oficina]*/
 h2{font:400 clamp(27px,4vw,36px)/1.1 var(--titulo);color:var(--amarelo);margin:52px 0 6px}
 h2+p{margin:0 0 18px;color:var(--palha);max-width:66ch}
+.atalhos{align-items:center;margin-top:14px;color:var(--palha)}
 .bancada{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:22px;align-items:start}
 #mesa,#compara canvas,#inteiro{display:block;width:100%;height:auto;border-radius:5px}
 #mesa{background:#160d0b;border:3px solid #120a06}
@@ -144,20 +153,20 @@ a{color:#7fdcec}
 <body>
 <header><div class="meio">
 <h1>Calango</h1>
-<p>Protótipo 6: espinho que machuca tem ponta vermelha, pedra firme tem beirada clara, e toda moeda dá para pegar.</p>
+<p>Protótipo 7: agora são quatro mapas, doze áreas, quatro chefes e uma feira para gastar os tostões.</p>
 </div></header>
 <div class="lixa"></div>
 <main><div class="meio">
 <div id="jogo">
 <!--[quadro]--><div id="quadro">
 <canvas id="c" width="1200" height="675" tabindex="0" aria-label="Jogo do calango. As teclas estão listadas logo abaixo."></canvas>
-<div id="hud"><div class="esq"><div id="vida"></div><div id="quentura"></div><div class="linha"><span class="ficha"><i style="background-image:var(--i-tostao)"></i><span id="tostoes">0</span></span><span id="temgarras" hidden></span></div></div><span class="ficha" id="rabo" hidden><i></i><span id="rabotxt"></span></span></div>
+<div id="hud"><div class="esq"><div class="linha"><div id="vida"></div><span id="poderes"></span></div><div id="quentura"></div><span class="ficha"><i style="background-image:var(--i-tostao)"></i><span id="tostoes">0</span></span></div><span class="ficha" id="rabo" hidden><i></i><span id="rabotxt"></span></span></div>
 <div id="msg" role="status"></div>
-<div id="chefe" aria-hidden="true"><b>Onça-Pintada</b><span><i></i><i></i></span></div>
+<div id="chefe" aria-hidden="true"><b id="nomechefe"></b><span><i></i><i></i></span></div>
 <div id="hint"></div>
 <div id="fala"><canvas id="rosto" width="300" height="300"></canvas><div><strong id="quem"></strong><p id="texto" aria-hidden="true"></p><span id="lido" class="so-leitor" aria-live="polite"></span><small id="segue">↑ ou clique para continuar</small></div></div>
-<div id="mapa"><canvas id="mc" width="1180" height="700" role="img" aria-label="Mapa em xilogravura das salas já visitadas"></canvas><p><span id="onde"></span> Faixa listrada: rede. Risco azul: a cauda. Pata: a onça. M, Esc ou um toque fecha.</p></div>
-<div id="abre" hidden><!--{nome}--><button id="jogar">Jogar</button></div>
+<div id="mapa"><canvas id="mc" width="1240" height="720" role="img" aria-label="Mapa em xilogravura das áreas já visitadas"></canvas><p><span id="onde"></span> <span class="legenda">Faixa listrada: rede. Pegada vermelha: chefe. Risco azul: a cauda.</span> <span class="tecla">M ou Esc fecha.</span><span class="toca">Um toque fecha.</span></p></div>
+<div id="abre" hidden><!--{nome}--><button id="jogar">Jogar</button><button id="denovo" hidden>Começar de novo</button></div>
 <div id="carrega" class="on"><div class="palito"></div><p>Pintando o sertão…</p></div>
 <span id="resumo" class="so-leitor"></span>
 </div><!--[/quadro]-->
@@ -192,12 +201,13 @@ a{color:#7fdcec}
 <li><kbd>▼</kbd> + <kbd>Pular</kbd> descer da prateleira</li>
 <li>com as garras, segure para o lado da parede e vá pulando</li>
 </ul><!--[/teclas]-->
-<div class="botoes"><button id="cheia">Tela cheia</button><button id="ironca">Ir direto para a onça</button></div>
+<div class="botoes"><button id="cheia">Tela cheia</button></div>
 </div>
+<div class="botoes atalhos" role="group" aria-labelledby="dizatalho"><span id="dizatalho">Ir direto para um chefe, do mais fácil ao mais difícil:</span><button data-chefe="boi">Boi de Barro</button><button data-chefe="rei">Carcará-Rei</button><button data-chefe="cobra">Dona Cascavel</button><button data-chefe="onca">Onça-Pintada</button></div>
 
 <section class="oficina" id="atelie">
 <h2>Ateliê</h2>
-<p>Tudo de perto. A roupa e a arma que você escolher aqui também valem dentro do jogo.</p>
+<p>Tudo de perto. Na feira do jogo, roupa e arma custam tostões. Aqui a troca é de graça e também vale lá dentro.</p>
 <div class="bancada">
 <canvas id="mesa" width="1120" height="880" role="img" aria-label="Calango em tamanho grande"></canvas>
 <div>
@@ -219,8 +229,8 @@ a{color:#7fdcec}
 
 <section class="oficina">
 <h2>Mapa</h2>
-<p>Cinco salas em laço: a última devolve você ao começo por dentro da cacimba, e o atalho fica aberto.</p>
-<details id="veja"><summary>Mostrar o mapa inteiro (entrega o caminho)</summary><canvas id="inteiro" width="1180" height="700" role="img" aria-label="Mapa inteiro: Terreiro, Lajedo, Lajedo alto, Boca da gruta e Salão das pinturas"></canvas></details>
+<p>Quatro mapas de três áreas cada, ligados em laços. Cada poder que um chefe deixa abre um caminho que estava fechado.</p>
+<details id="veja"><summary>Mostrar o mapa inteiro (entrega o caminho)</summary><canvas id="inteiro" width="1240" height="720" role="img" aria-label="Mapa inteiro. Vila de Barro: Terreiro, Feira de Barro e Olaria. Serra do Lajedo: Lajedo, Lajedo alto e Ninho do Carcará. Gruta do Chocalho: Boca da gruta, Rio escondido e Toca da cascavel. Furna das Pinturas: Salão das pinturas, Fundo da cacimba e Galeria das mãos."></canvas></details>
 </section>
 
 <section class="oficina">
@@ -230,8 +240,11 @@ a{color:#7fdcec}
 <div><dt>Cauda azul</dt><dd>Vem do <a href="https://en.wikipedia.org/wiki/Micrablepharus_maximiliani" target="_blank" rel="noopener"><i>Micrablepharus maximiliani</i></a>, lagartinho da Caatinga. O azul <a href="https://www.mdpi.com/1424-2818/13/11/562" target="_blank" rel="noopener">desvia o olhar do predador</a> para a cauda.</dd></div>
 <div><dt>Escorpião</dt><dd>Amarelo, com faixa escura nas costas e triângulo na cabeça, como o <a href="https://en.wikipedia.org/wiki/Tityus_stigmurus" target="_blank" rel="noopener"><i>Tityus stigmurus</i></a>.</dd></div>
 <div><dt>Carcará</dt><dd>Touca preta, cara laranja e cauda clara de ponta escura, como a <a href="https://www.mbr-pwrc.usgs.gov/id/htmid/h3620id.html" target="_blank" rel="noopener">ave de verdade</a>.</dd></div>
+<div><dt>Boi de Barro</dt><dd>Nasceu dos bois de barro do Alto do Moura, em Caruaru, que <a href="https://artsandculture.google.com/asset/ox/BwG2fGyUAvC3TA" target="_blank" rel="noopener">Mestre Vitalino</a> deixou famosos.</dd></div>
+<div><dt>Dona Cascavel</dt><dd>Losangos nas costas e chocalho na ponta da cauda. É a <a href="https://www.ufrgs.br/serpentespoa/?p=896" target="_blank" rel="noopener">única espécie de cascavel do Brasil</a> e gosta de lugar seco e pedregoso.</dd></div>
 <div><dt>Onça-Pintada</dt><dd>Rodelas escuras com pinta no meio, como na onça de verdade. Em 2007, câmeras escondidas acharam <a href="https://www.cambridge.org/core/journals/oryx/article/density-of-the-near-threatened-jaguar-panthera-onca-in-the-caatinga-of-northeastern-brazil/9D83FCFEE8A78F4FEC37E114B58FDEAE" target="_blank" rel="noopener">doze onças adultas</a> na Serra da Capivara, no Piauí.</dd></div>
 <div><dt>Salão das pinturas</dt><dd>A ideia vem dos paredões pintados da mesma serra, que tem <a href="https://fumdham.org.br/parque/" target="_blank" rel="noopener">mais de mil sítios</a> com pinturas e gravuras na pedra.</dd></div>
+<div><dt>Galeria das mãos</dt><dd>Mãos carimbadas na pedra existem de verdade: só num paredão de Sete Cidades, no Piauí, contaram <a href="https://www.laiesken.net/arqueologia/pdf/2023/AI5216.pdf" target="_blank" rel="noopener">trinta e duas</a>.</dd></div>
 <div><dt>Lajedo</dt><dd>As pedras redondas são do <a href="https://www.viagensecaminhos.com/lajedo-do-pai-mateus/" target="_blank" rel="noopener">Lajedo de Pai Mateus</a>, no Cariri paraibano.</dd></div>
 </dl>
 </section>

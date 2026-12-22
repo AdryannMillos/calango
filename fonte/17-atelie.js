@@ -3,6 +3,11 @@ const LISTA={
  calango:{nome:'Calango',poses:[['parado','Parado'],['corre','Correndo'],['sobe','Pulando'],['golpeA','Golpe'],['golpeCima','Para cima'],['golpeBaixo','Para baixo'],['dash','Carreira'],['parede','Na parede'],['cura','Cura'],['foge','Fuga']]},
  esc:{nome:'Escorpião',poses:[['anda','Andando'],['arma','Avisando'],['bote','Ferroada']]},
  car:{nome:'Carcará',poses:[['voa','Voando'],['arma','Avisando'],['merg','Mergulho']]},
+ gal:{nome:'Galo de barro',poses:[['anda','Andando'],['arma','Avisando'],['pula','Pulando']]},
+ tra:{nome:'Traíra',poses:[['salta','Pulando']]},
+ boi:{nome:'Boi de Barro',poses:[['ronda','Andando'],['raspa','Vem marrada'],['corre','Marrada'],['preso','Chifre preso'],['empina','Vem pisão'],['chifra','Chifrada'],['urra','Berro'],['calma','Dormindo']]},
+ rei:{nome:'Carcará-Rei',poses:[['paira','No ar'],['mira','Vem mergulho'],['mergulha','Mergulho'],['cravado','Bico preso'],['plana','Vem rasante'],['leque','Leque de penas'],['urra','Grito'],['calma','Pousado']]},
+ cobra:{nome:'Dona Cascavel',poses:[['pe','De pé'],['cospe','Cuspe'],['bote','Bote'],['guizo','Guizo'],['calma','Dormindo']]},
  onca:{nome:'Onça-Pintada',poses:[['ronda','Rondando'],['agacha','Vem bote'],['salta','Bote'],['patada','Patada'],['raspa','Vem carreira'],['corre','Carreira'],['tonta','Zonza'],['urra','Rugido'],['calma','Dormindo']]},
  mor:{nome:'Morcego',poses:[['voa','Voando'],['dorme','Dormindo']]},
  sapo:{nome:'Sapo cordelista',poses:[['quieto','Quieto'],['fala','Conversando']]}
@@ -48,6 +53,21 @@ function desenhaMesa(){
    const alvo=poseOnca(n,u,o);mesaPose=mesaPose?misturaPose(mesaPose,alvo,n==='patada'?.6:.3):alvo;
    const X=w*(gesto==='salta'?.5:gesto==='patada'?.47:gesto==='corre'?.57:.565);chao(X,34);g.translate(X,y);g.scale(z,z);onca(g,0,0,{dir:1,t,pose:mesaPose,olho:ol});
   }
+  if(quem==='gal'){const a=gesto==='pula',c=cic(64,22),v=Math.min(1,c/40),y=a?y0-Math.sin(v*Math.PI)*11:y0,z=a?1.3:1.55;chao(x,20);g.translate(x,y);g.scale(z,z);galo(g,0,0,{dir:1,t,arma:gesto==='arma'?1:0,ar:a&&v<1,vy:mistura(-4,4,v)})}
+  if(quem==='tra'){const v=cic(96,30)/96,a=Math.min(1,v*1.25);chao(x,18);g.translate(x+(a-.5)*22,y0-6-Math.sin(a*Math.PI)*34);g.scale(1.6,1.6);traira(g,0,0,{dir:1,t,a:mistura(-1.1,1.1,a)})}
+  if(quem==='boi'){
+   const n={raspa:50,empina:60,chifra:74,urra:92,preso:112}[gesto],u=n?cic(n,{raspa:26,empina:36,chifra:42,urra:26,preso:30}[gesto]):t;let m=gesto,q=u;if(gesto==='empina'&&u>=42){m='pisa';q=u-42}if(gesto==='chifra'&&u>58){m='parada';q=0}
+   const alvo=poseBoi(m,q,{fase:t*(gesto==='corre'?.34:.12),n:44,viva:1});mesaPose=mesaPose?misturaPose(mesaPose,alvo,m==='pisa'||m==='chifra'?.55:.25):alvo;
+   const bx=w*({raspa:.44,corre:.44,chifra:.43,preso:.42}[gesto]||.48);chao(bx,36);g.translate(bx,y0);g.scale(.6,.6);boi(g,0,0,{dir:1,t,pose:mesaPose,olho:gesto==='calma'?2:gesto==='preso'?3:1,racha:gesto==='calma'?0:2,fogo:gesto==='calma'?0:gesto==='preso'||gesto==='urra'?.9:.3})}
+  if(quem==='rei'){
+   const n={mira:48,leque:70,urra:92,plana:36,cravado:60,mergulha:20}[gesto],u=n?cic(n,{mira:40,leque:38,urra:30,plana:24,cravado:20,mergulha:12}[gesto]):t,alvo=gesto==='paira'?jeitoRei('paira',t):jeitoRei(gesto,u,{solta:40});mesaPose=mesaPose?misturaRei(mesaPose,alvo,.22):alvo;
+   const no=gesto==='calma'||gesto==='cravado';chao(w*.5,no?26:20);g.translate(w*.5,no?y0-19:y0-({mira:23,leque:22,urra:21,plana:23}[gesto]||28));g.scale(.68,.68);rei(g,0,0,{dir:1,t,...mesaPose})}
+  if(quem==='cobra'){
+   const z=.62;g.translate(w*.5,y0);g.scale(z,z);const s=Math.sin(t*.07)*4,c=cic(gesto==='bote'?120:70,gesto==='bote'?50:20),tx=gesto==='bote'?-34:0,sai=gesto!=='calma',anel=q=>{if(!sai)return;g.save();g.translate(tx,0);g.scale(1.25,1.25);g.drawImage(q.c,-q.x,-q.y,q.w,q.h);g.restore()};if(!sai)chao(0,34);anel(BI.coVao);
+   if(gesto==='calma')cobraEnrolada(g,0,0,t,1);
+   else if(gesto==='guizo')guizoNaToca(g,0,0,0,1,t,1);
+   else if(gesto==='bote'){const k=suave(8,22,c)*(1-suave(92,116,c)),X=mistura(-6,44,k),Y=mistura(-52,-15,k);cobra(g,{pts:cobraEsticada(-34,2,mistura(-30,6,k),mistura(-34,-62,k),X-5,Y+3),lado:1,x:X-4,y:Y+2,dir:1,a:mistura(-.1,.5,k)*(1-suave(30,50,c)),boca:c<30?1:.35,olho:1,lingua:c>40?1:0,t})}
+   else{const b=gesto==='cospe'?suave(4,24,c)*(1-suave(40,60,c)):0;cobra(g,{pts:cobraErguida(0,2,s,-72,1,b),lado:1,x:s-4,y:-70,dir:1,a:-.15*b,boca:gesto==='cospe'?b:.12,olho:1,lingua:gesto==='pe'&&t%90<30?1:0,t})}anel(BI.coBorda)}
   if(quem==='sapo'){chao(x,30);g.translate(x,y0);g.scale(k,k);sapo(g,0,0,{t,fala:gesto==='fala'})}
   g.restore();
  }
@@ -70,12 +90,12 @@ function montaAtelie(){
 const PARES=[['s','Terreiro',{x:424,cx:356}],['l','Lajedo',{x:522,cx:440,bicho:1}],['a','Lajedo alto',{x:262,y:336,cx:250,bicho:1}],['g','Gruta',{x:270,cx:236,bicho:1}]];
 let par='s';const depois={};
 function fotografa(id){
- const o=PARES.find(q=>q[0]===id)[2],r=SALA[id],g0={cur,camX,camY,camAX,camAY,estado,bichos,caidos,cauda,quadro,tremor,escuro,faiscas,fera,p:{...p},vis:{...vis}};fera=null;
+ const o=PARES.find(q=>q[0]===id)[2],r=SALA[id],g0={cur,camX,camY,camAX,camAY,estado,bichos,caidos,cauda,quadro,tremor,escuro,faiscas,fera,tralhas,p:{...p},vis:{...vis}};fera=null;tralhas=[];
  cur=r;trocaClima(r.clima);Object.assign(p,{x:r.x*T+o.x-5,y:r.y*T+(o.y||r.chao[o.x])-20,vx:0,vy:0,face:1,onGround:true,rest:false,atk:0,inv:0,knock:0,dashT:0,healT:0,hasTail:true,t:30,pouso:0,liso:false});p.px=p.x;p.py=p.y;estado='jogo';cauda=null;tremor=escuro=0;faiscas=[];quadro=40;vis.rastro=[];vis.nome='parado';vis.pose=vis.de=poseDe('parado',30);
  poeBichos();for(const e of bichos){e.ft=8;if(id==='l'&&e.t==='esc'){e.x=r.x*T+562;e.dir=-1}if(id==='l'&&e.t==='car'){e.x=r.x*T+586;e.y=r.y*T+196;e.dir=-1}if(id==='a'&&e.t==='car'){e.x=r.x*T+316;e.y=r.y*T+276;e.dir=-1}if(id==='g'&&e.t==='esc'){e.x=r.x*T+318;e.dir=-1}e.px=e.x;e.py=e.y}
  camX=camAX=trava(r.x*T+o.cx-VW/2,r.x*T,(r.x+r.w)*T-VW);camY=camAY=trava(p.y-VH*.6,r.y*T,(r.y+r.h)*T-VH);
  desenha(1);const c=tela(960,540);pincel(c).drawImage(cv,0,0,960,540);depois[id]=c;
- ({cur,camX,camY,camAX,camAY,estado,bichos,caidos,cauda,quadro,tremor,escuro,faiscas,fera}=g0);Object.assign(p,g0.p);Object.assign(vis,g0.vis);trocaClima(cur.clima);
+ ({cur,camX,camY,camAX,camAY,estado,bichos,caidos,cauda,quadro,tremor,escuro,faiscas,fera,tralhas}=g0);Object.assign(p,g0.p);Object.assign(vis,g0.vis);trocaClima(cur.clima);
  if(id===par)mostraPar();
 }
 /* a foto só é tirada quando a comparação aparece na tela, para não atrapalhar o jogo */
