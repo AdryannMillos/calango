@@ -6,7 +6,16 @@ Jogo 2D de exploração e luta com um calango nordestino. A armadura dele é uma
 
 **[Jogar no navegador](https://adryannmillos.github.io/calango/)**, no computador ou no celular.
 
-Ainda é um protótipo: são cinco salas ligadas em laço, com uma chefe no Salão das pinturas.
+Ainda é um protótipo. São quatro mapas de três áreas cada, ligados em laços, e um chefe em cada mapa. Na dúvida, o Sapo cordelista, no Terreiro, diz para onde ir.
+
+| Mapa | Áreas | Chefe | O que ele deixa |
+| --- | --- | --- | --- |
+| Vila de Barro | Terreiro, Feira de Barro, Olaria | Boi de Barro | chifre que quebra parede rachada |
+| Serra do Lajedo | Lajedo, Lajedo alto, Ninho do Carcará | Carcará-Rei | penas para um segundo pulo no ar |
+| Gruta do Chocalho | Boca da gruta, Rio escondido, Toca da cascavel | Dona Cascavel | guizo que faz a cura levar metade do tempo |
+| Furna das Pinturas | Fundo da cacimba, Galeria das mãos, Salão das pinturas | Onça-Pintada | um tição, que aumenta a vida |
+
+Na Feira de Barro dá para gastar os tostões em arma, roupa e vida. O jogo guarda sozinho, no próprio navegador, até onde você chegou.
 
 ## Comandos
 
@@ -37,4 +46,4 @@ Depois de mexer em `fonte/`, rode com o Node instalado:
 node monta.mjs
 ```
 
-Isso refaz `docs/index.html` e cria também `oficina.html`, uma página de trabalho com o ateliê de roupas e armas e a comparação com a versão antiga.
+Isso refaz `docs/index.html` e cria também `oficina.html`, uma página de trabalho com atalhos para os chefes, o ateliê de roupas e armas, o mapa inteiro e a comparação com uma versão antiga.
