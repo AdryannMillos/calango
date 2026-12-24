@@ -220,7 +220,7 @@ function maoNaPedra(s,E,sem){return pranchaDe(30*s,30*s,E,15*s,17*s,g=>{const r=
  gastaTinta(g,E,sem)})}
 /* pinturas na pedra: a lenda da cauda, em ocre */
 function pinturaRupestre(tipo,s,E){
- const W=74*s,H=56*s;return pranchaDe(W,H,E,W/2,H/2,g=>{
+ const W=(tipo===6?98:74)*s,H=56*s;return pranchaDe(W,H,E,W/2,H/2,g=>{
   g.scale(s,s);g.fillStyle=g.strokeStyle='#8e2f1c';
   const lagarto=(x,y,k,gira,cauda=true,c)=>{g.save();g.translate(x,y);g.rotate(gira);g.scale(k,k);if(c)g.fillStyle=g.strokeStyle=c;g.beginPath();g.ellipse(0,0,7,2.6,0,0,TAU);g.fill();g.beginPath();g.ellipse(9,0,3.2,2.1,0,0,TAU);g.fill();g.lineWidth=1.3;for(const[a,b,d]of[[4,-1,-5],[4,1,5],[-4,-1,-5],[-4,1,5]]){g.beginPath();g.moveTo(a,b);g.lineTo(a+2,d);g.lineTo(a+4,d+(d<0?-2:2));g.stroke()}if(cauda){g.lineWidth=1.8;g.beginPath();g.moveTo(-6,0);g.bezierCurveTo(-12,-4,-15,5,-22,0);g.stroke()}g.restore()};
   if(tipo===0){for(let i=0;i<14;i++){const a=i/14*TAU;g.lineWidth=1.8;g.beginPath();g.moveTo(-22+Math.cos(a)*8,-12+Math.sin(a)*8);g.lineTo(-22+Math.cos(a)*(i&1?13:11),-12+Math.sin(a)*(i&1?13:11));g.stroke()}g.beginPath();g.arc(-22,-12,6,0,TAU);g.fill();lagarto(10,8,1.25,-.12);lagarto(-14,18,.7,.2)}
@@ -231,8 +231,22 @@ function pinturaRupestre(tipo,s,E){
    for(let i=0;i<46;i++){const a=i/46*TAU,x=Math.cos(a)*30.5,y=Math.sin(a)*20.5,k=i&1?1.15:1.075;g.lineCap='round';g.lineWidth=i&1?.62:.9;g.beginPath();g.moveTo(x,y);g.lineTo(x*k,y*k);g.stroke()}
    for(let i=0;i<23;i++){const a=(i*2+2)/46*TAU;g.beginPath();g.arc(Math.cos(a)*35.2,Math.sin(a)*24.6,.56,0,TAU);g.fill()}
    lagarto(-24,25.6,.3,3.3);lagarto(25,25.8,.3,-.15)}
+  else if(tipo===6){ // a primeira de todas, com a tinta ainda fresca: o caminhão indo embora e a cauda enorme olhando
+   const o='#a8381c',v='#d07a2a',f=[];g.fillStyle=g.strokeStyle=o;g.lineCap='round';
+   for(let i=0;i<=120;i++){const u=i/120,a=2.5+u*7.4,R=2.6+(1-u)*13.4;f.push([-19+Math.cos(a)*R*1.08+(1-u)**3*-7,1.5+Math.sin(a)*R*.92+(1-u)**3*8,.8+(1-u)*3.5])}
+   f.forEach(([x,y,q],i)=>{if(i%12>9)return;g.beginPath();g.arc(x,y,q,0,TAU);g.fill()});
+   g.fillStyle=v;f.forEach(([x,y,q],i)=>{if(i%12!==5)return;g.beginPath();g.arc(x,y,q*.42,0,TAU);g.fill()});
+   // o olho no meio da volta
+   g.fillStyle='#f0dcb4';g.beginPath();g.ellipse(-19,1.6,3.1,2.2,0,0,TAU);g.fill();g.fillStyle='#3a100a';g.beginPath();g.arc(-17.9,1.6,1.15,0,TAU);g.fill();
+   g.strokeStyle='#5a7a78';g.lineWidth=1.1;for(let k=0;k<3;k++){g.beginPath();for(let x=-36;x<=-3-k*3;x+=1){const y=18.4+k*3+Math.sin(x*.9+k)*.8;x===-36?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+   g.strokeStyle=o;g.lineWidth=1;for(let i=0;i<9;i++){g.beginPath();g.moveTo(1+i*4,13.6);g.lineTo(3.2+i*4,13.6);g.stroke()}
+   g.fillStyle=v;g.fillRect(6,2.6,16.4,6.4);g.beginPath();g.moveTo(23,9);g.lineTo(23,.6);g.lineTo(27.6,.6);g.lineTo(30.6,4.6);g.lineTo(30.6,9);g.closePath();g.fill();g.fillStyle='#f0dcb4';g.fillRect(24.6,2,2.6,2.6);
+   g.lineWidth=1.5;g.strokeStyle=o;for(const x of[10,26.6]){g.beginPath();g.arc(x,10.2,2.5,0,TAU);g.stroke()}
+   lagarto(13,-.4,.6,-.05,false,o);g.lineWidth=.7;for(let i=0;i<4;i++){g.beginPath();g.moveTo(2.6-i*2.4,8+(i%2)*2);g.lineTo(.8-i*2.4,8+(i%2)*2);g.stroke()}
+   // tinta escorrendo
+   g.lineWidth=.8;for(const[x,y,q]of[[-33,10,5],[-8,8,4],[-22,15,3]]){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+q);g.stroke();g.fillStyle=o;g.beginPath();g.arc(x,y+q,.8,0,TAU);g.fill()}}
   else for(let i=0;i<5;i++){g.save();g.translate(-25+i*12.4,2+(i%2)*9);g.rotate((i-2)*.13);g.scale(i%3?1:-1,1);formaDeMao(g);g.restore()}
-  gastaTinta(g,E,tipo);
+  if(tipo!==6)gastaTinta(g,E,tipo);
  });
 }
 /* fogaréu: panela de barro com fogo dentro, pendurada no teto por cordas */

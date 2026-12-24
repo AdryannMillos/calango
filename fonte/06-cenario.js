@@ -10,7 +10,7 @@ async function pintaCeu(clima,w,h,E){
  const k=CEU[clima],c=tela(w*E,h*E),W=c.width,H=c.height,g=c.getContext('2d'),im=g.createImageData(W,H),px=im.data,sx=k.lx*w,sy=k.ly*h,ox=clima.length*61;
  // nuvem de penugem: ondas largas torcidas por ondas menores
  const den=(x,y)=>{const u=x*.5+ox,v=y*1.55,z=liso(R.largo,u*.7,v*.6)*60,q=liso(R.medio,u*.7+z*.4,v*.9)*14;return liso(R.grosso,u+z,v*.8+q)*.55+liso(R.medio,u*1.1+z*1.3,v*1.35+q)*.3+liso(R.fino,u*.9+z,v*1.15+q)*.15};
- const R0=23,est=!!k.estrelas,r0=sorte(5);
+ const LU=k.lua||[240,238,224],R0=k.raio||23,est=!!k.estrelas,r0=sorte(5);
  for(let Y=0,p=0;Y<H;Y++){
   if((Y&7)===7&&cansou())await pausa();
   const y=Y/E,t=y/h,a=suave(0,.62,t),b=suave(.42,.95,t);
@@ -32,7 +32,7 @@ async function pintaCeu(clima,w,h,E){
   for(let i=0;i<620;i++){const via=r()<.55,x=r()*w,y=via?h*.12+x*.34+(r()+r()+r()-1.5)*h*.2:r()*h*.85,b=r()**3;if(y>h*.8||Math.hypot(x-sx,y-sy)<R0*1.5)continue;q.fillStyle=`rgba(${190+r()*65|0},${205+r()*45|0},255,${(.18+b*.75)*(1-y/h)})`;q.beginPath();q.arc(x,y,.18+b*.55,0,TAU);q.fill()}
   q.globalCompositeOperation='source-over';
   const m=tela(R0*2*E+4,R0*2*E+4),z=m.getContext('2d'),i2=z.createImageData(m.width,m.height);
-  for(let Y=0,p=0;Y<m.height;Y++)for(let X=0;X<m.width;X++,p+=4){const u=(X/E-R0)/R0,v=(Y/E-R0)/R0,d=u*u+v*v;if(d>1.02)continue;const n=liso(R.medio,u*34+140,v*34+300)*.6+liso(R.grosso,u*60+60,v*60)*.4,cr=liso(R.seixos.f1,u*34+30,v*34+90),l=(.74+.34*suave(.32,.62,n))*(1-.12*suave(.3,.05,cr))*(1-.24*d);i2.data[p]=240*l;i2.data[p+1]=238*l;i2.data[p+2]=224*l;i2.data[p+3]=trava((1-Math.sqrt(d))*R0*E,0,1)*255}
+  for(let Y=0,p=0;Y<m.height;Y++)for(let X=0;X<m.width;X++,p+=4){const u=(X/E-R0)/R0,v=(Y/E-R0)/R0,d=u*u+v*v;if(d>1.02)continue;const n=liso(R.medio,u*34+140,v*34+300)*.6+liso(R.grosso,u*60+60,v*60)*.4,cr=liso(R.seixos.f1,u*34+30,v*34+90),l=(.74+.34*suave(.32,.62,n))*(1-.12*suave(.3,.05,cr))*(1-.24*d);i2.data[p]=LU[0]*l;i2.data[p+1]=LU[1]*l;i2.data[p+2]=LU[2]*l;i2.data[p+3]=trava((1-Math.sqrt(d))*R0*E,0,1)*255}
   z.putImageData(i2,0,0);q.drawImage(m,sx-R0,sy-R0,m.width/E,m.height/E);
  }
  return c;
@@ -92,17 +92,19 @@ const PLANO={w:2,h:2,d:new Float32Array(4),oc:new Float32Array(4),gx:new Float32
 async function pintaFundo(sala,E){
  const cl=sala.clima,luz=LUZ[cl],rw=sala.w*T,rh=sala.h*T,cam=[],med=(fx,fy)=>[Math.ceil(VW+fx*(rw-VW)),Math.ceil(VH+fy*(rh-VH))];
  const junta=(c,fx,fy)=>{const[w,h]=med(fx,fy);cam.push({c,fx,fy,w,h})};
- if(cl==='gruta'){
+ if(FUNDO[cl]){await FUNDO[cl]({sala,E,luz,cl,junta,med});return cam}
+ const CV=CAVERNA[cl];if(CV){
   // parede do fundo, no escuro, e colunas no meio do caminho
   {const[w,h]=med(.62,.62),c=tela(w*E,h*E),campo={w:2,h:2,d:new Float32Array(4),oc:new Float32Array(4),gx:new Float32Array(4),gy:new Float32Array(4)};
-   await pintaMassa(c,campo,{mat:'calcario',luz:LUZ.fundo,ux:sala.x*T+900,uy:sala.y*T+300,E,esc:.66,inteiro:true,claro:1,relevo:.95,fundo:[900,1000]});
+   await pintaMassa(c,campo,{mat:CV.mat,luz:LUZ[CV.luz],ux:sala.x*T+900,uy:sala.y*T+300,E,esc:.66,inteiro:true,claro:1,relevo:.95,fundo:[900,1000]});
    {const m=desfocar(c,2),q=pincel(c);q.drawImage(m,0,0)}const g=pincel(c);g.scale(E,E);const r=sorte(sala.x+7);
-   for(let i=0;i<w*h/5200;i++){const x=r()*w,y=r()*h,s=26+r()*62,q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,'rgba(4,9,13,.6)');q.addColorStop(1,'rgba(4,9,13,0)');g.fillStyle=q;g.fillRect(x-s,y-s,s*2,s*2)}
-   g.fillStyle='rgba(9,24,34,.2)';g.fillRect(0,0,w,h);junta(c,.62,.62)}
+   for(let i=0;i<w*h/5200;i++){const x=r()*w,y=r()*h,s=26+r()*62,q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,`rgba(${CV.sombra},.6)`);q.addColorStop(1,`rgba(${CV.sombra},0)`);g.fillStyle=q;g.fillRect(x-s,y-s,s*2,s*2)}
+   g.fillStyle=CV.veu;g.fillRect(0,0,w,h);CV.enfeita?.(g,w,h,sala,E);junta(c,.62,.62)}
+  if(CV.meio)await CV.meio({sala,E,junta,med});else
   {const[w,h]=med(.8,.8),r=sorte(sala.y+31),sh=[];
    for(let i=0;i<w/62;i++){const x=(i+.2+r()*.6)*62,col=r()<.34;if(col)sh.push([x,0,h,9+r()*9,1]);else{if(r()<.8)sh.push([x,0,h*(.16+r()*.3),7+r()*10,0]);if(r()<.6)sh.push([x+(r()-.5)*24,h,-h*(.08+r()*.16),8+r()*11,0])}}
    const campo=campoDe((x,y)=>{for(const[cx,b,l,wd,col]of sh){const t=Math.abs((y-b)/l);if(t>1||(y-b)*l<0)continue;const ww=(col?wd*(.62+.75*(2*t-1)**2):wd*(1-t)**.72)+(liso(R.medio,cx*3,y*1.6)-.5)*5;if(Math.abs(x-cx-(liso(R.grosso,cx,y*.8)-.5)*12)<ww/1.4)return true}return false},Math.ceil(w),Math.ceil(h),2);
-   const c=tela(w*E,h*E);await pintaMassa(c,campo,{mat:'escorrido',luz:LUZ.gruta,ux:sala.x*T,uy:sala.y*T,E,esc:.8,bisel:12,claro:.5,aspero:1.6,faixa:0,fundo:[900,1000],nevoa:{cor:ARES.gruta[0],t:()=>.62}});junta(desfocar(c,2),.8,.8)}
+   const c=tela(w*E,h*E);await pintaMassa(c,campo,{mat:CV.col,luz:LUZ[cl],ux:sala.x*T,uy:sala.y*T,E,esc:.8,bisel:12,claro:.5,aspero:1.6,faixa:0,fundo:[900,1000],nevoa:{cor:ARES[cl][0],t:()=>.62}});junta(desfocar(c,2),.8,.8)}
   return cam;
  }
  const ce=await pintaCeu(cl,...med(.04,.08),Math.min(E,2));cam.push({c:ce,fx:.04,fy:.08,w:med(.04,.08)[0],h:med(.04,.08)[1]});

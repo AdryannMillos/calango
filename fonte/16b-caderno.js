@@ -1,0 +1,140 @@
+/* ---------- o caderno: mapa, caixa de rótulos, bolsa, bichos, recados e ajustes. O jogo para enquanto ele está aberto ---------- */
+const ABAS=[['mapa','Mapa'],['caixa','Caixa'],['bolsa','Bolsa'],['bichos','Bichos'],['recados','Recados'],['ajustes','Ajustes']];
+let aba='mapa';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const junta=(pai,...f)=>{pai.append(...f.filter(Boolean));return pai};
+/* um desenho pequeno do jogo dentro da página */
+function figura(w,h,k,f,c='fig'){const q=el('canvas',c);q.width=w*k;q.height=h*k;q.setAttribute('aria-hidden','true');const g=pincel(q);g.scale(k,k);GRANDE=true;try{f(g)}catch{}GRANDE=false;return q}
+/* igual, mas mede o desenho e encaixa inteiro no quadro. f pinta em volta de (0,0) */
+function justa(w,h,k,f,c='fig',max=1.7){
+ const z=3,W=240,H=190,t=tela(W*z,H*z),g=pincel(t);g.setTransform(z,0,0,z,W/2*z,H*.62*z);GRANDE=true;try{f(g)}catch{}GRANDE=false;g.setTransform(1,0,0,1,0,0);
+ const d=g.getImageData(0,0,t.width,t.height).data;let a=t.width,b=t.height,e=0,j=0;for(let y=0,i=3;y<t.height;y++)for(let x=0;x<t.width;x++,i+=4)if(d[i]>40){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>j)j=y}
+ if(e<=a)return figura(w,h,k,()=>{},c);const l=(e-a+1)/z,q=(j-b+1)/z,s=Math.min(max,(w-2)/l,(h-2)/q);
+ return figura(w,h,k,g=>{g.imageSmoothingQuality='high';g.drawImage(t,a,b,e-a+1,j-b+1,(w-l*s)/2,h-1-q*s-(h-2-q*s)*.35,l*s,q*s)},c);
+}
+const podeAbrir=()=>estado==='jogo'&&p;
+function abreCaderno(q='mapa'){
+ if(pausado){if(q===aba)return fechaCaderno();return viraFolha(q)}
+ if(!podeAbrir())return;
+ pausado=true;$('caderno').hidden=false;$('jogo').classList.add('lendo','caderno');for(const k in teclas)teclas[k]=0;som('papel');viraFolha(q);
+}
+function fechaCaderno(){if(!pausado)return;pausado=false;$('caderno').hidden=true;$('jogo').classList.remove('lendo','caderno');for(const k in teclas)teclas[k]=0;limpaToques();chaveHud='';som('papel');cv.focus({preventScroll:true});guardaJogo()}
+function viraFolha(q){
+ aba=q;const n=$('abas');n.textContent='';
+ for(const[id,t]of ABAS){const b=el('button','aba',t);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',id===q);b.tabIndex=id===q?0:-1;b.addEventListener('click',()=>{if(id!==aba){som('papel');viraFolha(id)}});n.append(b);if(id===q)b.focus({preventScroll:true})}
+ n.children[ABAS.findIndex(a=>a[0]===q)]?.scrollIntoView({block:'nearest',inline:'center'});
+ const f=$('folha');f.textContent='';f.className='f-'+q;f.scrollTop=0;PAGINAS[q](f);
+}
+const PAGINAS={
+ mapa(f){
+  const m=$('mc')||el('canvas');m.id='mc';m.setAttribute('role','img');m.tabIndex=-1;
+  const barra=el('div','barra'),onde=el('p','onde'),bt=(t,r,fn)=>{const b=el('button','miudo',t);b.type='button';if(r)b.setAttribute('aria-label',r);b.addEventListener('click',fn);return b};
+  if(!folhas.size){f.append(junta(el('div','vazio'),el('h2','','Ainda sem mapa'),el('p','','Zé Cururu, o sapo cordelista, risca o sertão em folhas. A primeira ele dá de graça, no Terreiro.')));return}
+  const tenho=folhas.has(cur.regiao)&&!cur.fora;
+  onde.textContent=tenho?`Você está em: ${cur.nome}, ${REGIOES[cur.regiao].nome}.`:`Você está em: ${cur.nome}. Falta a folha daqui: procure o sapo, onde se ouve viola.`;
+  junta(barra,onde,junta(el('div','lupa'),bt('−','Afastar',()=>zoomMapa(1/1.45)),bt('+','Aproximar',()=>zoomMapa(1.45)),bt('Sertão inteiro','',()=>{visao.toda=!visao.toda;olhaMapa(visao.toda)})));
+  junta(f,m,barra,el('p','legenda',legendaMapa()));medeMapa();olhaMapa(false);
+ },
+ caixa(f){
+  const cabe=()=>espacos-[...usando].reduce((s,k)=>s+ROTULOS[k].custa,0),deita=p.rest,topo=el('div','topo'),l=el('ul','rotulos'),aviso=el('p','aviso');
+  const pinta=()=>{
+   const livre=cabe();topo.textContent='';const bol=el('span','bolinhas');bol.setAttribute('aria-hidden','true');for(let i=0;i<espacos;i++)bol.append(el('i',i<espacos-livre?'cheia':''));
+   junta(topo,el('h2','','Rótulos da caixa'),bol,el('p','',`Espaço livre: ${livre} de ${espacos}.`));
+   aviso.textContent=!achados.size?'Nenhum rótulo ainda. Dona Bilro, a rendeira da Feira, sabe tudo de caixa enfeitada.':deita?'Toque num rótulo para colar ou descolar.':'Só dá para colar e descolar deitado numa rede.';
+   l.textContent='';
+   for(const k of[...achados].sort((a,b)=>usando.has(b)-usando.has(a)||ROTULOS[a].nome.localeCompare(ROTULOS[b].nome,'pt'))){
+    const r=ROTULOS[k],on=usando.has(k),b=el('button','rotulo'+(on?' colado':'')),custo=el('span','bolinhas');b.type='button';b.setAttribute('aria-pressed',on);for(let i=0;i<r.custa;i++)custo.append(el('i','cheia'));custo.setAttribute('role','img');custo.setAttribute('aria-label',`ocupa ${r.custa}`);
+    b.disabled=!deita;junta(b,figura(34,44,4,g=>rotulo(g,k,17,22,30)),junta(el('span','dizeres'),junta(el('b','',r.nome),custo),el('small','',r.diz)));
+    b.addEventListener('click',()=>{if(on){usando.delete(k);som('estala')}else if(cabe()<r.custa){aviso.textContent=`Não cabe: ${r.nome} ocupa ${r.custa}, e sobram ${cabe()}.`;som('tinido');return}else{usando.add(k);som('pega')}mudaRotulo(k,!on);const i=[...l.children].findIndex(q=>q.dataset.k===k);pinta();([...l.children].find(q=>q.dataset.k===k)||l.children[i])?.firstChild.focus({preventScroll:true})});
+    const li=el('li');li.dataset.k=k;li.append(b);l.append(li);
+   }
+  };pinta();junta(f,topo,aviso,l);
+ },
+ bolsa(f){
+  const eu=justa(66,50,5,g=>{calango(g,0,0,1,{pose:poseDe('parado',0,{}),t:20,traje,arma,garras:p.garras,cauda:p.hasTail})},'fig eu'),dados=el('dl','dados'),nome=k=>k==='fosforo'?'Palito de fósforo':VENDAS[k].nome,h=jogado/3600/60|0,mi=(jogado/3600|0)%60;
+  for(const[a,b]of[['Arma',nome(arma)],['Fio do palito',`${p.afio} de 4`],['Vida',`${p.max} palitos`],['Lascas de tição',`${quantos('lasca')} de ${LASCAS+2}`],['Tostões',p.money],['Caudas achadas',`${quantos('cauda')} de ${CAUDAS}`],['Entregues a Vó Jabota',devolvidas.size],['Tempo de sertão',h?`${h} h ${mi} min`:`${mi} min`],['Remexido até agora',quantoFoi()+'%']])junta(dados,junta(el('div'),el('dt','',a),el('dd','',b)));
+  const pod=el('ul','poderes'),lista=[...Object.keys(PODERES).filter(k=>p[k]).map(k=>[k,PODERES[k][0].toUpperCase()+PODERES[k].slice(1),COMO[k]()]),...['carranca1','carranca2','carranca3'].filter(k=>peguei.has(k)).map(k=>[k,{carranca1:'Carranca do Coronel',carranca2:'Carranca da Fulozinha',carranca3:'Carranca do Mamulengo'}[k],'Uma das três que abrem o Olho d’Água.'])];
+  for(const[k,n,d]of lista)junta(pod,junta(el('li'),figura(34,34,4,g=>{g.translate(17,17);premioVivo(g,k,0,0,40,1.2)}),junta(el('span','dizeres'),el('b','',n),el('small','',d))));
+  junta(f,junta(el('div','eu-dados'),eu,dados),lista.length?el('h2','','O que ele carrega'):null,pod);
+  if(trapos||cauda&&trapos){const b=el('button','grande',`Soltar uma cauda de pano (tem ${trapos})`);b.type='button';b.disabled=!cauda;b.addEventListener('click',()=>{if(usaTrapo())fechaCaderno()});junta(f,el('h2','','Cauda de pano'),el('p','',cauda?'Ela vai buscar a cauda que ficou para trás, com os tostões e tudo.':'Serve para buscar a sua cauda quando você fugir. Por enquanto, a sua está no lugar.'),b)}
+  if(leva)junta(f,el('h2','','No colo'),el('p','','Um pote de mel de uruçu. Vai para Dona Garapa, no Alambique do Engenho, sem apanhar nenhuma vez.'));
+  if(devolvidas.size){const d=el('details','donos'),l=el('ul');d.append(el('summary','','De quem eram as caudas'));for(const id of devolvidas)l.append(el('li','',DONOS[id.slice(6)]||''));d.append(l);f.append(d)}
+ },
+ bichos(f){
+  const c=conhecidos(),tot=Object.keys(BICHARIO).length+Object.keys(FERARIO).length,l=el('ul','bichos');junta(f,junta(el('div','topo'),el('h2','','Bichos do sertão'),el('p','',c.length?`${c.length} de ${tot}. A Pintora, na furna, gosta de ouvir sobre eles.`:'Nenhum ainda. Cada bicho que você enfrentar aparece aqui.')));
+  for(const k of c){const ch=FERARIO[k],[n,d]=ch?[CHEFES[k].nome,ch]:BICHARIO[k];junta(l,junta(el('li',ch?'fera':''),ch?figura(46,46,3,g=>{g.translate(23,24);g.scale(1.25,1.25);for(const[cr,z]of[[TINTA,2.4],[vencidas.has(k)?CLARO:'#c4392b',0]]){g.fillStyle=g.strokeStyle=cr;PEGADA[k]?.(g,z)}}):figuraBicho(k),junta(el('span','dizeres'),el('b','',n),el('small','',d),el('small','conta',ch?vencidas.has(k)?'Em paz.':'Ainda solto.':`Derrubados: ${matou[k]}`))))}
+  f.append(l);
+ },
+ recados(f){
+  junta(f,junta(el('div','rumo'),el('h2','','Para onde agora?'),el('p','',folhas.size||visitadas.size>1?rumo():'Converse com o sapo cordelista, no Terreiro.')));
+  const ls=coisas.filter(c=>c.rec&&lidos.has(c.rec));if(ls.length){junta(f,el('h2','',`Recados achados (${ls.length})`));for(const c of ls){const d=el('details','recado');junta(d,junta(el('summary'),el('b','',c.titulo),el('small','',SALA[c.sala].nome)),...[].concat(c.texto).map(t=>el('p','',t)));f.append(d)}}
+  else f.append(el('p','vazio','Os recados que você ler pelo caminho ficam guardados aqui.'));
+ },
+ ajustes(f){
+  const faixa_=(id,t,v,fn)=>{const r=el('label','faixa'),i=el('input');i.type='range';i.min=0;i.max=100;i.step=5;i.value=Math.round(v*100);const o=el('output','',i.value+'%');i.addEventListener('input',()=>{o.textContent=i.value+'%';fn(i.value/100);guardaAjustes()});junta(r,el('span','',t),i,o);return r},
+   chave=(t,d,v,fn)=>{const r=el('label','chave'),i=el('input');i.type='checkbox';i.checked=v;i.addEventListener('change',()=>{fn(i.checked);guardaAjustes()});junta(r,i,junta(el('span','dizeres'),el('b','',t),el('small','',d)));return r};
+  junta(f,el('h2','','Som'),chave('Som ligado','Desliga tudo de uma vez: música, barulhos e o som do lugar.',!AJUSTE.mudo,v=>poeMudo(!v)),faixa_('m','Música',AJUSTE.musica,v=>{AJUSTE.musica=v;volumeSom()}),faixa_('e','Barulhos',AJUSTE.sons,v=>{AJUSTE.sons=v;volumeSom();som('moeda')}),
+   el('h2','','Tela'),chave('Luzes e calor','Brilho macio, água que ondula e calor que treme. Desligue se o jogo ficar lento.',LENTE.quer,v=>{AJUSTE.lente=v;ligaLente(v)}),chave('Tremor nas pancadas','A tela balança quando o golpe é forte.',AJUSTE.tremor,v=>{AJUSTE.tremor=v}));
+  const t=el('ul','comandos');for(const[a,b]of COMANDOS())junta(t,junta(el('li'),el('b','',a),el('span','',b)));junta(f,el('h2','','Comandos'),t);
+  const lv=el('div','botoes');for(const id of JA_LIDO()){const b=el('button','','“'+LIVRO[id].nome+'”');b.type='button';b.addEventListener('click',()=>reveFolheto(id));lv.append(b)}junta(f,el('h2','','Folhetos'),el('p','','Para ver outra vez uma história que já passou.'),lv);
+  const rv=el('button','grande',lutando()?'No meio da luta não dá':'Voltar para a última rede');rv.type='button';rv.disabled=lutando();rv.addEventListener('click',()=>{fechaCaderno();quebraPote();escurece(28,()=>acordaNa(redes[cp].sala,'De volta na última rede.',240))});
+  junta(f,el('h2','','Ficou preso?'),el('p','',leva?'Ele volta para a rede sem perder tostão nem cauda. Só o pote de mel não aguenta a viagem.':'Ele volta para a rede onde deitou por último, sem perder tostão nem cauda.'),rv);
+  const z=el('button','grande','Começar tudo de novo');z.type='button';z.addEventListener('click',()=>{if(z.dataset.certo){fechaCaderno();zera();comecoDoComeco();return}z.dataset.certo=1;z.textContent='Tem certeza? Apaga tudo. Toque outra vez.'});junta(f,el('h2','','Do zero'),z);
+ }
+};
+const COMO={
+ faisca:()=>TOQUE?'Toque em Faísca. Gasta quentura.':'F, ou um toque em V. Gasta quentura.',garras:()=>'Segure para o lado da parede e vá pulando.',chifre:()=>'A carreira quebra parede rachada.',penas:()=>'Pule outra vez no ar.',cabaca:()=>`Ele boia. ${TOQUE?'▼':'↓'} mergulha, e o pulo sobe.`,
+ labareda:()=>TOQUE?'▲ e Curar. O fogo sobe.':'↑ e V. O fogo sobe.',pisada:()=>TOQUE?'No ar, ▼ e Curar. Fura assoalho podre.':'No ar, ↓ e V. Fura assoalho podre.',guizo:()=>'O palito acende num instante: cura na metade do tempo.',candeeiro:()=>'Alumia o breu fechado.',visagem:()=>'A carreira atravessa bicho, golpe e cortina de assombração.',riscada:()=>'Segure o golpe até chiar e solte.'
+};
+const COMANDOS=()=>TOQUE?[['▲','conversar, ler, deitar'],['Bater com ▲ ou ▼','golpe para cima ou para baixo'],['Curar','parado, segure para riscar o palito'],['▼ e Pular','descer da prateleira']]:[['← →','andar'],['Espaço','pular'],['X','bater. Com ↑ ou ↓, muda a direção'],['C','carreira'],['V','parado, segure para curar'],['F','faísca'],['↑','conversar, ler, deitar'],['↓ e Espaço','descer da prateleira'],['M','mapa'],['I','caixa de rótulos'],['Esc','fechar o caderno']];
+/* retrato de cada bicho para o caderno */
+const figurasBicho={};
+function figuraBicho(k){
+ if(!figurasBicho[k]){const D=MOB[k]||BICHO[k];figurasBicho[k]=justa(46,46,3,g=>{
+  if(MOB[k])prontaBicho(k);const e={t:k,w:D.w,h:D.h,hp:4,dir:1,arma:0,ft:20,mt:12,vx:0,vy:0,onGround:true,folha:3,vist:1,brilho:0,ox:0,oy:0,bx:0,by:0,fio:0,acorda:1,modo:{vis:'vem',mao:'surge',bic:'anda',mor:'voa',tra:'pula'}[k]||'anda'};
+  if(MOB[k]){if(e.t==='cip'){e.bx=0;e.by=0}TRACO_MOB[k](g,e,-D.w/2,-D.h)}else({esc:()=>escorpiao(g,0,0,{dir:1,t:20}),car:()=>carcara(g,0,-9,{dir:1,t:20}),mor:()=>morcego(g,0,-9,{dir:1,t:20}),gal:()=>galo(g,0,0,{dir:1,t:20}),tra:()=>traira(g,0,-8,{dir:1,t:20,vy:0})})[k]()})}
+ const c=figurasBicho[k];c.remove();return c;
+}
+/* ===== o mapa na folha: medir, olhar, arrastar ===== */
+const visao={x:0,y:0,z:4,toda:false,dpr:1};
+const legendaMapa=()=>['Faixa listrada: rede.','Marca vermelha: chefe solto.','Marca clara: chefe em paz.',cauda?'Risco azul: a sua cauda.':'',TOQUE?'Arraste para andar pelo mapa.':'Setas ou o mouse andam pelo mapa.'].filter(Boolean).join(' ');
+function medeMapa(){const m=$('mc');if(!m)return;const r=m.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);visao.dpr=d;const w=Math.max(280,Math.round(r.width*d)),h=Math.max(170,Math.round(r.height*d));if(m.width!==w||m.height!==h){m.width=w;m.height=h}}
+const zMin=()=>{const m=$('mc');return Math.min((m.width-50*visao.dpr)/PAPEL_W,(m.height-50*visao.dpr)/PAPEL_H)};
+function redesenha(){if(visao.pede)return;visao.pede=requestAnimationFrame(()=>{visao.pede=0;const m=$('mc');if(!pausado||aba!=='mapa'||!m)return;visao.x=trava(visao.x,0,PAPEL_W);visao.y=trava(visao.y,0,visao.toda?PAPEL_H*3:PAPEL_H);visao.z=trava(visao.z,Math.min(zMin(),1.2),9*visao.dpr);pintaMapa(m,visao,{dpr:visao.dpr});m.setAttribute('aria-label',`Mapa. Folhas que você tem: ${[...folhas].map(k=>REGIOES[k].nome).join(', ')}.`)})}
+/* a folha da região onde ele está, ou tudo o que já se tem de uma vez */
+function olhaMapa(toda){
+ const m=$('mc');if(!m)return;visao.toda=toda;const reg=folhas.has(cur.regiao)?cur.regiao:[...folhas].pop(),rs=salas.filter(r=>mostra(r)&&(toda||r.regiao===reg)),q=caixaDe(rs),d=visao.dpr,z=Math.min((m.width-70*d)/q.w,(m.height-60*d)/q.h),eu=!cur.fora&&folhas.has(cur.regiao)?[cur.mx+(p.x/T-cur.x),cur.my+(p.y/T-cur.y)]:null;
+ visao.z=toda?Math.min(z,4*d):trava(z,2.9*d,6*d);visao.x=q.x;visao.y=q.y;
+ // celular em pé: o sertão inteiro sobe na folha, para a lista de nomes caber embaixo
+ if(toda&&PAPEL_W*visao.z<640*d&&m.height>m.width)visao.y+=(m.height/2-34*d)/visao.z-q.h/2;
+ // se a região não cabe inteira, fica no meio de quem procura
+ if(!toda&&eu){const lx=(m.width-60*d)/visao.z/2,ly=(m.height-50*d)/visao.z/2;visao.x=q.w/2<=lx?q.x:trava(eu[0],q.x-q.w/2+lx-4,q.x+q.w/2-lx+4);visao.y=q.h/2<=ly?q.y:trava(eu[1],q.y-q.h/2+ly-4,q.y+q.h/2-ly+4)}
+ const b=document.querySelector('.lupa button:last-child');if(b)b.textContent=toda?'Ver só daqui':'Sertão inteiro';redesenha();
+}
+function zoomMapa(k){visao.z*=k;redesenha()}
+{let pega_=null;const d=document;
+ d.addEventListener('pointerdown',e=>{if(e.target.id!=='mc')return;pega_={x:e.clientX,y:e.clientY};e.target.setPointerCapture?.(e.pointerId)});
+ d.addEventListener('pointermove',e=>{if(!pega_)return;const k=visao.dpr/visao.z;visao.x-=(e.clientX-pega_.x)*k;visao.y-=(e.clientY-pega_.y)*k;pega_={x:e.clientX,y:e.clientY};redesenha()});
+ for(const q of['pointerup','pointercancel'])d.addEventListener(q,()=>pega_=null);
+ addEventListener('resize',()=>{if(pausado&&aba==='mapa'&&$('mc')){medeMapa();redesenha()}});
+}
+/* teclas com o caderno aberto. Devolve verdadeiro se usou a tecla */
+function teclaCaderno(e){
+ const k=e.code;
+ if(k==='Escape'||k==='KeyM'&&aba==='mapa'||k==='KeyI'&&aba==='caixa'){if(!e.repeat)fechaCaderno();return true}
+ if(k==='KeyM'||k==='KeyI'){if(!e.repeat)viraFolha(k==='KeyM'?'mapa':'caixa');return true}
+ const alvo=e.target,emAba=alvo.classList?.contains('aba'),seta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]}[k];
+ if(alvo.type==='range')return false;
+ if(aba==='mapa'&&seta&&folhas.size){visao.x+=seta[0]*44*visao.dpr/visao.z;visao.y+=seta[1]*36*visao.dpr/visao.z;redesenha();return true}
+ if(aba==='mapa'&&(k==='Equal'||k==='NumpadAdd')){zoomMapa(1.3);return true}if(aba==='mapa'&&(k==='Minus'||k==='NumpadSubtract')){zoomMapa(1/1.3);return true}
+ if(seta&&seta[0]){const i=ABAS.findIndex(q=>q[0]===aba);som('papel');viraFolha(ABAS[(i+seta[0]+ABAS.length)%ABAS.length][0]);return true}
+ if(seta){const l=[...$('folha').querySelectorAll('button:not(:disabled),summary,input')],i=l.indexOf(alvo);if(l.length&&!(emAba&&seta[1]<0)){const q=l[i<0?0:i+seta[1]];if(q)q.focus();else if(i+seta[1]<0)$('abas').querySelector('[aria-selected=true]').focus();else $('folha').scrollBy(0,60)}else $('folha').scrollBy(0,seta[1]*70);return true}
+ return false;
+}
+/* ===== ajustes: valem para qualquer partida neste aparelho ===== */
+const AJUSTE={musica:.7,sons:.8,mudo:false,lente:true,tremor:true},GAVETA_AJUSTE='calango-ajustes';
+function guardaAjustes(){try{localStorage.setItem(GAVETA_AJUSTE,JSON.stringify(AJUSTE))}catch{}}
+try{const a=JSON.parse(localStorage.getItem(GAVETA_AJUSTE)||'null');if(a)for(const k in AJUSTE)if(typeof a[k]===typeof AJUSTE[k])AJUSTE[k]=typeof a[k]==='number'?trava(a[k],0,1):a[k]}catch{}
+LENTE.quer=AJUSTE.lente;
+/* o que muda na hora em que um rótulo é colado ou descolado */
+function mudaRotulo(k,on){if(k==='santo'){p.max+=on?2:-2;p.hp=p.max}}

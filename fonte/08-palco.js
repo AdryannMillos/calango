@@ -40,9 +40,9 @@ function acendeVelas(D,k,luz,E,ls){k.chamas=k.chamas||[];for(const[x,y,l]of ls){
 
 /* dentes de pedra que fecham o salão na hora da luta: uns descem do teto, outros sobem do chão */
 const LAMPAS=[104,262,572],FOGAREUS=[332,504];
-async function dentesDePedra(luz,E){
+async function dentesDePedra(luz,E,mat='escorrido'){
  const W=46,H=70,faz=async(ds,cima)=>{const m=campoDe((x,y)=>{const v=cima?y:H-y;return ds.some(([cx,l,a])=>v<a&&Math.abs(x-cx-(liso(R.medio,cx*9,v*1.8)-.5)*3)<(l+(liso(R.medio,cx*3,v*3)-.5)*3)*(1-v/a)**.72)},W,H,1),c=tela(W*E,H*E);
-  await pintaMassa(c,m,{mat:'escorrido',luz,ux:cima?40:90,uy:7,E,aspero:.7,faixa:0,bisel:5,claro:1.05,fundo:[900,1000]});
+  await pintaMassa(c,m,{mat,luz,ux:cima?40:90,uy:7,E,aspero:.7,faixa:0,bisel:5,claro:1.05,fundo:[900,1000]});
   // a raiz dos dentes some na pedra, sem corte
   const g=c.getContext('2d'),q=g.createLinearGradient(0,cima?0:c.height,0,cima?13*E:c.height-6*E);q.addColorStop(0,'rgba(0,0,0,1)');q.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-out';g.fillStyle=q;g.fillRect(0,0,c.width,c.height);
   return{c,x:W/2,y:cima?0:H,w:W,h:H}};
@@ -137,16 +137,16 @@ const FIRME={dourada:{corte:3.6,pinga:6,borda:{k:.22,l:2.2,cor:[1.05,.6,.3]}},po
 const COM_PAREDE=new Set(['p','q','o']);
 /* pinta a sala inteira; "conta" recebe o progresso de 0 a 1 */
 async function pintaSala(r,E,conta=()=>{}){
- const luz=LUZ[r.clima],w=r.w*T,h=r.h*T,k={},A=[],D=[],op={mat:ROCHA[r.id],luz,ux:r.x*T,uy:r.y*T,E,escuro:r.clima==='gruta'?[.004,.008,.012]:[.012,.008,.008],...FIRME[r.clima]},gruta=r.clima==='gruta',dentro=gruta||r.clima==='forno';
+ const luz=LUZ[r.clima],w=r.w*T,h=r.h*T,k={},A=[],D=[],op={mat:ROCHA[r.id],luz,ux:r.x*T,uy:r.y*T,E,escuro:BREU[r.clima]||[.012,.008,.008],...FIRME[r.clima]},gruta=r.clima==='gruta'||r.clima==='ocre'||r.clima==='azul',dentro=DENTRO.has(r.clima);
  k.cam=COM_PAREDE.has(r.id)?[]:await pintaFundo(r,E);conta(.45);
- await MONTA[r.id](r,A,D,luz,E,k);conta(.6);
+ await(MONTA[r.id]||vesteSala)(r,A,D,luz,E,k,op);conta(.6);
  const c=tela(w*E,h*E),g=pincel(c);
  for(const f of A){g.save();g.scale(E,E);f(g);g.restore();if(cansou())await pausa()}
  const junta=async(campo,o)=>{const t=tela(w*E,h*E);await pintaMassa(t,campo,{...op,...o});
   // debaixo da terra, a pedra firme joga sombra larga na parede do fundo; o enfeite não joga nenhuma
-  if(dentro&&!o.enfeite){g.save();const s=tela(w,h),q=pincel(s);q.drawImage(t,0,0,w,h);q.globalCompositeOperation='source-in';q.fillStyle=gruta?'#02060a':'#0a0302';q.fillRect(0,0,w,h);for(const[n,a]of[[3,.62],[2,.6]]){g.globalAlpha=a;g.drawImage(desfocar(s,n),-1.5*E,2.5*E,w*E,h*E)}g.restore()}
+  if(dentro&&!o.enfeite){g.save();const s=tela(w,h),q=pincel(s);q.drawImage(t,0,0,w,h);q.globalCompositeOperation='source-in';q.fillStyle=SOMBRA_DE[r.clima];q.fillRect(0,0,w,h);for(const[n,a]of[[3,.62],[2,.6]]){g.globalAlpha=a;g.drawImage(desfocar(s,n),-1.5*E,2.5*E,w*E,h*E)}g.restore()}
   g.drawImage(o.enfeite?desfocar(t,1):t,0,0)};
- if(gruta)await junta(campoPingentes(r),{mat:'escorrido',aspero:.7,faixa:0,bisel:5,claro:.62,fundo:[900,1000],corte:9,borda:null,enfeite:1,nevoa:{cor:ARES.gruta[0],t:()=>.34}});
+ if(gruta)await junta(campoPingentes(r),{mat:'escorrido',aspero:.7,faixa:0,bisel:5,claro:.62,fundo:[900,1000],corte:9,borda:null,enfeite:1,nevoa:{cor:ARES[r.clima][0],t:()=>.34}});
  const lj=SEM_LAJE.has(r.id)?null:campoLajes(r);if(lj)await junta(lj,{aspero:1.2,faixa:2.2});conta(.75);
  await junta(campoRocha(r),{quina:dentro?9:7});conta(.92);
  for(const f of D){g.save();g.scale(E,E);f(g);g.restore();if(cansou())await pausa()}

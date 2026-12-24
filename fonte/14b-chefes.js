@@ -157,6 +157,7 @@ function desenhaFera(g,a){const e=fera,[x,y]=ip(e,a);NA_TELA[e.id].desenha(g,e,x
 function portaDaArena(g,k,r){
  if(portaT<=0||!ARENA||!CHEFE_DA[r.id])return;const z=suave(0,1,portaT);
  for(const x of ARENA.portas){
+  if(k.fecho){const i=x/T|0,a=r.g.findIndex(l=>l[i]==='P');if(a<0)continue;let b=a;while(r.g[b]?.[i]==='P')b++;const y0=a*T,y=r.chao[x|0]<b*T+T&&r.chao[x|0]>y0?r.chao[x|0]+3:b*T+2,q=k.fecho.porteira;g.save();g.beginPath();g.rect(x-20,y0-2,40,y-y0+3);g.clip();if(q)g.drawImage(q.c,x-q.x,y-q.y-(1-z)*(y-y0+8),q.w,q.h);else{const{cima:c,baixo:d}=k.fecho.dentes,v=1-z;g.drawImage(d.c,x-d.x,y-d.y+v*50,d.w,d.h);g.drawImage(c.c,x-c.x,y0-v*66,c.w,c.h)}g.restore();continue}
   const y=r.chao[x]+4;
   if(r.id==='n'){ // redemoinho de poeira e pena
    const h=y-14,t=MOLE?0:quadro;g.lineCap='round';

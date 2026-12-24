@@ -26,12 +26,18 @@ function peca(w,h,ox,oy,pinta,{bojo=2,relevo=null,brilho=.2,duro=20,tinta=.62,es
 function fecha(p,tinta=.62){
  const borda=e=>{const k=tela(p.c.width,p.c.height),g=k.getContext('2d');for(let i=0;i<20;i++){const a=i/20*TAU;g.drawImage(p.c,Math.cos(a)*e*KP,Math.sin(a)*e*KP)}g.globalCompositeOperation='source-in';g.fillStyle='#1b0f10';g.fillRect(0,0,k.width,k.height);return k};
  const metade=c=>{const m=tela(c.width/2,c.height/2);pincel(m).drawImage(c,0,0,m.width,m.height);return m};
- p.k=borda(tinta);p.f=borda(tinta*.55);p.c2=metade(p.c);p.k2=metade(p.k);p.f2=metade(p.f);PECAS.add(p);return p;
+ p.k=borda(tinta);p.f=borda(tinta*.55);p.c2=metade(p.c);p.k2=metade(p.k);p.f2=metade(p.f);
+ if(ENXUTO){for(const k of['c','k','f']){const c=p[k];p[k]=p[k+'2']=E<3?metade(p[k+'2']):p[k+'2'];c.width=c.height=0}}
+ PECAS.add(p);return p;
 }
 /* cola uma peça pronta em cima de outra */
 function colar(base,extra,x,y,ang=0,tinta=.62){const g=pincel(base.c);g.scale(KP,KP);g.translate(base.x+x,base.y+y);g.rotate(ang);g.drawImage(extra.c,-extra.x,-extra.y,extra.w,extra.h);return fecha(base,tinta)}
 let GRANDE=false; // o ateliê liga isto para usar as peças em tamanho cheio e na cor neutra
-function bota(g,p,x,y,a=0,sx=1,sy=1,contorno=0){g.save();g.translate(x,y);if(a)g.rotate(a);if(sx!==1||sy!==1)g.scale(sx,sy);g.drawImage(contorno===1?(GRANDE?p.k:p.k2):contorno===2?(GRANDE?p.f:p.f2):(GRANDE?p.c:p.t||p.c2),-p.x,-p.y,p.w,p.h);g.restore()}
+let ENXUTO=false; // bichos e chefes novos guardam só as versões menores: poupa memória, e o jogo nunca usa as grandes deles
+/* cada lugar banha as peças na sua cor. Só se banha a peça na hora em que ela aparece ali */
+let climaAtual='',corDoBanho='rgb(255,255,255)';
+function tinge(p){if(!climaAtual)return p.c2;p.tc=climaAtual;const t=p.t||(p.t=tela(p.c2.width,p.c2.height)),g=t.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(p.c2,0,0);g.globalCompositeOperation='multiply';g.fillStyle=corDoBanho;g.fillRect(0,0,t.width,t.height);g.globalCompositeOperation='destination-in';g.drawImage(p.c2,0,0);return t}
+function bota(g,p,x,y,a=0,sx=1,sy=1,contorno=0){g.save();g.translate(x,y);if(a)g.rotate(a);if(sx!==1||sy!==1)g.scale(sx,sy);g.drawImage(contorno===1?(GRANDE?p.k:p.k2):contorno===2?(GRANDE?p.f:p.f2):(GRANDE?p.c:p.tc===climaAtual?p.t||p.c2:tinge(p)),-p.x,-p.y,p.w,p.h);g.restore()}
 /* duas partes de um membro dobram sozinhas para a ponta chegar no alvo */
 function dobra(sx,sy,tx,ty,a,b,lado){
  const dx=tx-sx,dy=ty-sy,d=trava(Math.hypot(dx,dy),Math.abs(a-b)+.02,a+b-.02),q=Math.atan2(dy,dx),k=Math.acos(trava((a*a+d*d-b*b)/(2*a*d),-1,1)),a1=q+lado*k,ex=sx+Math.cos(a1)*a,ey=sy+Math.sin(a1)*a,a2=Math.atan2(sy+Math.sin(q)*d-ey,sx+Math.cos(q)*d-ex);

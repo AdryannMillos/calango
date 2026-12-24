@@ -60,6 +60,7 @@ function preparaMateriais(){
   altura(u,v){const w=(liso(R.grosso,u*1.3,v*1.5)-.5)*30;return liso(R.medio,u*3.6+w,v*.42)*5+liso(R.medio,u*1.1+50,v*1.7+w*1.6)*1.3+ponto(R.fino,u*2,v*2)*.3},
   cor(o,u,v){const w=(liso(R.grosso,u*1.3,v*1.5)-.5)*30;mix3(o,a,b,liso(R.medio,u*3+w,v*.5));puxa(o,c,suave(.5,.2,liso(R.medio,u*3.6+w,v*.42))*.6);puxa(o,fer,suave(.55,.85,liso(R.medio,u*2.6+20,v*.2))*.55);puxa(o,vd,suave(.6,.85,liso(R.grosso,u*1.6,v*1.6))*.35)},
   topo(o,u,v){mix3(o,a,b,.6)}}}
+ maisMateriais();
 }
 
 /* luz de cada ambiente: direção do sol (x para a direita, y para baixo, z para fora da tela) */

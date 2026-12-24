@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calango — protótipo</title>
-<meta name="claude:search" content="Protótipo 7 de um metroidvania souls-like 2D em que um calango nordestino de armadura de caixa de fósforo luta com um palito. São quatro mapas de três áreas cada: Vila de Barro, Serra do Lajedo, Gruta do Chocalho e Furna das Pinturas. Cada mapa tem um chefe (Boi de Barro, Carcará-Rei, Dona Cascavel e Onça-Pintada), que deixa um poder ou mais vida. Tem feira para gastar os tostões, ateliê, mapa em xilogravura de cordel e a cauda que fica para trás quando ele perde.">
+<meta name="claude:search" content="Protótipo 8 de um metroidvania souls-like 2D: um calango nordestino de armadura de caixa de fósforo e palito na mão procura a água que sumiu do sertão. São nove regiões com 98 salas e cantos secretos, 36 tipos de bicho, 16 chefes, mapa vendido em pedaços por um sapo cordelista, música própria em cada região e em cada chefe, abertura em cordel e dois finais. Quando perde, ele foge e deixa a cauda com o dinheiro para trás. A página tem atalhos, músicas para ouvir, ateliê e álbum de bichos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Work+Sans:wght@400;600;800&display=swap" rel="stylesheet">
@@ -58,21 +58,126 @@ main{padding:22px 0 56px}
 #chefe i+i{background:radial-gradient(circle at 5px 50%,#5a130c 1.6px,transparent 2.1px) 0 0/10px 100%,linear-gradient(#d8452f,#9c241a);transition:none}
 #hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:none;background:rgba(27,15,16,.82);border-radius:4px;padding:.2em .8em;font-size:clamp(13px,1.6cqw,20px);white-space:nowrap;pointer-events:none}
 #hint.on{display:block}
+#chefe.on+#hint{bottom:17%}
 #fala{position:absolute;left:4%;right:4%;bottom:4%;display:none;grid-template-columns:clamp(58px,15cqw,190px) 1fr;gap:0 clamp(10px,1.8cqw,24px);background:#f3e6c4;color:#2a1611;border:clamp(2px,.4cqw,5px) solid var(--tinta);border-radius:4px;cursor:pointer;text-align:left}
 #fala.on{display:grid}
 #fala.alto{bottom:auto;top:4%}
 #rosto{width:100%;height:100%;min-height:clamp(58px,15cqw,190px);object-fit:cover;display:block;border-right:clamp(2px,.4cqw,5px) solid var(--tinta)}
-#fala div{padding:clamp(6px,1.2cqw,16px) clamp(8px,1.6cqw,22px) clamp(4px,.8cqw,10px) 0;display:grid;grid-template-rows:auto 1fr auto}
+#fala>div:not(#opcoes){padding:clamp(6px,1.2cqw,16px) clamp(8px,1.6cqw,22px) clamp(4px,.8cqw,10px) 0;display:grid;grid-template-rows:auto 1fr auto}
 #quem{font:400 clamp(15px,2.2cqw,28px)/1.2 var(--titulo);color:#9c241a}
 #texto{white-space:pre-line;margin:.15em 0 0;font-size:clamp(13px,1.95cqw,25px);line-height:1.4}
-#fala small{font-size:clamp(13px,1.4cqw,17px);font-weight:600;text-align:right;color:#6b4430}
-#mapa{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.4em;background:#1a0f0b;padding:1.2%;cursor:pointer}
-#mapa.on{display:flex}
-#mc{flex:1;min-height:0;max-width:100%;object-fit:contain}
-#mapa p{margin:0;font-size:clamp(13px,1.5cqw,18px);color:var(--palha);text-align:center}
-#mapa .toca,#mapa:not(.on){display:none}
-@media (pointer:coarse){#mapa .toca{display:inline}#mapa .tecla{display:none}}
-@container (max-width:560px){#mapa .legenda,.largo{display:none}}
+#segue{font-size:clamp(13px,1.4cqw,17px);font-weight:600;text-align:right;color:#6b4430}
+/* escolhas da conversa: penduradas embaixo da caixa de texto */
+#opcoes{position:absolute;top:calc(100% + 10px);right:0;width:min(100%,33em);grid-auto-rows:max-content;display:grid;gap:5px;overflow-y:auto;overscroll-behavior:contain;cursor:default;font-size:clamp(14px,1.75cqw,21px)}
+.opcao{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 14px;background:#f3e6c4;color:#2a1611;border:clamp(2px,.3cqw,4px) solid var(--tinta);border-radius:4px;text-align:left;line-height:1.3}
+.opcao .dizeres{flex:1}
+.opcao.sel{background:var(--amarelo)}
+.opcao.falta{color:#7a5a48}
+.preco{flex:none;font-weight:800;color:#9c241a}
+.opcao.falta .preco{color:#7a5a48;text-decoration:line-through}
+.dizeres{display:grid;gap:1px;min-width:0}
+.dizeres small{font-size:max(13px,.86em);font-weight:400;line-height:1.35;color:inherit;text-align:left}
+#colo{background:rgba(27,15,16,.72);border-radius:99px;padding:.16em .75em;color:#ffd98a}
+@container (max-width:560px){.largo{display:none}}
+/* o caderno: capa preta de couro, folhas de papel de cordel */
+#caderno{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr);background:#1a0f0b;color:#2a1611;font-size:16px;line-height:1.45;container-type:inline-size;user-select:text;-webkit-user-select:text}
+#caderno .capa{display:flex;gap:4px;padding:8px 8px 0;align-items:end}
+#abas{display:flex;flex:1;gap:3px;overflow-x:auto;scrollbar-width:none}
+.aba{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:#4a2a1c;color:var(--creme);font:400 17px/1 var(--titulo)}
+.aba:hover{background:#64392a}
+.aba[aria-selected=true]{background:var(--papel);color:#7d1a12}
+#fechar{flex:none;width:46px;height:44px;border:0;border-radius:6px 6px 0 0;background:var(--vermelho);color:#fff4dc;font:800 19px/1 var(--letra)}
+#folha{margin:0 8px 8px;padding:16px clamp(14px,3cqw,34px) 22px;background:var(--papel);border-radius:0 0 6px 6px;overflow-y:auto;overscroll-behavior:contain}
+#folha h2{font:400 22px/1.2 var(--titulo);color:#7d1a12;margin:20px 0 8px}
+#folha h2:first-child,#folha .topo h2,#folha .rumo h2,#folha .vazio h2{margin-top:0}
+#folha p{margin:0 0 8px;max-width:72ch}
+#folha ul{list-style:none;margin:0;padding:0}
+#folha .vazio{color:#6b4430}
+#folha div.vazio{display:grid;align-content:center;justify-items:center;height:100%;text-align:center}
+#folha button:not(.rotulo){min-height:44px;padding:0 16px;border:2px solid #7a5640;border-radius:6px;background:#f6ecd2;color:#4a130c;font-weight:600}
+#folha button:not(.rotulo):hover:enabled{background:var(--amarelo)}
+#folha button:disabled{cursor:not-allowed}
+#folha button.grande:disabled{opacity:.55}
+#folha.f-mapa{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:6px;padding:6px 8px 8px;overflow:hidden}
+#mc{width:100%;height:100%;display:block;touch-action:none;cursor:grab;border-radius:4px}
+#mc:active{cursor:grabbing}
+.barra{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+#folha .barra p,#folha .legenda{margin:0;font-weight:600}
+#folha .legenda{max-width:none;font-size:14px;font-weight:400;color:#5a3a28}
+.lupa{display:flex;gap:6px}
+#folha .lupa button{min-width:44px;font-size:15px}
+.topo{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-bottom:6px}
+.topo p,.topo h2{margin:0!important}
+.bolinhas{display:inline-flex;gap:4px}
+.bolinhas i{width:13px;height:13px;border-radius:50%;border:2px solid #7d1a12}
+.bolinhas i.cheia{background:#b72d22}
+.rotulos,.poderes,.bichos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
+.rotulo{width:100%;height:100%;display:flex;gap:12px;align-items:center;padding:7px 10px;text-align:left;color:#2a1611;background:rgba(255,248,226,.55);border:2px solid #b8996a;border-radius:6px}
+.rotulo:enabled:hover{border-color:#7d1a12}
+.rotulo.colado{background:#f7d978;border-color:#7d1a12}
+.rotulo .fig{width:51px;height:66px;flex:none}
+.rotulo b{display:block}
+.rotulo .bolinhas{margin:0 0 0 8px;vertical-align:-1px}
+.poderes li,.bichos li{display:flex;gap:12px;align-items:center;padding:6px 10px;background:rgba(255,248,226,.5);border-radius:6px}
+.poderes .fig{width:52px;height:52px;flex:none}
+.bichos .fig{width:92px;height:92px;flex:none}
+.bichos li.fera{background:rgba(200,120,70,.26)}
+.conta{font-weight:600!important;color:#7d1a12!important}
+.eu-dados{display:flex;gap:20px;align-items:center}
+.eu{width:clamp(130px,26cqw,240px);height:auto;flex:none}
+.dados{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:4px 22px;margin:0}
+.dados div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #a98458;padding:3px 0}
+.dados dt{color:#5a3a28}.dados dd{margin:0;font-weight:800;text-align:right}
+#folha details{border-bottom:1px dashed #a98458}
+#folha summary{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline;padding:10px 0;min-height:44px;border:0;border-radius:0;font-weight:600;cursor:pointer;list-style:none}
+#folha summary::before{content:"▸";color:#7d1a12}
+#folha details[open] summary::before{content:"▾"}
+#folha summary small{font-size:14px;font-weight:400;color:#5a3a28}
+#folha details p,#folha details li{white-space:pre-line;padding-left:20px}
+.donos li{padding-bottom:5px}
+.rumo{padding:12px 16px;background:#f7d978;border:2px solid #7d1a12;border-radius:6px}
+.rumo p{margin:0!important}
+.faixa{display:grid;grid-template-columns:6em minmax(0,1fr) 3.4em;gap:12px;align-items:center;min-height:44px;font-weight:600;max-width:520px}
+.faixa input{width:100%;height:44px;margin:0;accent-color:#b72d22;font-size:16px}
+.faixa output{text-align:right}
+.chave{display:flex;gap:12px;align-items:center;min-height:52px;cursor:pointer;max-width:620px}
+.chave input{width:24px;height:24px;flex:none;margin:0;accent-color:#b72d22;font-size:16px}
+.comandos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 22px}
+.comandos li{display:flex;gap:10px}.comandos b{min-width:5.6em}
+#caderno :is(button,summary,input):focus-visible{outline:3px solid #1d7f93;outline-offset:2px}
+@container (max-width:620px){.aba{padding:0 9px;font-size:15px}#folha{padding:12px 12px 18px}.eu-dados{flex-direction:column;align-items:stretch}.eu{align-self:center}.legenda{display:none}.lupa button{padding:0 11px!important}}
+/* o folheto de cordel: gravura de um lado, estrofe do outro */
+#folheto{position:absolute;inset:0;z-index:4;container-type:size;background:#140b08;color:#1d1412;cursor:pointer;outline:none}
+#livreto{--l:min(94cqh,51.5cqw);position:absolute;inset:0;margin:auto;width:calc(var(--l)*1.88);height:var(--l);display:grid;grid-template:var(--l)/var(--l) minmax(0,1fr);background:#efdfba;box-shadow:0 0 0 2px #cdb488,0 12px 44px rgba(0,0,0,.7)}
+#gravura{display:block;width:100%;height:100%}
+.pagina{display:grid;align-content:center;padding:calc(var(--l)*.05) calc(var(--l)*.05) calc(var(--l)*.05 + 48px);background:linear-gradient(90deg,rgba(70,36,14,.34),transparent 8%)}
+#estrofe{font:400 20px/1.62 var(--titulo)}
+#estrofe span{display:block;white-space:nowrap;opacity:0;transform:translateY(.25em);transition:opacity .7s,transform .7s}
+#estrofe span.on{opacity:1;transform:none}
+#estrofe:is(.titulo,.credito){display:grid;justify-items:center;text-align:center;gap:.4em}
+#estrofe b{font-weight:400}
+#estrofe.titulo b{font-size:min(calc(var(--l)*.17),20cqw);line-height:1.25;color:#a82a17}
+#estrofe.titulo small{font-size:max(15px,calc(var(--l)*.042));line-height:1.3}
+#estrofe.credito b{font-size:max(26px,calc(var(--l)*.092));line-height:1.1;color:#a82a17}
+#estrofe.credito small{font:600 max(16px,calc(var(--l)*.044))/1.3 var(--letra)}
+#estrofe.resumo b{display:block;font-size:max(23px,calc(var(--l)*.07));line-height:1.15;color:#a82a17}
+#estrofe dl{margin:.5em 0;font:600 max(14px,calc(var(--l)*.034))/1.4 var(--letra)}
+#estrofe dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #a98458;padding:.22em 0}
+#estrofe dd{margin:0;font-weight:800;text-align:right}
+#estrofe p{margin:0;font:400 max(14px,calc(var(--l)*.034))/1.45 var(--letra)}
+.vira-pagina{position:absolute;right:calc(var(--l)*.035);bottom:calc(var(--l)*.028);display:flex;gap:8px}
+.vira-pagina button{min-height:44px;padding:0 14px;background:#efdfba;color:#1d1412;border:2px solid #1d1412;border-radius:4px;font:600 15px var(--letra)}
+.vira-pagina button:hover{background:#dc9a28}
+.vira-pagina button:focus-visible{outline-color:#1d7f93}
+#livreto.vira #gravura{animation:prensa .5s}
+@keyframes prensa{0%{transform:scale(1.035);filter:contrast(1.7) brightness(.5)}45%{filter:none}100%{transform:none}}
+@container (max-aspect-ratio:1/1){
+#livreto{--l:min(100cqw,58cqh);width:100cqw;height:100cqh;grid-template:var(--l) minmax(0,1fr)/minmax(0,1fr);box-shadow:none}
+#gravura{width:var(--l);height:var(--l);margin:0 auto}
+.pagina{padding:10px 18px 64px;background:linear-gradient(rgba(70,36,14,.26),transparent 14px)}
+.vira-pagina{right:18px;bottom:12px}
+}
+@media (pointer:coarse) and (orientation:portrait){#folheto{position:fixed}}
 #carrega{--p:0%;position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:18px;background:#0d0808;text-align:center}
 #carrega.on{display:grid}
 #carrega p{margin:0;font-weight:600;color:var(--palha)}
@@ -88,9 +193,18 @@ button{font:inherit;cursor:pointer}
 #denovo{min-height:44px;margin-top:6px;padding:0 16px;background:rgba(27,15,16,.72);color:var(--creme);border:2px solid var(--tinta);border-radius:5px;font-weight:600;font-size:clamp(14px,1.6cqw,18px)}
 #denovo:hover{color:var(--amarelo)}
 :is(button,summary,a):focus-visible{outline:3px solid var(--azul);outline-offset:3px}
-.pad{display:none;justify-content:space-between;align-items:flex-end;gap:10px;padding:14px 12px 16px;user-select:none;-webkit-user-select:none}
-.pad .dp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 1 150px;max-width:176px}
-.pad .act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:1 1 144px;max-width:210px}
+.pad{display:none;justify-content:space-between;align-items:flex-end;gap:8px;padding:14px 8px 16px;user-select:none;-webkit-user-select:none}
+.pad .dp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:0 1 176px;min-width:144px}
+/* em cima, cada botão do tamanho do nome dele; embaixo, os dois grandes */
+.pad .act{display:flex;flex-wrap:wrap;gap:0 6px;flex:1 0 168px;max-width:220px}
+.pad .act::before{content:'';order:1;flex:0 0 100%}
+.pad .act button{flex:1 1 auto;padding:0 1px}
+.pad .act .dois{order:2;flex:1 1 calc(50% - 3px);margin-top:6px}
+.pad .act button:not(.dois){font-size:13.5px;letter-spacing:-.01em}
+.pad .so-faisca{display:none}
+.tem-faisca .pad .so-faisca{display:block}
+@media (max-width:380px){.pad{padding-inline:4px}.pad .act{flex-basis:160px}.pad .act button:not(.dois){font-size:13px;letter-spacing:-.03em}}
+.escolhendo .pe{visibility:hidden}
 .pad button{min-width:44px;height:52px;border-radius:8px;border:2px solid #120a06;background:var(--painel);color:var(--creme);font:600 clamp(13px,3.7vw,15px) var(--letra);touch-action:none;padding:0}
 .pad button:active{background:var(--vermelho)}
 @media (pointer:coarse){.pad{display:flex}}
@@ -107,12 +221,20 @@ button{font:inherit;cursor:pointer}
 @media (pointer:coarse){.teclas:not(.toque){display:none}.teclas.toque{display:flex}}
 kbd{font:600 14px var(--letra);background:#120a06;border:1px solid #6a4a35;border-bottom-width:3px;border-radius:4px;padding:1px 7px;color:var(--creme)}
 .botoes{display:flex;flex-wrap:wrap;gap:10px}
-#cheia,.atalhos button{min-height:44px;padding:0 18px;background:none;color:var(--creme);border:2px solid #7a5640;border-radius:6px;font-weight:600}
-#cheia:hover,.atalhos button:hover{border-color:var(--amarelo)}
+#cheia,#calado,.atalhos button{min-height:44px;padding:0 18px;background:none;color:var(--creme);border:2px solid #7a5640;border-radius:6px;font-weight:600}
+#cheia:hover,#calado:hover,.atalhos button:hover{border-color:var(--amarelo)}
 /*[oficina]*/
 h2{font:400 clamp(27px,4vw,36px)/1.1 var(--titulo);color:var(--amarelo);margin:52px 0 6px}
 h2+p{margin:0 0 18px;color:var(--palha);max-width:66ch}
-.atalhos{align-items:center;margin-top:14px;color:var(--palha)}
+h3{font:600 18px/1.3 var(--letra);color:#fff4e0;margin:22px 0 8px}
+.atalhos{align-items:center;color:var(--palha)}
+.atalhos button[aria-pressed=true]{background:var(--amarelo);border-color:var(--amarelo);color:#4a130c}
+#treino{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 4px;padding:10px 14px;border:2px solid var(--amarelo);border-radius:6px;color:var(--creme)}
+#volta{min-height:44px;padding:0 18px;background:var(--amarelo);color:#4a130c;border:0;border-radius:6px;font-weight:600}
+#tocando{min-height:1.6em;margin:0;color:var(--amarelo);font-weight:600}
+#album{margin-top:14px;padding:6px 16px 16px;background:var(--papel);color:#3a2012;border-radius:5px;font-size:16px}
+#album h3{color:#7d1a12}
+#album .bichos{margin:0;padding:0;list-style:none}
 .bancada{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:22px;align-items:start}
 #mesa,#compara canvas,#inteiro{display:block;width:100%;height:auto;border-radius:5px}
 #mesa{background:#160d0b;border:3px solid #120a06}
@@ -135,7 +257,9 @@ fieldset input:focus-visible+span{outline:3px solid var(--azul);outline-offset:2
 summary{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid #7a5640;border-radius:6px;font-weight:600;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary:hover{border-color:var(--amarelo)}
-#inteiro{margin-top:14px}
+.rolo{overflow-x:auto;margin-top:14px;border-radius:5px}
+.rolo:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+#inteiro{min-width:1060px}
 .fontes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px;margin:18px 0 0}
 .fontes dt{font-weight:600;color:#fff4e0}
 .fontes dd{margin:2px 0 0;color:var(--palha)}
@@ -147,37 +271,38 @@ a{color:#7fdcec}
 /*[oficina]*/
 @media (max-width:760px){.bancada{grid-template-columns:minmax(0,1fr)}}
 /*[/oficina]*/
-@media (prefers-reduced-motion:reduce){#msg,#chefe i{transition:none}.palito::after{animation:none}}
+@media (prefers-reduced-motion:reduce){#msg,#chefe i,#estrofe span{transition:none}.palito::after,#livreto.vira #gravura{animation:none}}
 </style>
 </head>
 <body>
 <header><div class="meio">
 <h1>Calango</h1>
-<p>Protótipo 7: agora são quatro mapas, doze áreas, quatro chefes e uma feira para gastar os tostões.</p>
+<p>Protótipo 8: nove regiões, 98 lugares, dezesseis chefes, uma abertura em cordel e dois finais.</p>
 </div></header>
 <div class="lixa"></div>
 <main><div class="meio">
 <div id="jogo">
 <!--[quadro]--><div id="quadro">
 <canvas id="c" width="1200" height="675" tabindex="0" aria-label="Jogo do calango. As teclas estão listadas logo abaixo."></canvas>
-<div id="hud"><div class="esq"><div class="linha"><div id="vida"></div><span id="poderes"></span></div><div id="quentura"></div><span class="ficha"><i style="background-image:var(--i-tostao)"></i><span id="tostoes">0</span></span></div><span class="ficha" id="rabo" hidden><i></i><span id="rabotxt"></span></span></div>
+<div id="hud"><div class="esq"><div class="linha"><div id="vida"></div></div><div id="quentura"></div><span class="ficha"><i style="background-image:var(--i-tostao)"></i><span id="tostoes">0</span></span><span id="colo" hidden>pote de mel</span></div><span class="ficha" id="rabo" hidden><i></i><span id="rabotxt"></span></span></div>
 <div id="msg" role="status"></div>
 <div id="chefe" aria-hidden="true"><b id="nomechefe"></b><span><i></i><i></i></span></div>
 <div id="hint"></div>
-<div id="fala"><canvas id="rosto" width="300" height="300"></canvas><div><strong id="quem"></strong><p id="texto" aria-hidden="true"></p><span id="lido" class="so-leitor" aria-live="polite"></span><small id="segue">↑ ou clique para continuar</small></div></div>
-<div id="mapa"><canvas id="mc" width="1240" height="720" role="img" aria-label="Mapa em xilogravura das áreas já visitadas"></canvas><p><span id="onde"></span> <span class="legenda">Faixa listrada: rede. Pegada vermelha: chefe. Risco azul: a cauda.</span> <span class="tecla">M ou Esc fecha.</span><span class="toca">Um toque fecha.</span></p></div>
+<div id="fala"><canvas id="rosto" width="300" height="300"></canvas><div><strong id="quem"></strong><p id="texto" aria-hidden="true"></p><span id="lido" class="so-leitor" aria-live="polite"></span><small id="segue">↑ ou clique para continuar</small></div><div id="opcoes" role="group" aria-label="Escolhas" hidden></div></div>
 <div id="abre" hidden><!--{nome}--><button id="jogar">Jogar</button><button id="denovo" hidden>Começar de novo</button></div>
 <div id="carrega" class="on"><div class="palito"></div><p>Pintando o sertão…</p></div>
 <span id="resumo" class="so-leitor"></span>
 </div><!--[/quadro]-->
+<!--[caderno]--><div id="caderno" role="dialog" aria-label="Caderno do calango" hidden><div class="capa"><div id="abas" role="tablist"></div><button id="fechar" type="button" aria-label="Fechar o caderno">✕</button></div><div id="folha"></div></div>
+<div id="folheto" role="dialog" aria-label="Folheto de cordel" tabindex="-1" hidden><div id="livreto"><canvas id="gravura" width="800" height="800" aria-hidden="true"></canvas><div class="pagina"><div id="estrofe" aria-hidden="true"></div><p id="estrofe-lida" class="so-leitor" aria-live="polite"></p></div><div class="vira-pagina"><button id="pula" type="button">Pular</button><button id="vira" type="button">Virar a página</button></div></div></div><!--[/caderno]-->
 <!--[pad]--><div class="pad" id="pad">
 <div class="dp">
 <button data-k="mapa">Mapa</button><button data-k="u" aria-label="Cima">▲</button><span></span>
 <button data-k="l" aria-label="Esquerda">◀</button><button data-k="dn" aria-label="Baixo">▼</button><button data-k="r" aria-label="Direita">▶</button>
 </div>
 <div class="act">
-<button data-k="h">Curar</button><button data-k="dash">Carreira</button>
-<button data-k="a">Bater</button><button data-k="j">Pular</button>
+<button data-k="f" class="so-faisca">Faísca</button><button data-k="h">Curar</button><button data-k="dash">Carreira</button>
+<button data-k="a" class="dois">Bater</button><button data-k="j" class="dois">Pular</button>
 </div>
 </div><!--[/pad]-->
 </div>
@@ -188,11 +313,11 @@ a{color:#7fdcec}
 <li><kbd>Espaço</kbd> pular</li>
 <li><kbd>X</kbd> bater (com <kbd>↑</kbd> ou <kbd>↓</kbd> muda a direção)</li>
 <li><kbd>C</kbd> carreira</li>
-<li>segure <kbd>V</kbd> curar</li>
+<li>parado, segure <kbd>V</kbd> curar</li>
 <li><kbd>↑</kbd> conversar, ler, deitar</li>
 <li><kbd>↓</kbd> + <kbd>Espaço</kbd> descer da prateleira</li>
 <li>com as garras, segure para o lado da parede e vá pulando</li>
-<li><kbd>M</kbd> mapa</li>
+<li><kbd>M</kbd> mapa e caderno</li>
 </ul>
 <ul class="teclas toque">
 <li><kbd>▲</kbd> conversar, ler, deitar</li>
@@ -201,13 +326,35 @@ a{color:#7fdcec}
 <li><kbd>▼</kbd> + <kbd>Pular</kbd> descer da prateleira</li>
 <li>com as garras, segure para o lado da parede e vá pulando</li>
 </ul><!--[/teclas]-->
-<div class="botoes"><button id="cheia">Tela cheia</button></div>
+<div class="botoes"><button id="calado">Tirar o som</button><button id="cheia">Tela cheia</button></div>
 </div>
-<div class="botoes atalhos" role="group" aria-labelledby="dizatalho"><span id="dizatalho">Ir direto para um chefe, do mais fácil ao mais difícil:</span><button data-chefe="boi">Boi de Barro</button><button data-chefe="rei">Carcará-Rei</button><button data-chefe="cobra">Dona Cascavel</button><button data-chefe="onca">Onça-Pintada</button></div>
+<section class="oficina" id="atalhos">
+<h2>Atalhos</h2>
+<p>Para ver tudo sem jogar horas. É só um passeio: a sua partida fica guardada do jeito que está.</p>
+<p id="treino" hidden><b>Você está passeando.</b> <button type="button" id="volta">Voltar para a minha partida</button></p>
+<h3 id="at-regiao">Andar numa região, já com todos os poderes</h3>
+<div class="botoes atalhos" role="group" aria-labelledby="at-regiao"><button type="button" data-vai="s">Vila de Barro</button><button type="button" data-vai="a4">Serra do Lajedo</button><button type="button" data-vai="g">Gruta do Chocalho</button><button type="button" data-vai="c">Furna das Pinturas</button><button type="button" data-vai="k3">Caatinga Branca</button><button type="button" data-vai="u2">Açude do Coronel</button><button type="button" data-vai="e2">Engenho Mal-Assombrado</button><button type="button" data-vai="b3">Brejo da Fulozinha</button><button type="button" data-vai="w1">Olho d’Água</button></div>
+<h3 id="at-chefe">Enfrentar um chefe, com a força que você teria nessa altura</h3>
+<div class="botoes atalhos" role="group" aria-labelledby="at-chefe"><button type="button" data-chefe="ursa">La Ursa</button><button type="button" data-chefe="boi">Boi de Barro</button><button type="button" data-chefe="tatu">Zé Bolão</button><button type="button" data-chefe="rei">Carcará-Rei</button><button type="button" data-chefe="aranha">Caranguejeira</button><button type="button" data-chefe="cobra">Dona Cascavel</button><button type="button" data-chefe="onca">Onça-Pintada</button><button type="button" data-chefe="cabra">Cabriola</button><button type="button" data-chefe="bibi">Bibiana</button><button type="button" data-chefe="coronel">Coronel Teiú</button><button type="button" data-chefe="boitata">Boitatá</button><button type="button" data-chefe="rasga">Rasga-Mortalha</button><button type="button" data-chefe="mamu">Mestre Mamulengo</button><button type="button" data-chefe="fulo">Comadre Fulozinha</button><button type="button" data-chefe="caudal">O Caudal</button><button type="button" data-chefe="medo">O Medo</button></div>
+<h3 id="at-filme">Ver os folhetos (os finais entregam a história)</h3>
+<div class="botoes atalhos" role="group" aria-labelledby="at-filme"><button type="button" data-filme="abertura">Abertura</button><button type="button" data-filme="final1">Final</button><button type="button" data-filme="final2">Final completo</button></div>
+</section>
+
+<section class="oficina" id="vitrola">
+<h2>Músicas</h2>
+<p>Cada região e cada chefe tem a sua, feita para este jogo. Para parar, toque de novo no mesmo botão.</p>
+<p id="tocando" role="status"></p>
+<h3 id="mu-regiao">Regiões</h3>
+<div class="botoes atalhos" role="group" aria-labelledby="mu-regiao"><button type="button" data-tema="vila" aria-pressed="false">Vila de Barro</button><button type="button" data-tema="serra" aria-pressed="false">Serra do Lajedo</button><button type="button" data-tema="gruta" aria-pressed="false">Gruta do Chocalho</button><button type="button" data-tema="furna" aria-pressed="false">Furna das Pinturas</button><button type="button" data-tema="caatinga" aria-pressed="false">Caatinga Branca</button><button type="button" data-tema="acude" aria-pressed="false">Açude do Coronel</button><button type="button" data-tema="engenho" aria-pressed="false">Engenho Mal-Assombrado</button><button type="button" data-tema="brejo" aria-pressed="false">Brejo da Fulozinha</button><button type="button" data-tema="olho" aria-pressed="false">Olho d’Água</button></div>
+<h3 id="mu-chefe">Chefes</h3>
+<div class="botoes atalhos" role="group" aria-labelledby="mu-chefe"><button type="button" data-tema="ursa" aria-pressed="false">La Ursa</button><button type="button" data-tema="boi" aria-pressed="false">Boi de Barro</button><button type="button" data-tema="tatu" aria-pressed="false">Zé Bolão</button><button type="button" data-tema="rei" aria-pressed="false">Carcará-Rei</button><button type="button" data-tema="aranha" aria-pressed="false">Caranguejeira</button><button type="button" data-tema="cobra" aria-pressed="false">Dona Cascavel</button><button type="button" data-tema="onca" aria-pressed="false">Onça-Pintada</button><button type="button" data-tema="cabra" aria-pressed="false">Cabriola</button><button type="button" data-tema="bibi" aria-pressed="false">Bibiana</button><button type="button" data-tema="coronel" aria-pressed="false">Coronel Teiú</button><button type="button" data-tema="boitata" aria-pressed="false">Boitatá</button><button type="button" data-tema="rasga" aria-pressed="false">Rasga-Mortalha</button><button type="button" data-tema="mamu" aria-pressed="false">Mestre Mamulengo</button><button type="button" data-tema="fulo" aria-pressed="false">Comadre Fulozinha</button><button type="button" data-tema="caudal" aria-pressed="false">O Caudal</button><button type="button" data-tema="medo" aria-pressed="false">O Medo</button></div>
+<h3 id="mu-resto">Capa, folhetos e gente</h3>
+<div class="botoes atalhos" role="group" aria-labelledby="mu-resto"><button type="button" data-tema="titulo" aria-pressed="false">Capa</button><button type="button" data-tema="abertura" aria-pressed="false">Abertura</button><button type="button" data-tema="final1" aria-pressed="false">Final</button><button type="button" data-tema="final2" aria-pressed="false">Final completo</button><button type="button" data-tema="cantoria" aria-pressed="false">Viola do Zé Cururu</button><button type="button" data-tema="folia" aria-pressed="false">Folia da La Ursa</button></div>
+</section>
 
 <section class="oficina" id="atelie">
 <h2>Ateliê</h2>
-<p>Tudo de perto. Na feira do jogo, roupa e arma custam tostões. Aqui a troca é de graça e também vale lá dentro.</p>
+<p>Tudo de perto. No jogo, roupa e arma custam tostões. Aqui a troca é de graça e também vale lá dentro.</p>
 <div class="bancada">
 <canvas id="mesa" width="1120" height="880" role="img" aria-label="Calango em tamanho grande"></canvas>
 <div>
@@ -220,6 +367,12 @@ a{color:#7fdcec}
 </section>
 
 <section class="oficina">
+<h2>Álbum</h2>
+<p>Todos os bichos e chefes, na região em que mais aparecem. O conselho de cada um é o mesmo que o caderno do jogo dá.</p>
+<details id="album-abre"><summary>Abrir o álbum (mostra bichos que você ainda não encontrou)</summary><div id="album">Os bichos aparecem aqui quando o jogo terminar de abrir.</div></details>
+</section>
+
+<section class="oficina">
 <h2>Antes e depois</h2>
 <p>Arraste a linha amarela: de um lado o protótipo 3, do outro o jogo de agora.</p>
 <fieldset id="g-par"><legend class="so-leitor">Sala para comparar</legend></fieldset>
@@ -229,13 +382,13 @@ a{color:#7fdcec}
 
 <section class="oficina">
 <h2>Mapa</h2>
-<p>Quatro mapas de três áreas cada, ligados em laços. Cada poder que um chefe deixa abre um caminho que estava fechado.</p>
-<details id="veja"><summary>Mostrar o mapa inteiro (entrega o caminho)</summary><canvas id="inteiro" width="1240" height="720" role="img" aria-label="Mapa inteiro. Vila de Barro: Terreiro, Feira de Barro e Olaria. Serra do Lajedo: Lajedo, Lajedo alto e Ninho do Carcará. Gruta do Chocalho: Boca da gruta, Rio escondido e Toca da cascavel. Furna das Pinturas: Salão das pinturas, Fundo da cacimba e Galeria das mãos."></canvas></details>
+<p>Nove regiões, 98 lugares, cada um com o seu nome. No jogo, o mapa é vendido em pedaços pelo Zé Cururu, um por região, e só ganha as salas por onde você passou.</p>
+<details id="veja"><summary>Mostrar o mapa inteiro (entrega os lugares secretos)</summary><div class="rolo" tabindex="0" role="group" aria-label="Mapa inteiro, role para os lados"><canvas id="inteiro" width="2400" height="900" role="img" aria-label="Mapa inteiro em xilogravura: Brejo da Fulozinha, Serra do Lajedo, Vila de Barro, Caatinga Branca, Engenho Mal-Assombrado, Açude do Coronel, Gruta do Chocalho, Furna das Pinturas e Olho d’Água, com todas as salas ligadas."></canvas></div></details>
 </section>
 
 <section class="oficina">
-<h2>Bichos e pedras de verdade</h2>
-<p>O desenho partiu de coisas que existem.</p>
+<h2>De onde veio</h2>
+<p>Bichos, pedras, festas e histórias que existem fora do jogo.</p>
 <dl class="fontes">
 <div><dt>Cauda azul</dt><dd>Vem do <a href="https://en.wikipedia.org/wiki/Micrablepharus_maximiliani" target="_blank" rel="noopener"><i>Micrablepharus maximiliani</i></a>, lagartinho da Caatinga. O azul <a href="https://www.mdpi.com/1424-2818/13/11/562" target="_blank" rel="noopener">desvia o olhar do predador</a> para a cauda.</dd></div>
 <div><dt>Escorpião</dt><dd>Amarelo, com faixa escura nas costas e triângulo na cabeça, como o <a href="https://en.wikipedia.org/wiki/Tityus_stigmurus" target="_blank" rel="noopener"><i>Tityus stigmurus</i></a>.</dd></div>
@@ -246,6 +399,14 @@ a{color:#7fdcec}
 <div><dt>Salão das pinturas</dt><dd>A ideia vem dos paredões pintados da mesma serra, que tem <a href="https://fumdham.org.br/parque/" target="_blank" rel="noopener">mais de mil sítios</a> com pinturas e gravuras na pedra.</dd></div>
 <div><dt>Galeria das mãos</dt><dd>Mãos carimbadas na pedra existem de verdade: só num paredão de Sete Cidades, no Piauí, contaram <a href="https://www.laiesken.net/arqueologia/pdf/2023/AI5216.pdf" target="_blank" rel="noopener">trinta e duas</a>.</dd></div>
 <div><dt>Lajedo</dt><dd>As pedras redondas são do <a href="https://www.viagensecaminhos.com/lajedo-do-pai-mateus/" target="_blank" rel="noopener">Lajedo de Pai Mateus</a>, no Cariri paraibano.</dd></div>
+<div><dt>La Ursa</dt><dd>Brincadeira do carnaval de Pernambuco: um urso de fantasia sai de porta em porta cantando que <a href="https://www.diariodepernambuco.com.br/noticia/vidaurbana/2016/02/la-ursa-traz-ao-carnaval-manifestacao-cultural-de-simplicidade-e-poesi.html" target="_blank" rel="noopener">quer dinheiro</a>.</dd></div>
+<div><dt>Comadre Fulozinha</dt><dd>Menina da mata que confunde caçador com assobio e faz <a href="https://auniao.pb.gov.br/noticias/caderno_diversidade/mito-sertanejo" target="_blank" rel="noopener">trança em crina de cavalo</a> que ninguém desfaz.</dd></div>
+<div><dt>Boitatá</dt><dd>Cobra de fogo de <a href="https://www.todamateria.com.br/boitata/" target="_blank" rel="noopener">origem indígena</a>, já contada num texto do padre José de Anchieta no século XVI.</dd></div>
+<div><dt>Rasga-Mortalha</dt><dd>É a coruja suindara. O canto <a href="https://portalamazonia.com/meio-ambiente/coruja-rasga-mortalha-canto/" target="_blank" rel="noopener">lembra pano rasgando</a>, e daí vem a fama. Na vida real ela só quer os ratos.</dd></div>
+<div><dt>Cabriola</dt><dd>A Cabra Cabriola pega menino desobediente e já aparecia em <a href="https://pt.wikipedia.org/wiki/Cabra_Cabriola" target="_blank" rel="noopener">cantiga de ninar</a> no século XIX.</dd></div>
+<div><dt>Mestre Mamulengo</dt><dd>Mamulengo é teatro de bonecos do Nordeste, <a href="https://revistas.ufg.br/artce/article/view/34771" target="_blank" rel="noopener">Patrimônio Cultural do Brasil</a> desde 2015.</dd></div>
+<div><dt>As três carrancas</dt><dd>Caras de pau que iam na frente das barcas do rio São Francisco para <a href="https://atarde.com.br/colunistas/atardememoria/carrancas-misturam-arte-popular-e-religiosidade-em-juazeiro-e-cachoeira-1299399" target="_blank" rel="noopener">espantar espírito ruim</a> da água.</dd></div>
+<div><dt>Folhetos e mapa</dt><dd>A abertura, os finais e o mapa imitam a gravura em madeira da literatura de cordel, <a href="https://revistapesquisa.fapesp.br/uma-trama-de-cordeis/" target="_blank" rel="noopener">reconhecida como patrimônio</a> pelo Iphan.</dd></div>
 </dl>
 </section>
 </div></main>

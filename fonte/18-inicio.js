@@ -1,105 +1,120 @@
 /* ---------- teclado, toque e começo de tudo ---------- */
-const TECLA={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'dn',KeyS:'dn',Space:'j',KeyZ:'j',KeyX:'a',KeyJ:'a',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',KeyV:'h',KeyL:'h',Enter:'u'};
+const TECLA={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'dn',KeyS:'dn',Space:'j',KeyZ:'j',KeyX:'a',KeyJ:'a',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',KeyV:'h',KeyL:'h',KeyF:'f',KeyE:'f',Enter:'u'};
 let naVista=true;
 const extras=typeof oficina==='undefined'?null:oficina; // só existe na página da oficina
-const noBotao=e=>!!e.target.closest?.('#jogar,#denovo,.botoes');
+const noBotao=e=>!!e.target.closest?.('#jogar,#denovo,#cheia,#calado,.botoes');
+const seguras=new Set(); // teclas que continuam apertadas: mapa e caderno só mudam no toque, nunca por segurar
 const foraDoJogo=e=>!naVista||!!e.target.closest?.('.oficina,summary,a');
 addEventListener('keydown',e=>{
  if(foraDoJogo(e)||e.ctrlKey||e.metaKey||e.altKey)return;
+ const segurando=e.repeat||seguras.has(e.code);seguras.add(e.code);acordaSom();tiraDisco();
+ if(filme){if(teclaFilme(e,segurando))e.preventDefault();return}
+ if(pausado){if(segurando&&!/^Arrow|^Key[WASD]$/.test(e.code)&&e.code!=='Tab'){if(/^Key[MI]$|Escape/.test(e.code))e.preventDefault();return}if(teclaCaderno(e))e.preventDefault();return}
+ if(conv?.escolhe){const k=e.code;if(k==='ArrowUp'||k==='KeyW'){e.preventDefault();marcaOpcao(conv.sel-1);som('letra')}else if(k==='ArrowDown'||k==='KeyS'){e.preventDefault();marcaOpcao(conv.sel+1);som('letra')}else if(['Enter','Space','KeyX','KeyZ','KeyJ'].includes(k)){e.preventDefault();if(!segurando)escolhe(conv.sel)}else if(k==='Escape'||k==='KeyC'){e.preventDefault();if(!segurando)escolhe(conv.opcoes.length-1)}return}
  if(estado==='titulo'){if((e.code==='Enter'||e.code==='Space')&&!noBotao(e)){e.preventDefault();comeca()}return}
  if(noBotao(e)&&(e.code==='Enter'||e.code==='Space'))return;
- if(e.code==='KeyM'){e.preventDefault();abreMapa();return}
- if(e.code==='Escape'){if(pausado)abreMapa();return}
+ if(e.code==='KeyM'||e.code==='KeyI'){e.preventDefault();if(!segurando)abreCaderno(e.code==='KeyM'?'mapa':'caixa');return}
+ if(e.code==='Escape'){if(!segurando&&!document.fullscreenElement){e.preventDefault();abreCaderno(aba)}return}
  const k=TECLA[e.code];if(!k)return;e.preventDefault();if(!teclas[k])toques[k]=1;teclas[k]=1;
 });
-addEventListener('keyup',e=>{const k=TECLA[e.code];if(k)teclas[k]=0});
-addEventListener('blur',()=>{for(const k in teclas)teclas[k]=0});
+addEventListener('keyup',e=>{seguras.delete(e.code);const k=TECLA[e.code];if(k)teclas[k]=0;if(e.code==='Space'&&e.target.closest?.('#opcoes'))e.preventDefault()});
+addEventListener('blur',()=>{seguras.clear();for(const k in teclas)teclas[k]=0});
 for(const b of document.querySelectorAll('#pad button')){
  const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(estado==='titulo'){comeca();return}if(k==='mapa'){abreMapa();return}if(!teclas[k])toques[k]=1;teclas[k]=1});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();acordaSom();if(estado==='titulo'){comeca();return}if(k==='mapa'){abreCaderno('mapa');return}if(conv?.escolhe){if(k==='u'||k==='dn')marcaOpcao(conv.sel+(k==='u'?-1:1));else if(k==='a'||k==='j')escolhe(conv.sel);return}if(!teclas[k])toques[k]=1;teclas[k]=1});
  for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>teclas[k]=0);
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
-$('mapa').addEventListener('click',()=>pausado&&abreMapa());
+$('fechar').addEventListener('click',fechaCaderno);
 $('fala').addEventListener('click',()=>estado==='fala'&&avancaFala());
 cv.addEventListener('pointerdown',()=>cv.focus({preventScroll:true}));
+/* o navegador só deixa tocar som depois de um toque ou de uma tecla */
+for(const ev of['pointerdown','click','touchend'])$('jogo').addEventListener(ev,()=>{acordaSom();tiraDisco()},{passive:true});
+$('calado').addEventListener('click',()=>{acordaSom();poeMudo(!AJUSTE.mudo);cv.focus({preventScroll:true})});poeMudo(AJUSTE.mudo);
 $('cheia').addEventListener('click',()=>{const j=$('jogo'),d=document;if(d.fullscreenElement){d.exitFullscreen?.();return}try{const r=j.requestFullscreen?.();if(!r)throw 0;r.catch(()=>msg('Aqui o navegador não deixou abrir em tela cheia.'))}catch{msg('Aqui o navegador não deixou abrir em tela cheia.')}cv.focus({preventScroll:true})});
 document.addEventListener('fullscreenchange',()=>{$('cheia').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia'});
 
-function comeca(){
- if(estado!=='titulo')return;estado='jogo';$('abre').hidden=true;cv.focus({preventScroll:true});if(matchMedia('(pointer:coarse)').matches)$('jogo').scrollIntoView({block:'start',behavior:MOLE?'auto':'smooth'});calmo=true;folga=6;saudacao();
+/* quem vem do protótipo anterior, com progresso guardado, também vê a abertura, uma vez só */
+const novato=()=>!feitos.has('abertura');
+function comeca(direto){
+ if(estado!=='titulo')return;estado='jogo';acordaSom();$('abre').hidden=true;cv.focus({preventScroll:true});if(matchMedia('(pointer:coarse)').matches)$('jogo').scrollIntoView({block:'start',behavior:MOLE?'auto':'smooth'});calmo=true;folga=6;if(direto!==1&&novato())comecoDoComeco();else saudacao();
 }
 function saudacao(){
  msg(visitadas.size>1||temMapa?'Bem-vindo de volta.':'Converse com o sapo cordelista, ali do lado: chegue perto e aperte '+(TOQUE?'▲':'↑'),320);
 }
-$('jogar').addEventListener('click',comeca);
-$('denovo').addEventListener('click',()=>{if(estado!=='titulo')return;comeca();zera();saudacao()});
-/* atalhos do protótipo: põe o calango na porta de um chefe, com os poderes que ele já teria até ali.
-   Quem já venceu pode lutar outra vez. Se perder, acorda na rede mais perto */
-const PORTA={boi:{...em('o',566),lado:-1,rede:2,poderes:[]},rei:{...em('n',176,192),lado:1,rede:3,poderes:['garras','chifre']},cobra:{...em('t',150,208),lado:1,rede:4,poderes:['garras','chifre','penas']},onca:{...em('c',18),lado:-1,rede:5,poderes:['garras','chifre','penas','guizo']}};
-let vaiT=0;
-function vaiPro(id){
- clearTimeout(vaiT);if(pausado)abreMapa();if(estado==='titulo')comeca();
- while(estado==='fala')avancaFala();
- if(estado!=='jogo'){vaiT=setTimeout(()=>vaiPro(id),120);return} // no meio de uma cena (chefe acordando, fuga, prêmio), vai assim que ela acabar
- const d=PORTA[id];for(const k of d.poderes)p[k]=true;if(d.poderes.includes('garras'))peguei.add('garras');
- vencidas.delete(id);cp=d.rede;Object.assign(p,{rest:false,vx:0,vy:0,atk:0,dashT:0,healT:0,knock:0,inv:0,face:d.lado,hp:p.max});
- p.x=d.x-p.w/2;p.y=d.y-p.h;p.safe={x:p.x,y:p.y};limpaToques();entraSala(SALA[d.sala]);bichos=[]; // quem veio pelo atalho veio pelo chefe: os bichos da porta voltam na próxima vez
- msg(CHEFES[id].nome+(d.lado>0?', logo à direita.':', logo à esquerda.')+' Se perder, você acorda numa rede aqui perto.',360);cv.focus({preventScroll:true});
- if(TOQUE)$('jogo').scrollIntoView({block:'start',behavior:MOLE?'auto':'smooth'});
-}
-for(const b of document.querySelectorAll('[data-chefe]'))b.addEventListener('click',()=>vaiPro(b.dataset.chefe));
-
+$('jogar').addEventListener('click',()=>comeca());
+$('denovo').addEventListener('click',()=>{if(estado!=='titulo')return;comeca(1);zera();comecoDoComeco()});
+const comecoDoComeco=()=>abreFolheto('abertura',()=>{feitos.add('abertura');saudacao()});
+$('folheto').addEventListener('click',e=>{if(e.target.closest('#pula'))pulaFolheto();else if(!filme?.quadros[filme.i]?.resumo||e.target.closest('#vira'))segueFolheto()});
+addEventListener('resize',()=>{if(filme)medeFolheto()});
 /* ---------- progresso: fica guardado no próprio aparelho, para continuar outro dia ---------- */
 const GAVETA='calango-progresso';
-const progresso=()=>({v:6,max:p.max,poderes:Object.keys(PODERES).filter(k=>p[k]),vencidas:[...vencidas],peguei:[...peguei],comprados:[...comprados],quebradas:[...quebradas],tampas:['s','c'].filter(k=>tampas[k].aberta),money:p.money,hasTail:p.hasTail,folheto:temMapa,traje,arma,cp,visited:[...visitadas],gold:[...ouroPego],tail:cauda&&{x:cauda.x,y:cauda.y,money:cauda.money}});
+let treino=null; // a partida de verdade, guardada à parte enquanto alguém passeia pelos atalhos da oficina
+/* a cauda perdida é guardada pelo lugar dentro da sala: assim o mundo pode crescer sem ela se perder */
+const lugarDe=o=>{const r=salaEm(Math.floor(o.x/T),Math.floor(o.y/T))||cur;return{sala:r.id,x:o.x-r.x*T,y:o.y-r.y*T}};
+const ANTIGAS={s:[70,28],f:[118,28],o:[122,46],l:[30,26],a:[36,0],n:[70,0],g:[0,24],r:[0,64],t:[44,64],p:[30,46],c:[70,46],q:[96,46]},REDE_ANTIGA=['s','g','f','n','t','c'];
+const progresso=()=>({v:8,max:p.max-(tem('santo')?2:0),afio:p.afio,achados:[...achados],usando:[...usando],espacos,lidos:[...lidos],folhas:[...folhas],riscadas:[...riscadas],feitos:[...feitos],pontos:[...pontos],carimbos:[...carimbos],devolvidas:[...devolvidas],falou:{...falou},matou:{...matou},lutas:{...lutas},trapos,jogado,leva,poderes:Object.keys(PODERES).filter(k=>p[k]),vencidas:[...vencidas],peguei:[...peguei],comprados:[...comprados],quebradas:[...quebradas],tampas:['s','c'].filter(k=>tampas[k].aberta),money:p.money,hasTail:p.hasTail,folheto:temMapa,traje,arma,rede:redes[cp].nome,visited:[...visitadas],gold:[...ouroPego],tail:cauda&&{...lugarDe(cauda),money:cauda.money}});
 /* em página que não deixa guardar nada, o jogo segue sem isso */
-function guardaJogo(){if(p&&estado!=='titulo')try{localStorage.setItem(GAVETA,JSON.stringify(progresso()))}catch{}}
-function leJogo(){try{const d=JSON.parse(localStorage.getItem(GAVETA)||'null');return d&&d.v===6?d:null}catch{return null}}
+function guardaJogo(){if(p&&estado!=='titulo'&&!treino)try{localStorage.setItem(GAVETA,JSON.stringify(progresso()))}catch{}}
+function leJogo(){try{const d=JSON.parse(localStorage.getItem(GAVETA)||'null');return d&&d.v>=6&&d.v<=8?d:null}catch{return null}}
 /* devolve ao mundo o que estava guardado. O protótipo 6 tinha só cinco salas: aproveita o que ainda serve */
 function repoe(d){
  if(!(d.v>=6)){
   const g=d.garras?['garras']:[];d={...d,poderes:g,peguei:[...g,...(d.max===6?['ticao']:[])],vencidas:d.onca?['onca']:[],tampas:d.tampa?['s']:[],gold:d.v>=4?d.gold:[],tail:d.tail&&(d.v>=5?d.tail:{...em('l',560,260),money:d.tail.money})};
  }
  const poe=(c,l,vale=()=>true)=>{if(Array.isArray(l))for(const k of l)if(vale(k))c.add(k)};
- poe(vencidas,d.vencidas,k=>CHEFES[k]);poe(peguei,d.peguei,k=>PREMIO[k]);poe(comprados,d.comprados,k=>VENDAS[k]);poe(quebradas,d.quebradas,k=>Object.values(RACHA).includes(k));poe(visitadas,d.visited,k=>SALA[k]);poe(ouroPego,d.gold,k=>typeof k==='string');
+ poe(vencidas,d.vencidas,k=>CHEFES[k]);poe(peguei,d.peguei,k=>PREMIO[k]);poe(comprados,d.comprados,k=>VENDAS[k]);poe(quebradas,d.quebradas,k=>typeof k==='string');poe(visitadas,d.visited,k=>SALA[k]);poe(ouroPego,d.gold,k=>typeof k==='string');
  if(Array.isArray(d.poderes))for(const k of d.poderes)if(PODERES[k])p[k]=true;
  if(Array.isArray(d.tampas))for(const k of d.tampas)if(tampas[k])tampas[k].aberta=true;
- if(typeof d.max==='number')p.max=p.hp=trava(d.max|0,5,8);if(typeof d.money==='number')p.money=Math.max(0,d.money|0);if(d.hasTail===false)p.hasTail=false;if(d.folheto)temMapa=true;
+ if(typeof d.max==='number')p.max=p.hp=trava(d.max|0,5,d.v>=8?14:8);if(d.v>=8)repoeNovo(d,poe);else if(d.folheto){folhas.add('vila');for(const id of visitadas)if(SALA[id].regiao==='vila')riscadas.add(id);falou.cururu=1}if(typeof d.money==='number')p.money=Math.max(0,d.money|0);if(d.hasTail===false)p.hasTail=false;if(d.folheto)temMapa=true;
  if(TRAJES[d.traje])traje=d.traje;if(ARMAS[d.arma])arma=d.arma;
- if(d.tail&&typeof d.tail.x==='number')cauda={x:d.tail.x,y:d.tail.y,w:14,h:4,vx:0,vy:0,money:Math.max(0,d.tail.money|0),t:0,onGround:false};
+ if(d.tail&&d.v===6)for(const[k,[x,y]]of Object.entries(ANTIGAS)){const r=SALA[k],a=d.tail.x-x*T,b=d.tail.y-y*T;if(a>=0&&b>=0&&a<r.w*T&&b<r.h*T){d={...d,tail:{sala:k,x:a,y:b,money:d.tail.money}};break}}
+ if(d.tail&&SALA[d.tail.sala]&&typeof d.tail.x==='number')cauda={x:SALA[d.tail.sala].x*T+d.tail.x,y:SALA[d.tail.sala].y*T+d.tail.y,w:14,h:4,vx:0,vy:0,money:Math.max(0,d.tail.money|0),t:0,onGround:false};
 }
-/* começar de novo: tudo como no primeiro dia */
-function zera(){
- for(const c of[vencidas,peguei,comprados,quebradas,visitadas,ouroPego,vistos])c.clear();for(const k in lutas)delete lutas[k];for(const q of[tampas.s,tampas.c]){q.aberta=false;q.t=0}
- temMapa=false;npcI=0;cauda=null;cp=0;traje='cangaceiro';arma='fosforo';p=novoCalango();ouro=listaOuro();faiscas=[];entraSala(SALA.s,true);escuro=0;vis.pose=null;p.rest=true;p.x=redes[0].x-p.w/2;chaveHud='';
- try{localStorage.removeItem(GAVETA)}catch{}
+/* o que só existe da versão 8 para cá: gente, rótulos, folhas do mapa, recados */
+function repoeNovo(d,poe){
+ const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?trava(v|0,a,b):a,conta=(o,l)=>{if(l&&typeof l==='object')for(const k in l)if(typeof l[k]==='number')o[k]=l[k]};
+ poe(achados,d.achados,k=>ROTULOS[k]);espacos=num(d.espacos,3,9);let livre=espacos;poe(usando,d.usando,k=>achados.has(k)&&(livre-=ROTULOS[k].custa)>=0);if(tem('santo')){p.max+=2;p.hp=p.max}
+ p.afio=num(d.afio,0,4);poe(lidos,d.lidos);poe(folhas,d.folhas,k=>SAPO[k]);poe(riscadas,d.riscadas,k=>SALA[k]);poe(feitos,d.feitos);poe(pontos,d.pontos,k=>PARADAS[k]);poe(carimbos,d.carimbos);poe(devolvidas,d.devolvidas,k=>peguei.has(k));
+ conta(falou,d.falou);conta(matou,d.matou);conta(lutas,d.lutas);trapos=num(d.trapos,0,99);jogado=num(d.jogado,0,1e9);leva=d.leva==='mel'?'mel':'';temMapa=folhas.size>0;
 }
+/* o mundo como no primeiro dia */
+function esvazia(){
+ for(const c of[achados,usando,lidos,folhas,riscadas,feitos,pontos,carimbos,devolvidas,vencidas,peguei,comprados,quebradas,visitadas,ouroPego,vistos])c.clear();for(const o of[lutas,falou,matou])for(const k in o)delete o[k];espacos=3;trapos=0;jogado=0;leva='';sapoFica='';for(const q of[tampas.s,tampas.c]){q.aberta=false;q.t=0}
+ temMapa=false;cauda=null;cp=0;traje='cangaceiro';arma='fosforo';p=novoCalango();
+}
+/* deitado na última rede, com o que ele tiver */
+function chegaNaRede(){ouro=listaOuro();faiscas=[];entraSala(SALA[redes[cp].sala],true);escuro=0;vis.pose=null;p.rest=true;p.x=redes[cp].x-p.w/2;chaveHud=''}
+function zera(){esvazia();chegaNaRede();try{localStorage.removeItem(GAVETA)}catch{}}
 
 let ult=0,acc=0,guardado=0;
 addEventListener('pagehide',guardaJogo);document.addEventListener('visibilitychange',()=>document.hidden&&guardaJogo());
 function laco(ts){
  requestAnimationFrame(laco);
  extras?.quadro();
- if(!naVista||document.hidden){ult=0;return}
+ if(!naVista||document.hidden){ult=0;if(disco&&!document.hidden){BANDA.cala(false);andaMusica()}else BANDA.cala(true);return}
+ BANDA.cala(false);andaMusica();
  const dt=Math.min(100,ts-(ult||ts));ult=ts;acc+=dt;let n=0;
  while(acc>=1000/60&&n<5){passo();acc-=1000/60;n++;if(msgT>0&&!pausado&&--msgT===0)$('msg').classList.remove('on');if(conv&&conv.n<conv.linhas[conv.i].length){conv.n+=.9;$('texto').textContent=conv.linhas[conv.i].slice(0,conv.n|0)}}
  if(n===5)acc=0;
  if(estado==='jogo'&&ts-guardado>5000){guardado=ts;guardaJogo()}
  if(estado==='espera'&&cena[cur.id]){estado=antesEspera;calmo=estado!=='titulo';folga=calmo?6:30;$('carrega').classList.remove('on');escuro=1;ult=0}
- if(!pausado){desenha(Math.min(1,acc*.06));hud()}
+ if((quadro&15)===0&&(estado!=='jogo'||p.rest||pausado))adianta();
+ if(filme){desenhaFilme();return}
+ if(!pausado){const a=Math.min(1,acc*.06);desenha(a);if(LENTE.on){passaLente(a);vigiaLente(dt)}hud()}
 }
 const barra=v=>$('carrega').style.setProperty('--p',(v*100).toFixed(1)+'%');
 async function boot(d){
  const salvo=leJogo();d=d&&(d.v||d.money!==undefined)?d:salvo||{};const pequeno=matchMedia('(pointer:coarse)').matches||innerWidth<700||(navigator.deviceMemory||8)<4;
- E=pequeno?2:3;guarda=pequeno?6:12;cv.width=VW*E;cv.height=VH*E;ctx.fillStyle='#0d0808';ctx.fillRect(0,0,cv.width,cv.height);barra(.02);await pausa();
- cp=trava(d.cp|0,0,redes.length-1);const inicio=redes[cp].sala,resto=porPerto(inicio).slice(1,guarda),letras=['s'];
+ E=pequeno?2:3;guarda=pequeno?9:16;folgaMB=pequeno?90:260;cv.width=VW*E;cv.height=VH*E;ctx.fillStyle='#0d0808';ctx.fillRect(0,0,cv.width,cv.height);barra(.02);montaLente();await pausa();
+ cp=Math.max(0,redes.findIndex(r=>r.nome===(d.rede||REDE_ANTIGA[d.cp|0])));const inicio=redes[cp].sala,resto=cabem(inicio).slice(1),letras=['s'];
  // o ajudante já vai pintando as salas vizinhas enquanto esta página cuida do calango e da capa
  chamaAjuda();ajuda?.postMessage({ordem:resto.filter(id=>!letras.includes(id))});
  // sem internet as letras não vêm, e o jogo segue com as do aparelho
  await Promise.race([Promise.all(['800 12px "Work Sans"','600 12px "Work Sans"','400 20px Rye'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
  fazLetras();ajuda?.postMessage({letras:Object.values(LETRAS).map(({c,...l})=>({...l,im:c.getContext('2d').getImageData(0,0,c.width,c.height)})),ordem:resto.filter(id=>!cena[id])});
- for(const[f,v]of[[preparaRuidos,.12],[preparaMateriais,.14],[pintaCabeca,.2],[pintaChapeus,.27],[pintaResto,.36],[pintaBichos,.4],[pintaNovos,.43],[pintaOnca,.45],[pintaBoi,.47],[pintaRei,.49],[pintaCobra,.51],[fazIcones,.53]]){f();barra(v);await pausa()}
+ for(const[f,v]of[[preparaRuidos,.12],[preparaMateriais,.14],[pintaCabeca,.2],[pintaChapeus,.27],[pintaResto,.36],[pintaBichos,.4],[pintaNovos,.42],[pintaTesouros,.435],[pintaFase,.44],[pintaOnca,.45],[pintaBoi,.47],[pintaRei,.49],[pintaCobra,.51],[fazIcones,.53]]){f();barra(v);await pausa()}
+ preparaSala(inicio,true);
  aoPintar=(id,v)=>{
   if(id===inicio&&!p)barra(.53+v*.47);if(estado==='espera'&&id===cur?.id)barra(v);
   if(v===1&&p)extras?.pintou(id);

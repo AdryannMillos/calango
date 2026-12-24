@@ -36,6 +36,8 @@ function traira(g,x,y,d){g.save();g.translate(x,y);g.scale(d.dir,1);g.rotate(d.a
 /* os tesouros, por nome, como aparecem no pedestal e na mão dele */
 function premioVivo(g,id,x,y,t,k=1){
  if(id==='ticao'||id==='escondido')return ticao(g,x,y);
+ if(id.startsWith('rot-'))return rotulo(g,id.slice(4),x,y-1,13*k);if(id==='cauda'||id.startsWith('cauda-'))return rabinho(g,x,y+2,id.length*3+(x|0),t,k);if(id.startsWith('carranca'))return void[1,0].forEach(c=>bota(g,BI.carranca[(+id[8]||1)-1],x,y+1,0,.8*k,.8*k,c));
+ {const v=VIVO_NOVO[id.replace(/[-\d].*$/,'')];if(v){if(id==='faisca'||id==='labareda'){g.globalCompositeOperation='lighter';clareia(g,'#ffb04a',x,y-4,18*k,.5+.2*Math.sin(t*.2));g.globalCompositeOperation='source-over'}for(const c of[1,0])bota(g,BI[v[0]],x+v[1],y+v[2]*k,0,.86*k,.86*k,c);return}}
  const l={garras:[{p:BI.garras,x:0,y:0,sx:.8,sy:.8}],chifre:[{p:BI.boChifre,x:-4,y:8,a:.05,sx:.92,sy:.92}],penas:[{p:BI.penas,x:0,y:9,sx:.92,sy:.92}],guizo:[{p:BI.coGuizo,x:0,y:9,a:Math.sin(t*1.5)*(t%90<30?.16:0),sx:1.05,sy:1.05},{p:BI.laco,x:0,y:9.6,sx:.92,sy:.92}]}[id];
  g.save();g.translate(x,y);g.scale(k,k);desenhaPecas(g,l);g.restore();
 }
@@ -45,7 +47,7 @@ function tralha(g,q,x,y,t){
  if(q.k==='onda'){
   if(q.espera>0){for(let i=0;i<4;i++){const h=Math.abs(Math.sin(t*.5+i*1.7))*5;g.fillStyle='#1b0f10';g.beginPath();g.arc(cx-8+i*5.2,pe-2-h,2,0,TAU);g.fill();g.fillStyle='#d98a55';g.beginPath();g.arc(cx-8+i*5.2,pe-2-h,1.3,0,TAU);g.fill()}return}
   const s=Math.sign(q.vx)||1,k=suave(0,8,q.t)*(1-suave(138,150,q.t)),z=.92+Math.sin(t*.6)*.07;g.globalCompositeOperation='lighter';clareia(g,'#ff8a3c',cx,pe-7,24*k,.34);g.globalCompositeOperation='source-over';for(const c of[1,0])bota(g,BI.onda,cx,pe,0,s*(.78+.1*(1-z)),z*k*.96,c);return}
- if(q.k==='pote'){const p=BI.potes[q.q||0],cai=q.t>=q.avisa,j=cai?0:Math.sin(t*1.5)*1.3*suave(0,q.avisa,q.t)+Math.sin(t*1.5)*.4;
+ if(q.k==='pote'){const p=q.tipo?BI[q.tipo]:BI.potes[q.q||0],cai=q.t>=q.avisa,j=cai?0:Math.sin(t*1.5)*1.3*suave(0,q.avisa,q.t)+Math.sin(t*1.5)*.4;
   // a sombra no chão mostra onde vai cair
   const f=chaoEm(cx,y+20),k=cai?1:.35+.65*q.t/q.avisa;g.globalAlpha=.5*k;g.fillStyle='#3a0d08';g.beginPath();g.ellipse(cx,f-.5,12*k,3*k,0,0,TAU);g.fill();g.globalAlpha=.9*k;g.strokeStyle='#ff5a30';g.lineWidth=.9;g.beginPath();g.ellipse(cx,f-.5,12*k,3*k,0,0,TAU);g.stroke();g.globalAlpha=1;
   for(const c of[1,0])bota(g,p,cx+j,y+7.5,cai?q.t*.05*(q.q-1):j*.05,1,1,c);return}

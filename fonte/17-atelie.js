@@ -9,6 +9,19 @@ const LISTA={
  rei:{nome:'Carcará-Rei',poses:[['paira','No ar'],['mira','Vem mergulho'],['mergulha','Mergulho'],['cravado','Bico preso'],['plana','Vem rasante'],['leque','Leque de penas'],['urra','Grito'],['calma','Pousado']]},
  cobra:{nome:'Dona Cascavel',poses:[['pe','De pé'],['cospe','Cuspe'],['bote','Bote'],['guizo','Guizo'],['calma','Dormindo']]},
  onca:{nome:'Onça-Pintada',poses:[['ronda','Rondando'],['agacha','Vem bote'],['salta','Bote'],['patada','Patada'],['raspa','Vem carreira'],['corre','Carreira'],['tonta','Zonza'],['urra','Rugido'],['calma','Dormindo']]},
+ /* os chefes novos posam com o desenho de verdade do jogo. novo: tamanho na mesa, onde ficam e quanto do chão sobem. Cada pose: nome, quadros da volta e quadro parado */
+ ursa:{nome:'La Ursa',novo:[.62,.48],poses:[['calma','Em paz',120,30],['danca','Dançando',96,20],['pandeiro','Pandeiro',60,24],['urra','Rugido',92,30]]},
+ tatu:{nome:'Zé Bolão',novo:[.95,.48],poses:[['calma','Em paz',120,30],['rola','Rolando',90,60],['cansa','Cansado',90,30],['urra','Rugido',92,30]]},
+ aranha:{nome:'Caranguejeira',novo:[.8,.48],poses:[['calma','Em paz',120,30],['bote','Bote',70,20],['pelos','Pelos',70,24],['urra','Rugido',92,30]]},
+ cabra:{nome:'Cabriola',novo:[.8,.48],poses:[['calma','Em paz',120,30],['marrada','Marrada',80,24],['bafo','Bafo de fogo',90,40],['urra','Rugido',92,30]]},
+ bibi:{nome:'Bibiana',novo:[1.1,.5],poses:[['calma','Em paz',120,30],['tiro','Estilingue',60,24],['chute','Chute',60,30],['urra','Desafio',92,30]]},
+ coronel:{nome:'Coronel Teiú',novo:[.62,.48],poses:[['calma','Em paz',120,30],['bengala','Bengalada',70,24],['garrucha','Garrucha',80,30],['rabo','Rabada',70,30],['urra','Rugido',92,30]]},
+ boitata:{nome:'Boitatá',novo:[.62,.72,14],poses:[['calma','Em paz',120,30],['arco','Voando',120,30],['urra','Rugido',92,30]]},
+ rasga:{nome:'Rasga-Mortalha',novo:[.62,.5],poses:[['calma','Em paz',120,30],['ronda','Voando',120,30,16],['grito','Grito',80,40,10],['urra','Aviso',92,30,10]]},
+ mamu:{nome:'Mestre Mamulengo',novo:[.42,.36],poses:[['calma','Em paz',120,30],['soco','Soco',80,20],['palma','Palma',80,20],['urra','Risada',92,30]]},
+ fulo:{nome:'Comadre Fulozinha',novo:[.98,.5],poses:[['calma','Em paz',120,30],['chicote','Trançada',70,30],['assobio','Assobio',90,30],['urra','Grito',92,30]]},
+ caudal:{nome:'O Caudal',novo:[.36,.5,17],poses:[['calma','Em paz',120,30],['ronda','Acordado',120,30],['abre','De coração aberto',120,60],['urra','Lamento',92,30]]},
+ medo:{nome:'O Medo',novo:[1.2,.52],poses:[['calma','Em paz',120,30],['ronda','De olho',120,30],['golpe','Golpe',40,12],['urra','Crescendo',92,30]]},
  mor:{nome:'Morcego',poses:[['voa','Voando'],['dorme','Dormindo']]},
  sapo:{nome:'Sapo cordelista',poses:[['quieto','Quieto'],['fala','Conversando']]}
 };
@@ -41,7 +54,7 @@ function desenhaMesa(){
   calango(g,x,y,1,{pose:mesaPose,t,traje,arma,garras:p?.garras||gesto==='parede',...ex});
   if(golpe)riscoVivo(g,x+(gesto==='golpeA'?3:1),y-(gesto==='golpeCima'?17:gesto==='golpeBaixo'?9:13),1,gesto==='golpeCima'?'u':gesto==='golpeBaixo'?'d':'s',false,u/14,arma);
  }else{
-  const x=w*.48;g.save();const k=quem==='mor'?1.5:quem==='sapo'?1.08:1.3;
+  const x=w*.48;g.save();if(LISTA[quem].novo)chefeNaMesa(g,w,y0,t,cic,chao);const k=quem==='mor'?1.5:quem==='sapo'?1.08:1.3;
   if(quem==='esc'){const c=cic(120,gesto==='bote'?60:40),a=gesto==='anda'?0:gesto==='arma'?suave(0,30,c):suave(0,40,c)*(1-suave(52,58,c)),b=gesto==='bote'?suave(54,60,c)*(1-suave(78,100,c)):0;chao(x,30);g.translate(x,y0);g.scale(k,k);escorpiao(g,0,0,{dir:1,t,arma:a,bote:b,parado:gesto!=='anda'})}
   if(quem==='car'){chao(x,20);g.translate(x,y0-26);g.scale(k,k);carcara(g,0,0,{dir:1,t:MOLE?19:t,arma:gesto==='arma'?1:0,mergulho:gesto==='merg'?1:0})}
   if(quem==='mor'){chao(x,12);g.translate(x,y0-26);g.scale(k,k);morcego(g,0,0,{dir:1,t,dorme:gesto==='dorme'})}
@@ -73,6 +86,14 @@ function desenhaMesa(){
  }
  GRANDE=false;mesaSuja=false;
 }
+/* os doze chefes da versão grande: o mesmo desenho da luta, em cima da mesa */
+let mesaFera=null;
+function chefeNaMesa(g,w,y0,t,cic,chao){
+ const L=LISTA[quem],[z,onde,sobe=0]=L.novo,[,,n,meio,ar=0]=L.poses.find(q=>q[0]===gesto);
+ if(!mesaFera||mesaFera.id!==quem||mesaFera.modo!==gesto)mesaFera=modelo(quem,gesto);const e=mesaFera,X=e.x+e.w/2+(quem==='mamu'?34:0),Y=e.y+e.h;
+ e.mt=cic(n,meio);e.ft=t;e.fase=t*.12;if(quem==='caudal'){e.abre=gesto==='abre'?suave(10,50,e.mt)*(1-suave(100,118,e.mt)):0}if(quem==='boitata')for(const[i,q]of e.pts.entries())q.y=Y-13+Math.sin(i*.105-(MOLE?0:t*.05))*(5+i*.2);
+ if(ar||sobe)chao(w*.5,24);g.save();g.translate(w*onde,y0-ar-sobe);g.scale(z,z);posa(g,e,t,X,Y);g.restore();
+}
 let gestoPose='parado',mesaPose=null;
 function botoes(caixa,nome,itens,atual,muda){
  const f=$(caixa);f.querySelectorAll('label').forEach(l=>l.remove());
@@ -96,12 +117,12 @@ function fotografa(id){
  camX=camAX=trava(r.x*T+o.cx-VW/2,r.x*T,(r.x+r.w)*T-VW);camY=camAY=trava(p.y-VH*.6,r.y*T,(r.y+r.h)*T-VH);
  desenha(1);const c=tela(960,540);pincel(c).drawImage(cv,0,0,960,540);depois[id]=c;
  ({cur,camX,camY,camAX,camAY,estado,bichos,caidos,cauda,quadro,tremor,escuro,faiscas,fera,tralhas}=g0);Object.assign(p,g0.p);Object.assign(vis,g0.vis);trocaClima(cur.clima);
- if(id===par)mostraPar();
+ fixas.delete(id);if(id===par)mostraPar();
 }
 /* a foto só é tirada quando a comparação aparece na tela, para não atrapalhar o jogo */
 let comparaVista=false,mesaPede=false,mesaPinta=false;
 function pedeFoto(){if(!comparaVista||depois[par]||estado==='espera')return;if(cena[par])fotografa(par);else apressa(par)}
-async function preparaMesa(){if(!mesaPede||mesaPinta)return;if(!cena.s)return apressa('s');mesaPinta=true;await pintaMesa()}
+async function preparaMesa(){if(!mesaPede||mesaPinta)return;if(!cena.s)return apressa('s');mesaPinta=true;await pintaMesa();fixas.delete('s')}
 function mostraPar(){
  const a=$('antes'),d=$('depois'),im=$('foto-'+par);const g=pincel(a);g.imageSmoothingEnabled=false;
  const vai=()=>g.drawImage(im,0,0,960,540);im.complete?vai():im.onload=vai;
@@ -110,11 +131,12 @@ function mostraPar(){
 function montaPares(){
  botoes('g-par','par',PARES.map(q=>[q[0],q[1]]),par,v=>{par=v;mostraPar();pedeFoto()});
  const f=$('regua'),m=()=>$('compara').style.setProperty('--x',f.value+'%');f.addEventListener('input',m);m();mostraPar();
- $('veja').addEventListener('toggle',()=>{if($('veja').open)pintaMapa($('inteiro'),true)});
+ $('veja').addEventListener('toggle',()=>{if($('veja').open)pintaMapaInteiro($('inteiro'))});
 }
 /* tudo o que a oficina pede ao jogo passa por aqui. A página só do jogo fica sem este arquivo, e o jogo roda do mesmo jeito */
 const oficina={
- quadro(){if(mesaVista&&!document.hidden&&(mesaSuja||!MOLE))desenhaMesa()},
+ disco:mostraDisco,
+ quadro(){olhaDisco();if(mesaVista&&!document.hidden&&(mesaSuja||!MOLE))desenhaMesa()},
  pintou(id){if(id===par)pedeFoto();if(id==='s')preparaMesa()},
  monta(){
   montaAtelie();montaPares();

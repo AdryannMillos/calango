@@ -22,6 +22,15 @@ function poseDe(e,u,o={}){
  if(e==='pega'){const k=suave(0,14,u),b=s(u*.1)*.3;return pose({hy:mistura(1.6,-.3,k)+b*.4,tr:mistura(.14,-.12,k),ca:mistura(.1,-.32,k),nx:-3,fx:3,mx:mistura(4,3.2,k),my:mistura(4.4,-7.6,k),wa:-1,kx:mistura(3,1.6,k),ky:mistura(5,-7.6,k),ab:1,ra:Math.PI-.7,ly:1.2})}
  if(e==='fala'){const b=s(u*.07);return pose({hy:b*.25,tr:.05,ca:-.04+s(u*.13)*.07,kx:3.6+s(u*.13)*1,ky:1.6+b*.6,my:8.1,ly:1})}
  if(e==='rede'){const b=s(u*.035);return pose({hy:1.6,tr:-.12,ca:.3+b*.02,nx:3,ny:-1,na:-.5,fx:5,fy:-2.2,fa:-.4,mx:3.4,my:3.4+b*.2,wa:-1,kx:1,ky:4+b*.2,gr:-1.12,ab:1,ra:Math.PI-1.2,rc:-.06,ro:.4,lx:-.2,ly:1})}
+ if(e==='nada'){const b=s(u*.09),q=s(u*.16);return pose({hx:.4,hy:-1+b*.7,tr:.86,ca:-.62+b*.04,nx:-6.4,ny:-3+q*2.2,na:.9,fx:-5,fy:-3.4-q*2.2,fa:.9,mx:3.2+q*3.6,my:2.4+Math.abs(q)*3.4,wa:-2.6,wo:-1,kx:4.4-q*3.2,ky:2+Math.abs(q)*3,ra:Math.PI-.05,rc:.02,ro:3.4,lx:-1.6,ly:-.4,ab:.4})}
+ if(e==='boia'){const b=s(u*.07);return pose({hy:-.6+b*.5,tr:.16,ca:-.1+b*.03,nx:-3+s(u*.11)*1.6,ny:-2,na:.6,fx:2.6-s(u*.11)*1.6,fy:-2.6,fa:.4,mx:-2+b,my:3+b*1.4,wa:-2.3,wo:-1,kx:4.6-b,ky:1.4-b*1.4,ra:Math.PI-.4,rc:.05,ro:2.6,lx:-.6,ly:.2})}
+ if(e==='pisaSobe'){const k=suave(0,8,u);return pose({hy:-2*k,tr:-.16*k,ca:.1,nx:-2.6,ny:-6*k,na:.5,fx:3,fy:-6.6*k,fa:.4,mx:2.6,my:mistura(4,-8,k),wa:mistura(-.4,-1.57,k),wo:-3,kx:-1.4,ky:mistura(3,-7.4,k),ra:Math.PI-1.1,rc:.08,ro:.6,lx:-.2,ly:1.4,sx:1.06,sy:.95})}
+ if(e==='pisaDesce')return pose({hy:-.8,tr:.1,ca:.2,nx:-1.6,ny:-.6,na:.1,fx:1.8,fy:-.6,fa:.1,mx:4.2,my:7,wa:1.57,wo:0,kx:-1.2,ky:6.4,ra:Math.PI+1.35,rc:0,ro:.3,lx:-.1,ly:-2.2,sx:.88,sy:1.14});
+ if(e==='solta'){const k=suave(0,3,u),v=suave(8,16,u);return pose({hx:-1.6*k*(1-v),hy:.4,tr:mistura(.1,-.14,k)*(1-v),ca:-.06,nx:-4.2,na:.1,fx:3.8,mx:mistura(1.4,8.8,k)*(1-v)+1.4*v,my:mistura(4,-.6,k)*(1-v)+8*v,wa:mistura(-.9,-.02,k)*(1-v)+.36*v,wo:-1,kx:-2,ky:4.6,ra:Math.PI-.5,ro:1.6,lx:-1.6,ly:.6})}
+ if(e==='soltaCima'){const k=suave(0,4,u);return pose({hy:-.4,tr:-.12,ca:-.4,nx:-3,fx:3,mx:3,my:-9*k,wa:-1.57,wo:-1,kx:1.4,ky:-7*k,ra:Math.PI-.7,ly:1.6})}
+ if(e==='carga'){const b=s(u*.9)*.25;return pose({hy:1+b*.4,tr:-.1,ca:.04,nx:-4.4,na:.1,fx:4,mx:-3.6+b,my:1.4,wa:2.86+b*.05,wo:-1,kx:4,ky:2.4,ra:Math.PI-.5,ro:1.2,ly:.8})}
+ if(e==='riscada'){const k=suave(0,3,u),v=suave(11,17,u);return pose({hx:3.4*k*(1-v),hy:1.4*k,tr:.34*k*(1-v),ca:-.2*k,nx:-6.4,na:.3,fx:6.4,mx:mistura(mistura(-4,9.4,k),1.4,v),my:mistura(mistura(0,.4,k),8,v),wa:mistura(mistura(-3.4,-.06,k),.36,v),wo:0,kx:-3,ky:4.6,ra:Math.PI-.1,rc:.03,ro:1.6,lx:-2,ly:.3})}
+ if(e==='beirada'){const k=suave(0,9,u);return pose({hx:-1,hy:mistura(.6,-.8,k),tr:mistura(-.1,.3,k),ca:mistura(-.2,.05,k),nx:mistura(-1,2,k),ny:mistura(-1,-4,k),na:.3,fx:2,fy:mistura(-3,-5,k),fa:0,mx:6,my:mistura(-7,1,k),wa:-1,kx:5.4,ky:mistura(-7.6,1.4,k),ab:1,ra:Math.PI-.9,ro:1})}
  return pose({});
 }
 const misturaPose=(a,b,k)=>{const o={};for(const i in b)o[i]=a[i]+(b[i]-a[i])*k;return o};
@@ -67,7 +76,7 @@ function calango(g,x,y,face,d){
  l.push({p:R0.lenco,x:nx+.3,y:ny+1.15,a:q.tr*.8+cab*.3,sx:.98,sy:.72,d:.45});
  {const[ax,ay]=na(-1.5,-8.1),ch=CAL[T0.chapeu];
   if(T0.chapeu==='reisado')l.push({f:(g,f)=>{for(let i=0;i<6;i++){const[u,v]=na(-8+i*.6,-6.6-i*.1);fitaVoa(g,f,u,v,q.lx-.15*i,q.ly+.2,8.5+i%3*1.6,.9,FITAS[i%4],t,i*.9)}}});
-  l.push({p:ch,x:ax,y:ay,a:cab-.2+(d.chapeu||0),sx:.92,sy:.92,d:.5})}
+  if(!d.semChapeu)l.push({p:ch,x:ax,y:ay,a:cab-.2+(d.chapeu||0),sx:.92,sy:.92,d:.5})}
  const arma=ARMAS[d.arma]?d.arma:'fosforo',pa=arma==='fosforo'&&d.queimado?CAL.fosforoQueimado:CAL[arma],naMao=q.ab<=.5;
  if(naMao){const a=q.wa,ox=Math.cos(a)*q.wo,oy=Math.sin(a)*q.wo;l.push({p:pa,x:bN.px+ox,y:bN.py+oy,a,d:.6});if(d.aceso)l.push({f:(g,f)=>{if(f)chama(g,bN.px+Math.cos(a)*(20.5+q.wo),bN.py+Math.sin(a)*(20.5+q.wo)-.6,5.4*d.aceso,t)}})}
  else if(!d.semArma){const[ax,ay]=em(-1,-3);l.unshift({p:pa,x:ax-6.5,y:ay+5,a:q.tr-.95})}
