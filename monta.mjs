@@ -14,13 +14,13 @@ const pedaco=nome=>{const m=oficina.match(new RegExp(`<!--\\[${nome}\\]-->([^]*?
 
 function monta(saida,soJogo){
  // os arquivos 01 a 08 só pintam: ficam entre as marcas "tinta" porque o ajudante (um Worker) usa esse pedaço sozinho
- const usa=partes.filter(f=>!(soJogo&&f==='17-atelie.js'));
+ const usa=partes.filter(f=>!(soJogo&&f.startsWith('17')));
  let js=['/*[tinta]*/',...usa.filter(f=>f<'09').map(le),'/*[/tinta]*/',...usa.filter(f=>f>='09').map(le)].join('\n\n');
  if(!process.argv.includes('--aberto'))js='{\n'+js+'\n}';
  // a página só do jogo usa a mesma tela, os mesmos botões e o mesmo estilo da oficina
  const estilo=()=>oficina.match(/<style>([^]*?)<\/style>/)[1].replace(/\/\*\[oficina\]\*\/[^]*?\/\*\[\/oficina\]\*\/\n?/g,'').trim();
  const casca=soJogo
-  ?le('casca-jogo.html').replace('/*{estilo}*/',estilo).replace('<!--{quadro}-->',()=>pedaco('quadro')).replace('<!--{teclas}-->',()=>pedaco('teclas')).replace('<!--{pad}-->',()=>pedaco('pad')).replace('<!--{nome}-->','<h1>Calango</h1>').replaceAll('__SITE__',SITE)
+  ?le('casca-jogo.html').replace('/*{estilo}*/',estilo).replace('<!--{quadro}-->',()=>pedaco('quadro')).replace('<!--{teclas}-->',()=>pedaco('teclas')).replace('<!--{pad}-->',()=>pedaco('pad')).replace('<!--{caderno}-->',()=>pedaco('caderno')).replace('<!--{nome}-->','<h1>Calango</h1>').replaceAll('__SITE__',SITE)
   :oficina.replace(/__ANTES_(\w)__/g,(_,q)=>'data:image/png;base64,'+readFileSync(path.join(fonte,`antes-${q}.png`)).toString('base64'));
  mkdirSync(path.dirname(saida),{recursive:true});writeFileSync(saida,casca.replace('/*__JOGO__*/',()=>js)+'\n');
  console.log(path.relative(aqui,saida).startsWith('..')?path.basename(saida):path.relative(aqui,saida),(readFileSync(saida).length/1024).toFixed(0)+' KB,',usa.length,'partes');

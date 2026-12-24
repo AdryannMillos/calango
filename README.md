@@ -6,16 +6,25 @@ Jogo 2D de exploração e luta com um calango nordestino. A armadura dele é uma
 
 **[Jogar no navegador](https://adryannmillos.github.io/calango/)**, no computador ou no celular.
 
-Ainda é um protótipo. São quatro mapas de três áreas cada, ligados em laços, e um chefe em cada mapa. Na dúvida, o Sapo cordelista, no Terreiro, diz para onde ir.
+Faz sete anos que não chove. A água sumiu no dia em que todo mundo foi embora, e quem fugiu largou a cauda. O calango é o único que volta para buscar a dele.
 
-| Mapa | Áreas | Chefe | O que ele deixa |
+Ainda é um protótipo. São nove regiões e 98 lugares, com 36 bichos, 16 chefes, música própria em cada região e em cada chefe, uma abertura em cordel e dois finais.
+
+| Região | Lugares | Chefes | O que se ganha por lá |
 | --- | --- | --- | --- |
-| Vila de Barro | Terreiro, Feira de Barro, Olaria | Boi de Barro | chifre que quebra parede rachada |
-| Serra do Lajedo | Lajedo, Lajedo alto, Ninho do Carcará | Carcará-Rei | penas para um segundo pulo no ar |
-| Gruta do Chocalho | Boca da gruta, Rio escondido, Toca da cascavel | Dona Cascavel | guizo que faz a cura levar metade do tempo |
-| Furna das Pinturas | Fundo da cacimba, Galeria das mãos, Salão das pinturas | Onça-Pintada | um tição, que aumenta a vida |
+| Vila de Barro | 13 | La Ursa, Boi de Barro | faísca e o chifre que quebra parede rachada |
+| Serra do Lajedo | 12 | Zé Bolão, Carcará-Rei | garras para escalar e penas para um segundo pulo |
+| Gruta do Chocalho | 10 | Caranguejeira, Dona Cascavel | guizo que faz a cura levar metade do tempo |
+| Furna das Pinturas | 9 | Onça-Pintada | pisada de brasa, que fura assoalho podre |
+| Caatinga Branca | 12 | Cabriola, Bibiana | cabaça para nadar, labareda e a riscada longa (segurar e soltar o golpe) |
+| Açude do Coronel | 11 | Coronel Teiú, Boitatá | a primeira carranca |
+| Engenho Mal-Assombrado | 11 | Rasga-Mortalha, Mestre Mamulengo | carreira que atravessa assombração e outra carranca |
+| Brejo da Fulozinha | 11 | Comadre Fulozinha | a carranca que falta |
+| Olho d'Água | 9 | O Caudal, O Medo | a água de volta |
 
-Na Feira de Barro dá para gastar os tostões em arma, roupa e vida. O jogo guarda sozinho, no próprio navegador, até onde você chegou.
+O mapa é vendido em pedaços pelo Zé Cururu, um sapo cordelista que está escondido em cada região. Siga o som da viola e os papéis no chão.
+
+O jogo guarda sozinho, no próprio navegador, até onde você chegou.
 
 ## Comandos
 
@@ -26,19 +35,22 @@ Na Feira de Barro dá para gastar os tostões em arma, roupa e vida. O jogo guar
 | `X` | bater; com `↑` ou `↓`, bate para cima ou para baixo |
 | `C` | carreira |
 | segurar `V` | curar |
+| `F` | faísca, depois que você aprende |
 | `↑` | conversar, ler, deitar na rede |
 | `↓` + `Espaço` | descer da prateleira |
 | `M` | mapa |
+| `I` | caixa de rótulos |
 
 No celular, os botões aparecem na tela.
 
 ## Como é feito
 
-JavaScript puro, sem bibliotecas. Toda a arte é desenhada por código quando a página abre.
+JavaScript puro, sem bibliotecas. Todo desenho, toda música e todo barulho são feitos por código quando a página abre.
 
 - `fonte/`: as partes do jogo
 - `docs/`: a página publicada, só com o jogo
 - `monta.mjs`: junta as partes de `fonte/` nas páginas prontas
+- [`ESTUDO.md`](ESTUDO.md): o que se aprendeu com Hollow Knight e Silksong, e como virou coisa daqui
 
 Depois de mexer em `fonte/`, rode com o Node instalado:
 
@@ -46,4 +58,4 @@ Depois de mexer em `fonte/`, rode com o Node instalado:
 node monta.mjs
 ```
 
-Isso refaz `docs/index.html` e cria também `oficina.html`, uma página de trabalho com atalhos para os chefes, o ateliê de roupas e armas, o mapa inteiro e a comparação com uma versão antiga.
+Isso refaz `docs/index.html` e cria também `oficina.html`, uma página de trabalho com atalhos para cada região e cada chefe, as músicas para ouvir, o ateliê de roupas e armas, o álbum de bichos e o mapa inteiro.
