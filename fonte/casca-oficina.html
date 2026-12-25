@@ -162,7 +162,7 @@ kbd.bt:has(>.forma){vertical-align:-.14em}
 .troca span{display:flex;gap:5px}
 #folha .troca.pedindo{background:var(--amarelo)}
 #guia{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:center;margin:0;padding:0 12px 9px;color:var(--creme);font-size:15px;font-weight:600}
-#guia span{white-space:nowrap}
+#guia span{flex:none;max-width:100%;text-align:center;text-wrap:balance}
 #guia kbd{margin-right:2px}
 #caderno :is(button,summary,input):focus-visible,.com-controle #caderno .foco{outline:3px solid #1d7f93;outline-offset:2px}
 .com-controle #caderno .aba.foco{outline-offset:-5px}
@@ -296,6 +296,7 @@ a{color:#7fdcec}
 @media (max-width:600px){#msg:not(.grande){left:calc(50% + 34px);max-width:calc(100% - 88px)}}
 /*[oficina]*/
 @media (max-width:760px){.bancada{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){#jogo{margin-inline:-16px;border-inline-width:0;border-radius:0}}
 /*[/oficina]*/
 @media (prefers-reduced-motion:reduce){#msg,#chefe i,#estrofe span{transition:none}.palito::after,#livreto.vira #gravura{animation:none}}
 </style>
