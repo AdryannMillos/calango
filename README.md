@@ -4,7 +4,7 @@
 
 Jogo 2D de exploração e luta com um calango nordestino. A armadura dele é uma caixa de fósforo e a arma é um palito. Quando perde, ele não morre: foge e deixa a cauda para trás com o dinheiro. Dá para voltar e pegar, mas, se perder de novo antes disso, já era.
 
-**[Jogar no navegador](https://adryannmillos.github.io/calango/)**, no computador ou no celular.
+**[Jogar no navegador](https://adryannmillos.github.io/calango/)**, no computador ou no celular, com teclado, toque ou controle de videogame.
 
 Faz sete anos que não chove. A água sumiu no dia em que todo mundo foi embora, e quem fugiu largou a cauda. O calango é o único que volta para buscar a dele.
 
@@ -28,20 +28,22 @@ O jogo guarda sozinho, no próprio navegador, até onde você chegou.
 
 ## Comandos
 
-| Tecla | O que faz |
-| --- | --- |
-| `←` `→` | andar |
-| `Espaço` | pular (segurando, pula mais alto) |
-| `X` | bater; com `↑` ou `↓`, bate para cima ou para baixo |
-| `C` | carreira |
-| segurar `V` | curar |
-| `F` | faísca, depois que você aprende |
-| `↑` | conversar, ler, deitar na rede |
-| `↓` + `Espaço` | descer da prateleira |
-| `M` | mapa |
-| `I` | caixa de rótulos |
+| O que faz | Teclado | Controle |
+| --- | --- | --- |
+| andar | `←` `→` | direcional ou alavanca |
+| pular (segurando, pula mais alto) | `Espaço` | `A` |
+| bater; com `↑` ou `↓`, bate para cima ou para baixo | `X` | `X` |
+| carreira | `C` | `RT` ou `RB` |
+| curar | segurar `V` | segurar `B` |
+| faísca, depois que você aprende | `F` | `LT` ou `LB` |
+| conversar, ler, deitar na rede | `↑` | `Y` ou para cima |
+| descer da prateleira | `↓` + `Espaço` | para baixo + `A` |
+| mapa | `M` | `Select` |
+| caderno: rótulos, bolsa, recados, ajustes | `I` ou `Esc` | `Start` |
 
-No celular, os botões aparecem na tela.
+No celular, os botões aparecem na tela, e somem se houver um controle em uso.
+
+O controle é reconhecido assim que você aperta um botão, e as dicas do jogo passam a mostrar os botões dele. Em controles com ✕ ○ □ △ vale o lugar: `A` é o ✕, `B` é o ○, `X` é o □ e `Y` é o △. No caderno, em Ajustes, dá para trocar os botões e desligar a vibração.
 
 ## Como é feito
 
