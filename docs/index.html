@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Calango">
-<meta property="og:description" content="Um calango nordestino de armadura de caixa de fósforo enfrenta o sertão com um palito. Joga no navegador, no computador ou no celular.">
+<meta property="og:description" content="Um calango nordestino de armadura de caixa de fósforo enfrenta o sertão com um palito. Joga no navegador, no computador ou no celular, com teclado, toque ou controle.">
 <meta property="og:url" content="https://adryannmillos.github.io/calango/">
 <meta property="og:image" content="https://adryannmillos.github.io/calango/capa.jpg">
 <meta property="og:image:width" content="1200">
@@ -62,6 +62,16 @@ body{margin:0;background:var(--noite);color:var(--creme);font:16px/1.6 var(--let
 #chefe i+i{background:radial-gradient(circle at 5px 50%,#5a130c 1.6px,transparent 2.1px) 0 0/10px 100%,linear-gradient(#d8452f,#9c241a);transition:none}
 #hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:none;background:rgba(27,15,16,.82);border-radius:4px;padding:.2em .8em;font-size:clamp(13px,1.6cqw,20px);white-space:nowrap;pointer-events:none}
 #hint.on{display:block}
+/* nome de botão no meio do texto: tampinha no teclado e no celular, bolinha no controle */
+:is(#quadro,#caderno) kbd:not(.bt){font-size:.9em;padding:.02em .5em;white-space:nowrap}
+kbd.bt{display:inline-grid;place-items:center;min-width:1.75em;height:1.75em;padding:0 .45em;border:2px solid #6a4a35;border-radius:99px;font-size:.88em;font-weight:800;line-height:1;white-space:nowrap}
+:is(kbd.bt,#folha button):has(>.forma){position:relative}
+kbd.bt:has(>.forma){vertical-align:-.14em}
+.forma{width:.95em;height:.95em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.1em}
+#folha button>.forma{margin:0 .18em}
+.com-controle :is(#abre .foco,#vira,#pula)::before,.com-controle .opcao.sel::after{content:var(--b-ok);color:var(--c-ok);display:inline-grid;place-items:center;flex:none;box-sizing:border-box;min-width:1.75em;height:1.75em;margin-right:.5em;padding:0 .45em;border:2px solid #6a4a35;border-radius:99px;background:#120a06;font:800 max(13px,.6em)/1 var(--letra);vertical-align:.08em}
+.com-controle #folheto #pula::before{content:var(--b-start);color:var(--c-start)}
+.com-controle .opcao.sel::after{margin:0 0 0 4px}
 #chefe.on+#hint{bottom:17%}
 #fala{position:absolute;left:4%;right:4%;bottom:4%;display:none;grid-template-columns:clamp(58px,15cqw,190px) 1fr;gap:0 clamp(10px,1.8cqw,24px);background:#f3e6c4;color:#2a1611;border:clamp(2px,.4cqw,5px) solid var(--tinta);border-radius:4px;cursor:pointer;text-align:left}
 #fala.on{display:grid}
@@ -84,7 +94,7 @@ body{margin:0;background:var(--noite);color:var(--creme);font:16px/1.6 var(--let
 #colo{background:rgba(27,15,16,.72);border-radius:99px;padding:.16em .75em;color:#ffd98a}
 @container (max-width:560px){.largo{display:none}}
 /* o caderno: capa preta de couro, folhas de papel de cordel */
-#caderno{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr);background:#1a0f0b;color:#2a1611;font-size:16px;line-height:1.45;container-type:inline-size;user-select:text;-webkit-user-select:text}
+#caderno{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#1a0f0b;color:#2a1611;font-size:16px;line-height:1.45;container-type:inline-size;user-select:text;-webkit-user-select:text}
 #caderno .capa{display:flex;gap:4px;padding:8px 8px 0;align-items:end}
 #abas{display:flex;flex:1;gap:3px;overflow-x:auto;scrollbar-width:none}
 .aba{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:#4a2a1c;color:var(--creme);font:400 17px/1 var(--titulo)}
@@ -94,12 +104,14 @@ body{margin:0;background:var(--noite);color:var(--creme);font:16px/1.6 var(--let
 #folha{margin:0 8px 8px;padding:16px clamp(14px,3cqw,34px) 22px;background:var(--papel);border-radius:0 0 6px 6px;overflow-y:auto;overscroll-behavior:contain}
 #folha h2{font:400 22px/1.2 var(--titulo);color:#7d1a12;margin:20px 0 8px}
 #folha h2:first-child,#folha .topo h2,#folha .rumo h2,#folha .vazio h2{margin-top:0}
+#folha h3{font:600 17px/1.3 var(--letra);color:#4a130c;margin:14px 0 6px}
 #folha p{margin:0 0 8px;max-width:72ch}
 #folha ul{list-style:none;margin:0;padding:0}
 #folha .vazio{color:#6b4430}
 #folha div.vazio{display:grid;align-content:center;justify-items:center;height:100%;text-align:center}
 #folha button:not(.rotulo){min-height:44px;padding:0 16px;border:2px solid #7a5640;border-radius:6px;background:#f6ecd2;color:#4a130c;font-weight:600}
 #folha button:not(.rotulo):hover:enabled{background:var(--amarelo)}
+#folha button:not(.rotulo)[aria-pressed=true]{background:var(--amarelo);border-color:#7d1a12}
 #folha button:disabled{cursor:not-allowed}
 #folha button.grande:disabled{opacity:.55}
 #folha.f-mapa{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:6px;padding:6px 8px 8px;overflow:hidden}
@@ -148,7 +160,17 @@ body{margin:0;background:var(--noite);color:var(--creme);font:16px/1.6 var(--let
 .chave input{width:24px;height:24px;flex:none;margin:0;accent-color:#b72d22;font-size:16px}
 .comandos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 22px}
 .comandos li{display:flex;gap:10px}.comandos b{min-width:5.6em}
-#caderno :is(button,summary,input):focus-visible{outline:3px solid #1d7f93;outline-offset:2px}
+.fileira{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.trocas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin:0 0 10px}
+.trocas .troca{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.troca span{display:flex;gap:5px}
+#folha .troca.pedindo{background:var(--amarelo)}
+#guia{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:center;margin:0;padding:0 12px 9px;color:var(--creme);font-size:15px;font-weight:600}
+#guia span{white-space:nowrap}
+#guia kbd{margin-right:2px}
+#caderno :is(button,summary,input):focus-visible,.com-controle #caderno .foco{outline:3px solid #1d7f93;outline-offset:2px}
+.com-controle #caderno .aba.foco{outline-offset:-5px}
+.com-controle #abre .foco{outline:3px solid var(--azul);outline-offset:3px}
 @container (max-width:620px){.aba{padding:0 9px;font-size:15px}#folha{padding:12px 12px 18px}.eu-dados{flex-direction:column;align-items:stretch}.eu{align-self:center}.legenda{display:none}.lupa button{padding:0 11px!important}}
 /* o folheto de cordel: gravura de um lado, estrofe do outro */
 #folheto{position:absolute;inset:0;z-index:4;container-type:size;background:#140b08;color:#1d1412;cursor:pointer;outline:none}
@@ -221,8 +243,12 @@ button{font:inherit;cursor:pointer}
 }
 .pe{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:18px}
 .teclas{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:0;list-style:none;color:var(--palha)}
-.teclas.toque{display:none}
+.teclas:is(.toque,.controle){display:none}
 @media (pointer:coarse){.teclas:not(.toque){display:none}.teclas.toque{display:flex}}
+.com-controle .teclas:not(.controle),.com-controle .pad{display:none}
+.com-controle .teclas.controle{display:flex}
+/* celular em pé com controle: sem os botões da tela, o caderno precisa de altura própria */
+@media (max-width:600px){.com-controle #jogo.caderno{min-height:min(80svh,600px)}}
 kbd{font:600 14px var(--letra);background:#120a06;border:1px solid #6a4a35;border-bottom-width:3px;border-radius:4px;padding:1px 7px;color:var(--creme)}
 .botoes{display:flex;flex-wrap:wrap;gap:10px}
 #cheia,#calado,.atalhos button{min-height:44px;padding:0 18px;background:none;color:var(--creme);border:2px solid #7a5640;border-radius:6px;font-weight:600}
@@ -267,7 +293,7 @@ body{overflow:hidden;background:#0d0808;user-select:none;-webkit-user-select:non
 @media (pointer:coarse) and (orientation:landscape){
 #jogo,#jogo:fullscreen{grid-template-rows:100%}
 .pe,#jogo:fullscreen .pe{display:contents}
-.teclas,.teclas.toque,#calado{display:none} /* aqui o som se desliga pelo caderno */
+.teclas,.teclas.toque,.com-controle .teclas.controle,#calado{display:none} /* aqui o som se desliga pelo caderno */
 .botoes{display:contents}
 #cheia{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;font-size:0;border-color:rgba(246,231,207,.35);background:rgba(51,29,19,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6e7cf' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E") center/22px no-repeat}
 #hud{right:max(1.6cqw,calc(58px - (100vw - 100cqw)/2))}
@@ -300,6 +326,7 @@ body{overflow:hidden;background:#0d0808;user-select:none;-webkit-user-select:non
 <li><kbd>↓</kbd> + <kbd>Espaço</kbd> descer da prateleira</li>
 <li>com as garras, segure para o lado da parede e vá pulando</li>
 <li><kbd>M</kbd> mapa e caderno</li>
+<li>ou ligue um controle</li>
 </ul>
 <ul class="teclas toque">
 <li><kbd>▲</kbd> conversar, ler, deitar</li>
@@ -308,6 +335,7 @@ body{overflow:hidden;background:#0d0808;user-select:none;-webkit-user-select:non
 <li><kbd>▼</kbd> + <kbd>Pular</kbd> descer da prateleira</li>
 <li>com as garras, segure para o lado da parede e vá pulando</li>
 </ul>
+<ul class="teclas controle"></ul>
 <div class="botoes"><button id="calado">Tirar o som</button><button id="cheia">Tela cheia</button></div>
 </div>
 <div class="pad" id="pad">
@@ -320,7 +348,7 @@ body{overflow:hidden;background:#0d0808;user-select:none;-webkit-user-select:non
 <button data-k="a" class="dois">Bater</button><button data-k="j" class="dois">Pular</button>
 </div>
 </div>
-<div id="caderno" role="dialog" aria-label="Caderno do calango" hidden><div class="capa"><div id="abas" role="tablist"></div><button id="fechar" type="button" aria-label="Fechar o caderno">✕</button></div><div id="folha"></div></div>
+<div id="caderno" role="dialog" aria-label="Caderno do calango" hidden><div class="capa"><div id="abas" role="tablist"></div><button id="fechar" type="button" aria-label="Fechar o caderno">✕</button></div><div id="folha"></div><p id="guia" hidden></p></div>
 <div id="folheto" role="dialog" aria-label="Folheto de cordel" tabindex="-1" hidden><div id="livreto"><canvas id="gravura" width="800" height="800" aria-hidden="true"></canvas><div class="pagina"><div id="estrofe" aria-hidden="true"></div><p id="estrofe-lida" class="so-leitor" aria-live="polite"></p></div><div class="vira-pagina"><button id="pula" type="button">Pular</button><button id="vira" type="button">Virar a página</button></div></div></div>
 </main>
 <script>
@@ -2997,6 +3025,7 @@ const BANDA=(()=>{
  B.volumes=()=>{if(!cx)return;const m=AJUSTE,q=calado||m.mudo?0:1;some(busM.gain,q*m.musica**1.4*1.05,0,.06);some(busA.gain,q*Math.max(m.musica*.8,m.sons)**1.4*1.1,0,.06);some(busE.gain,q*m.sons**1.4*1.15,0,.03)};
  /* quando o jogo sai da vista, a banda baixa e para de gastar o aparelho */
  B.cala=v=>{if(!cx||calado===v)return;calado=v;B.volumes();if(v)setTimeout(()=>calado&&cx.suspend().catch(()=>{}),450);else if(!document.hidden)cx.resume().catch(()=>{})};
+ B.viva=()=>cx?.state==='running';
  B.liga=()=>{if(cx){if(cx.state!=='running'&&cx.state!=='closed'&&!document.hidden&&!calado)cx.resume().catch(()=>{});return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;B.fraco=matchMedia('(pointer:coarse)').matches||innerWidth<700;SR=B.fraco?22050:32000;let c;try{c=new AC({latencyHint:'interactive'})}catch{return}contrataE(c);
   if(cx.state==='suspended')cx.resume().catch(()=>{});relogio=setInterval(()=>{if(cx.state==='running'){P1.agenda(cx.currentTime+.45);P2.agenda(cx.currentTime+.45)}},70);
@@ -4696,13 +4725,13 @@ const maisUm=()=>{p.max++;p.hp=p.max;return` Agora são ${p.max} palitos de vida
 const PREMIO={
  garras:()=>{p.garras=true;return'Garras de lagartixa! Encoste numa parede, segure na direção dela e vá pulando: ele escala a mesma parede.'},
  chifre:()=>{p.chifre=true;return'Chifre de barro! Agora a carreira é chifrada: quebra parede rachada e derruba bicho pequeno.'},
- penas:()=>{p.penas=true;return'Penas de carcará! No meio do pulo, '+(TOQUE?'toque em Pular':'aperte o pulo')+' outra vez: ele bate as penas e sobe mais.'},
+ penas:()=>{p.penas=true;return'Penas de carcará! No meio do pulo, {aperte pular} outra vez: ele bate as penas e sobe mais.'},
  guizo:()=>{p.guizo=true;return'Guizo da cascavel! O palito agora acende num instante: a cura leva metade do tempo.'},
  ticao:()=>'A onça deixou um tição aceso pra você.'+maisUm(),
  escondido:()=>'Um tição escondido atrás da parede!'+maisUm(),
- cabaca:()=>{p.cabaca=true;return'Cabaça! Amarrada nas costas, ela boia. Agora ele nada: '+(TOQUE?'▼':'↓')+' mergulha e o pulo sobe.'},
- pisada:()=>{p.pisada=true;return'Pisada de brasa! No ar, segure '+(TOQUE?'▼ e toque em Curar':'↓ e toque V')+': ele desce feito tição e fura assoalho podre.'},
- labareda:()=>{p.labareda=true;return'Labareda! Segure '+(TOQUE?'▲ e toque em Curar':'↑ e toque V')+': o fogo sobe da cabeça dele e pega quem voa por cima.'},
+ cabaca:()=>{p.cabaca=true;return'Cabaça! Amarrada nas costas, ela boia. Agora ele nada: {baixo} mergulha e o pulo sobe.'},
+ pisada:()=>{p.pisada=true;return'Pisada de brasa! No ar, segure {baixo} e {aperte curar}: ele desce feito tição e fura assoalho podre.'},
+ labareda:()=>{p.labareda=true;return'Labareda! Segure {cima} e {aperte curar}: o fogo sobe da cabeça dele e pega quem voa por cima.'},
  visagem:()=>{p.visagem=true;return'Pena de visagem! A carreira agora atravessa bicho, golpe e cortina de assombração. Leva um instante para voltar.'},
  riscada:()=>{p.riscada=true;return'Riscada longa! Segure o golpe até o palito chiar e solte: ele corta tudo o que estiver na frente.'},
  carranca1:()=>'A carranca do Coronel! Uma das três caras de pau que fecham o Olho d’Água.',
@@ -4844,7 +4873,7 @@ function perto(){
 function interage(){
  const t=perto();if(!t)return;
  if(t.faz)return t.faz(t);
- if(t.k==='rede'){const r=redes[t.i];p.rest=true;p.hp=p.max;p.vx=0;p.x=r.x-p.w/2;p.face=1;cp=t.i;poeBichos();if(leva)msg('Deitou com o pote do lado. Vida cheia, e os bichos voltaram.');else{const n=riscaMapa();msg('Deitou na rede. Vida cheia, e os bichos voltaram.'+(n>1?` ${n} lugares novos riscados no mapa.`:n?' Um lugar novo riscado no mapa.':''))}if(achados.size)umaVez('caixa','Deitado, dá para trocar os rótulos da caixa: '+(TOQUE?'toque em Mapa e escolha Caixa.':'aperte I.'));som('rede')}
+ if(t.k==='rede'){const r=redes[t.i];p.rest=true;p.hp=p.max;p.vx=0;p.x=r.x-p.w/2;p.face=1;cp=t.i;poeBichos();if(leva)msg('Deitou com o pote do lado. Vida cheia, e os bichos voltaram.');else{const n=riscaMapa();msg('Deitou na rede. Vida cheia, e os bichos voltaram.'+(n>1?` ${n} lugares novos riscados no mapa.`:n?' Um lugar novo riscado no mapa.':''))}if(achados.size)umaVez('caixa','Deitado, dá para trocar os rótulos da caixa: {aperte caixa}.');som('rede')}
  else if(t.k==='pintura')conversa('Pintura na pedra',[t.texto],'pintura');
  else if(t.k==='venda')compra(t.o);
  else if(t.k==='tampa')msg('Não abre deste lado. A tampa só levanta por baixo.');
@@ -4874,7 +4903,7 @@ function caixaGolpe(){
  return{x:p.face>0?p.x+p.w-2:p.x+2-a.alcance,y:p.y+9-a.altura/2,w:a.alcance,h:a.altura};
 }
 function quica(){p.vy=tem('grilo')?-7.8:-6.8;p.noCut=true;p.dashOk=true;p.puloAr=true;p.atk=Math.min(p.atk,durGolpe()/2-1|0);tremor=Math.max(tremor,2)}
-function esquenta(k=1){p.q=Math.min(maxQ(),p.q+forca().q*k*(tem('dormida')?1.6:1));if(p.q>=3&&p.hp<p.max)umaVez('cura','Quentura suficiente. Fique parado e segure '+(TOQUE?'Curar':'V')+' para riscar o palito e se curar.')}
+function esquenta(k=1){p.q=Math.min(maxQ(),p.q+forca().q*k*(tem('dormida')?1.6:1));if(p.q>=3&&p.hp<p.max)umaVez('cura','Quentura suficiente. Fique parado e segure {curar} para riscar o palito e se curar.')}
 
 /* ===== o botão Curar =====
    segurar, parado no chão: risca o palito e cura · toque: solta a faísca · com ↑: labareda · no ar, com ↓: pisada de brasa */
@@ -5960,7 +5989,7 @@ function dicasDoCaminho(){
  if(s==='l'){if(!p.garras&&lx<560&&lx>430)umaVez('velas','Velas acesas e fitas penduradas: tem caminho lá pra cima.');if(lx<306&&lx>126&&p.onGround)umaVez('pula','Espinho de ponta vermelha machuca. Segure o pulo para passar.')}
  if(s==='f'&&lx>560&&p.onGround)umaVez('buraco','Tem um buraco no chão: é por ele que se desce para a olaria.');
  if(s==='r'&&p.molhado)umaVez('rio','A água é rasa e só empurra. Onde ela borbulha, vem peixe pulando.');
- if(s==='a'&&p.garras&&p.plat&&lx>352&&lx<400)umaVez('desce','Para descer, ande até o buraco. Em qualquer prateleira, ↓ e pulo também desce.');
+ if(s==='a'&&p.garras&&p.plat&&lx>352&&lx<400)umaVez('desce','Para descer, ande até o buraco. Em qualquer prateleira, {baixo} com {pular} também desce.');
  if(cur.escuro&&!p.candeeiro)umaVez('escuro','Breu fechado. Com um candeeiro dava para enxergar o caminho.');
 }
 
@@ -5984,7 +6013,7 @@ for(const id of['lasca-folia','lasca-mel'])premios.push({id,tipo:'lasca',sala:''
 /* dá um tesouro na hora, com a mesma festa de quem acha no chão */
 function ganha(id){const q=premios.find(o=>o.id===id)||{id,tipo:id.startsWith('rot-')?'rotulo':undefined};peguei.add(id);p.vx=0;estado='pega';pegaT=0;pegaO=q.tipo&&q.tipo!=='rotulo'?q.tipo:id;som('tesouro');pegaDiz=(PREMIO[q.tipo]||PREMIO[id])(q);tremor=4;faisca(p.x+5,p.y-6,26,['#bfe0a0','#ffc93c','#fff1c1'],2.8)}
 Object.assign(PREMIO,{
- faisca:()=>{p.faisca=true;return'Faísca! '+(TOQUE?'Um toque em Curar':'Um toque em F, ou em V,')+' cospe uma bola de fogo. Ela acende candeia e fere de longe. Gasta quentura.'},
+ faisca:()=>{p.faisca=true;return'Faísca! Um toque em {faisca} ou em {curar} cospe uma bola de fogo. Ela acende candeia e fere de longe. Gasta quentura.'},
  espaco:()=>{espacos++;return`Agora cabe mais um rótulo na caixa: são ${espacos} espaços.`},
  cantiga:()=>'A cantiga da volta! É aquela que se cantava na beira do caminhão. Lá no fundo da água, alguém ainda lembra dela.',
  fio:()=>{p.afio++;return`Palito amolado! Fio ${p.afio} de 4: agora cada golpe dói mais.`}
@@ -6037,7 +6066,7 @@ function balcao(quem,fala,itens,depois='Feito. Mais alguma coisa?',nada='Por hoj
 const FALA={
  cururu(t){
   const reg=t.reg,R=REGIOES[reg].nome,preco=SAPO[reg][2],pega=()=>{folhas.add(reg);temMapa=true;sapoFica=reg;som('papel');for(const id of visitadas)if(SALA[id].regiao===reg)riscadas.add(id)};
-  if(reg==='vila'&&!folhas.has('vila')){pega();return conversa('Zé Cururu',['Ô, calango! Armadura de caixa de fósforo? Tá nos trinques.','Sou Zé Cururu, cordelista. Ando o sertão riscando na madeira cada lugar que ainda não esqueceram.','Tome a folha da Vila, essa é de graça. As outras eu vendo no lugar: ouviu viola e viu papel no chão, sou eu.','A folha só mostra o que eu já vi. O resto você anda e, quando deitar numa rede, risca você mesmo.',rumo()],'cururu',()=>msg(TOQUE?'Folha da Vila na mão. Toque em Mapa para abrir.':'Folha da Vila na mão. Aperte M para abrir o mapa.',320))}
+  if(reg==='vila'&&!folhas.has('vila')){pega();return conversa('Zé Cururu',['Ô, calango! Armadura de caixa de fósforo? Tá nos trinques.','Sou Zé Cururu, cordelista. Ando o sertão riscando na madeira cada lugar que ainda não esqueceram.','Tome a folha da Vila, essa é de graça. As outras eu vendo no lugar: ouviu viola e viu papel no chão, sou eu.','A folha só mostra o que eu já vi. O resto você anda e, quando deitar numa rede, risca você mesmo.',rumo()],'cururu',()=>msg('Folha da Vila na mão. {Aperte mapa} para abrir o mapa.',320))}
   if(folhas.size>=9)return conversa('Zé Cururu',[roda('fim','Nove folhas! Juntei tudo num folheto só, e botei você na capa.','“Calango de caixa e fogo\nfoi buscar o que deixou:\nperdeu cauda, criou outra,\ne o sertão se levantou.”',rumo())],'cururu');
   if(folhas.has(reg))return conversa('Zé Cururu',[reg==='vila'?roda('cururu',rumo(),'Dona Traça, na Rua do Meio, imprime meus folhetos. Se perder uma folha minha, ela tem cópia. Mais cara, claro.','Ande com ouvido. Onde tiver viola, tem mapa.','A cacimba ali do lado está tampada, e a tampa só abre por baixo. Quem chegar lá por dentro da terra ganha um atalho.'):'Já guardei a viola. A gente se vê no próximo canto do mundo.'],'cururu');
   const v={serra:'Subi esse lajedo com a viola nas costas. Quase desço rolando.',gruta:'Aqui minha voz volta dobrada. Canto um verso, e o eco corrige a rima.',furna:'Quem pintou essas paredes já fazia cordel antes de existir papel.',caatinga:'Foi por esta estrada que todo mundo foi embora. Vim contando pegada. Parei em trezentas.',acude:'Dizem que era o maior açude do mundo. Agora é a maior rachadura.',engenho:'Fale baixo. Aqui até a moenda tem ouvido.',brejo:'Enfim um lugar molhado! Se eu sumir, não me procure: estou de molho.',olho:'Chegou até aqui? Então esta folha eu não vendo. Dou. Ninguém nunca tinha me pedido.'}[reg];
@@ -7932,14 +7961,14 @@ function desenha(a){
 
 /* ---------- avisos, conversa e barra de vida ---------- */
 let msgT=0,conv=null;
-function msg(t,n=260){const m=$('msg');m.classList.remove('grande');m.textContent=t;m.classList.add('on');msgT=n}
+function msg(t,n=260){const m=$('msg');m.classList.remove('grande');msgCru=t;poeDica(m,t);m.classList.add('on');msgT=n}
 /* nome do lugar em letra grande; por cima, em letra pequena, o nome do mapa quando ele é novo */
-function letreiro(t,sub=''){const m=$('msg');m.textContent='';if(sub){const s=document.createElement('small');s.textContent=sub;m.append(s)}m.append(t);m.classList.add('on','grande');msgT=sub?170:130}
+function letreiro(t,sub=''){const m=$('msg');msgCru='';m.textContent='';if(sub){const s=document.createElement('small');s.textContent=sub;m.append(s)}m.append(t);m.classList.add('on','grande');msgT=sub?170:130}
 function umaVez(id,t){if(!vistos.has(id)){vistos.add(id);msg(t,360)}}
 const noAlto=q=>!['pintura','recado'].includes(q);
 function conversa(nome,linhas,rosto,fim,opcoes){
  conv={linhas,i:0,n:0,rosto,fim,opcoes,sel:0};estado='fala';p.vx=0;p.vy=Math.max(0,p.vy);$('msg').classList.remove('on');msgT=0;const a=noAlto(rosto);
- $('quem').textContent=nome;$('fala').classList.toggle('alto',a);$('fala').classList.add('on');$('hud').classList.toggle('some',a);$('jogo').classList.add('lendo');$('opcoes').hidden=true;$('segue').hidden=false;$('segue').textContent=TOQUE?'Toque para continuar':'↑ ou clique para continuar';retrato(rosto);poeLinha();
+ $('quem').textContent=nome;$('fala').classList.toggle('alto',a);$('fala').classList.add('on');$('hud').classList.toggle('some',a);$('jogo').classList.add('lendo');$('opcoes').hidden=true;$('segue').hidden=false;poeSegue();retrato(rosto);poeLinha();
 }
 /* conversa que acaba em escolha. cada opção: {t título, d explicação, p preço, off não dá agora, faz} */
 const pergunta=(nome,texto,opcoes,rosto)=>conversa(nome,[texto],rosto,null,opcoes);
@@ -7984,7 +8013,7 @@ function fazIcones(){
  for(const[k,v]of Object.entries(icones))document.documentElement.style.setProperty('--i-'+k,v);
 }
 const PODERES={faisca:'faísca',garras:'garras de lagartixa',chifre:'chifre de barro',penas:'penas de carcará',cabaca:'cabaça de boiar',labareda:'labareda',pisada:'pisada de brasa',guizo:'guizo da cascavel',candeeiro:'candeeiro',visagem:'pena de visagem',riscada:'riscada longa'};
-/* o que o botão ↑ faz aqui */
+/* o que o botão de conversar faz aqui */
 function convite(t){
  if(t.k==='npc')return falou[t.quem]||feitos.has('viu-'+t.quem)?'falar com '+GENTE[t.quem]:'conversar';
  if(t.k==='sineta')return pontos.has(t.id)?'tocar a sineta':'ver a sineta';
@@ -7995,8 +8024,8 @@ function convite(t){
 let chaveHud='',vidaChefe=-1;
 function hud(){
  if(!p)return;
- const t=estado==='jogo'&&!p.rest&&p.onGround?perto():null,h=$('hint'),s=t?(TOQUE?'▲ ':'↑ ')+convite(t):p.rest&&estado==='jogo'?(TOQUE?'◀ ▶':'← →')+' levantar':'';
- if(h.textContent!==s){h.textContent=s;h.classList.toggle('on',!!s)}
+ const t=estado==='jogo'&&!p.rest&&p.onGround?perto():null,s=t?'{conversa} '+convite(t):p.rest&&estado==='jogo'?'{lados} levantar':'';
+ if(s!==dicaAgora){dicaAgora=s;poeDica($('hint'),s).classList.toggle('on',!!s)}
  // barra do chefe: aparece quando ele ruge e some quando a luta acaba
  const b=fera&&cur.id===fera.def.sala&&(fera.modo==='cai'||lutando()&&!(fera.entrada&&fera.modo!=='urra'))?Math.max(0,fera.hp/fera.max):-1;
  if(b!==vidaChefe){vidaChefe=b;$('chefe').classList.toggle('on',b>=0);if(b>=0){$('chefe').style.setProperty('--v',b*100+'%');$('nomechefe').textContent=fera.def.nome}}
@@ -8006,6 +8035,49 @@ function hud(){
  $('tostoes').textContent=p.money;$('colo').hidden=!leva;$('jogo').classList.toggle('tem-faisca',p.faisca);$('rabo').hidden=!cauda;if(cauda)$('rabotxt').innerHTML=`${cauda.money}<span class="largo"> tostões</span> · ${d===cur?'nesta área':d.nome}`;
  $('resumo').textContent=`Vida ${p.hp} de ${p.max}. Quentura ${p.q|0} de ${maxQ()}. ${p.money} tostões.${tem.length?' Tem '+tem.map(q=>PODERES[q]).join(', ')+'.':''}`;
 }
+
+/* ---------- o nome certo de cada comando nas dicas: teclado, celular ou controle ---------- */
+/* nos textos do jogo, {pular} vira a etiqueta do botão e {aperte pular} vira a ordem inteira, do jeito de quem está jogando agora */
+let noControle=false,msgCru='',dicaAgora=''; // noControle: a pessoa está jogando com um controle de videogame
+const NO_TECLADO={cima:'↑',baixo:'↓',lados:'← →',pular:'Espaço',bater:'X',curar:'V',carreira:'C',faisca:'F',conversa:'↑',mapa:'M',caixa:'I',caderno:'Esc'},
+ NO_TOQUE={cima:'▲',baixo:'▼',lados:'◀ ▶',pular:'Pular',bater:'Bater',curar:'Curar',carreira:'Carreira',faisca:'Faísca',conversa:'▲',mapa:'Mapa',caixa:'Mapa',caderno:'Mapa'};
+/* no controle, além dos comandos, valem {ok}, {volta} e {#4}, que é o botão daquele lugar */
+function etiquetaDe(a){
+ if(!noControle)return{t:(TOQUE?NO_TOQUE:NO_TECLADO)[a]??a};
+ const seta={cima:'↑',baixo:'↓',lados:'← →'}[a];if(seta)return{t:seta};
+ return{b:a[0]==='#'?+a.slice(1):papelDosBotoes()[a]??BOTOES[a==='caixa'?'caderno':a][0]};
+}
+function pedacosDe(t){
+ const l=[],dedo=TOQUE&&!noControle;
+ t.split(/\{([^}]+)\}/).forEach((s,i)=>{
+  if(!(i&1)){if(s)l.push(s);return}
+  const[,ordem,a]=/^(aperte |Aperte )?(.+)$/.exec(s);if(ordem)l.push(!dedo?ordem:ordem[0]==='A'?'Toque em ':'toque em ');
+  l.push(etiquetaDe(a));if(ordem&&a==='caixa'&&(dedo||noControle))l.push(dedo?' e escolha Caixa':' e vá até Caixa');
+ });
+ return l;
+}
+/* escreve o texto dentro de e, com as etiquetas desenhadas */
+function poeDica(e,t){
+ e.textContent='';for(const q of pedacosDe(t)){e.append(typeof q==='string'?q:q.t?el('kbd','',q.t):botaoDesenhado(q.b))}
+ return e;
+}
+/* os símbolos são desenhados aqui, porque a letra de cada aparelho faz um de um tamanho. O nome continua lá, para quem ouve a tela */
+const FORMAS={'✕':'M2 2L10 10M10 2L2 10','○':'M6 1.3A4.7 4.7 0 1 0 6.01 1.3Z','□':'M1.9 1.9H10.1V10.1H1.9Z','△':'M6 1.5L10.9 10H1.1Z'};
+function desenhaNome(e,n){
+ if(!FORMAS[n]){e.append(n);return e}
+ const s=(q,a)=>{const x=document.createElementNS('http://www.w3.org/2000/svg',q);for(const k in a)x.setAttribute(k,a[k]);return x},v=s('svg',{viewBox:'0 0 12 12','aria-hidden':'true',class:'forma'});v.append(s('path',{d:FORMAS[n]}));e.append(v,el('span','so-leitor',n));return e;
+}
+const botaoDesenhado=i=>{const k=desenhaNome(el('kbd','bt'),nomeBotao(i));k.style.color=corBotao(i);return k};
+/* mudou o jeito de jogar, ou o nome de um botão: o que já está escrito na tela muda junto */
+function refazDicas(){
+ const r=document.documentElement,papel=papelDosBotoes();
+ for(const[k,i]of Object.entries(papel)){r.style.setProperty('--b-'+k,JSON.stringify(nomeBotao(i)));r.style.setProperty('--c-'+k,corBotao(i)||'#f6e7cf')}
+ if(msgT>0&&msgCru)poeDica($('msg'),msgCru);if(conv)poeSegue();dicaAgora=null;
+ const l=document.querySelector('.teclas.controle');if(l){l.textContent='';for(const t of LEGENDA_CONTROLE)l.append(poeDica(el('li'),t))}
+ if(pausado)refazFolha();
+}
+const poeSegue=()=>poeDica($('segue'),noControle?'{ok} para continuar':TOQUE?'Toque para continuar':'{conversa} ou clique para continuar');
+const LEGENDA_CONTROLE=['{lados} andar','{pular} pular','{bater} bater (com {cima} ou {baixo} muda a direção)','{carreira} carreira','parado, segure {curar} curar','{conversa} conversar, ler, deitar','{baixo} + {pular} descer da prateleira','com as garras, segure para o lado da parede e vá pulando','{mapa} mapa','{caderno} caderno'];
 
 /* ---------- o maestro: diz que música toca agora, com que força, e o que se ouve em volta ---------- */
 /* há lugares em que ninguém toca: só o lugar fala */
@@ -8476,12 +8548,12 @@ function abreCaderno(q='mapa'){
  if(!podeAbrir())return;
  pausado=true;$('caderno').hidden=false;$('jogo').classList.add('lendo','caderno');for(const k in teclas)teclas[k]=0;som('papel');viraFolha(q);
 }
-function fechaCaderno(){if(!pausado)return;pausado=false;$('caderno').hidden=true;$('jogo').classList.remove('lendo','caderno');for(const k in teclas)teclas[k]=0;limpaToques();chaveHud='';som('papel');cv.focus({preventScroll:true});guardaJogo()}
+function fechaCaderno(){if(!pausado)return;pausado=false;CTRL.pede=null;$('caderno').hidden=true;$('jogo').classList.remove('lendo','caderno');for(const k in teclas)teclas[k]=0;limpaToques();chaveHud='';som('papel');cv.focus({preventScroll:true});guardaJogo()}
 function viraFolha(q){
- aba=q;const n=$('abas');n.textContent='';
+ if(q!==aba)CTRL.pede=null;aba=q;const n=$('abas');n.textContent='';
  for(const[id,t]of ABAS){const b=el('button','aba',t);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',id===q);b.tabIndex=id===q?0:-1;b.addEventListener('click',()=>{if(id!==aba){som('papel');viraFolha(id)}});n.append(b);if(id===q)b.focus({preventScroll:true})}
  n.children[ABAS.findIndex(a=>a[0]===q)]?.scrollIntoView({block:'nearest',inline:'center'});
- const f=$('folha');f.textContent='';f.className='f-'+q;f.scrollTop=0;PAGINAS[q](f);
+ const f=$('folha');f.textContent='';f.className='f-'+q;f.scrollTop=0;PAGINAS[q](f);poeGuia();
 }
 const PAGINAS={
  mapa(f){
@@ -8512,7 +8584,7 @@ const PAGINAS={
   const eu=justa(66,50,5,g=>{calango(g,0,0,1,{pose:poseDe('parado',0,{}),t:20,traje,arma,garras:p.garras,cauda:p.hasTail})},'fig eu'),dados=el('dl','dados'),nome=k=>k==='fosforo'?'Palito de fósforo':VENDAS[k].nome,h=jogado/3600/60|0,mi=(jogado/3600|0)%60;
   for(const[a,b]of[['Arma',nome(arma)],['Fio do palito',`${p.afio} de 4`],['Vida',`${p.max} palitos`],['Lascas de tição',`${quantos('lasca')} de ${LASCAS+2}`],['Tostões',p.money],['Caudas achadas',`${quantos('cauda')} de ${CAUDAS}`],['Entregues a Vó Jabota',devolvidas.size],['Tempo de sertão',h?`${h} h ${mi} min`:`${mi} min`],['Remexido até agora',quantoFoi()+'%']])junta(dados,junta(el('div'),el('dt','',a),el('dd','',b)));
   const pod=el('ul','poderes'),lista=[...Object.keys(PODERES).filter(k=>p[k]).map(k=>[k,PODERES[k][0].toUpperCase()+PODERES[k].slice(1),COMO[k]()]),...['carranca1','carranca2','carranca3'].filter(k=>peguei.has(k)).map(k=>[k,{carranca1:'Carranca do Coronel',carranca2:'Carranca da Fulozinha',carranca3:'Carranca do Mamulengo'}[k],'Uma das três que abrem o Olho d’Água.'])];
-  for(const[k,n,d]of lista)junta(pod,junta(el('li'),figura(34,34,4,g=>{g.translate(17,17);premioVivo(g,k,0,0,40,1.2)}),junta(el('span','dizeres'),el('b','',n),el('small','',d))));
+  for(const[k,n,d]of lista)junta(pod,junta(el('li'),figura(34,34,4,g=>{g.translate(17,17);premioVivo(g,k,0,0,40,1.2)}),junta(el('span','dizeres'),el('b','',n),poeDica(el('small'),d))));
   junta(f,junta(el('div','eu-dados'),eu,dados),lista.length?el('h2','','O que ele carrega'):null,pod);
   if(trapos||cauda&&trapos){const b=el('button','grande',`Soltar uma cauda de pano (tem ${trapos})`);b.type='button';b.disabled=!cauda;b.addEventListener('click',()=>{if(usaTrapo())fechaCaderno()});junta(f,el('h2','','Cauda de pano'),el('p','',cauda?'Ela vai buscar a cauda que ficou para trás, com os tostões e tudo.':'Serve para buscar a sua cauda quando você fugir. Por enquanto, a sua está no lugar.'),b)}
   if(leva)junta(f,el('h2','','No colo'),el('p','','Um pote de mel de uruçu. Vai para Dona Garapa, no Alambique do Engenho, sem apanhar nenhuma vez.'));
@@ -8532,19 +8604,23 @@ const PAGINAS={
   const faixa_=(id,t,v,fn)=>{const r=el('label','faixa'),i=el('input');i.type='range';i.min=0;i.max=100;i.step=5;i.value=Math.round(v*100);const o=el('output','',i.value+'%');i.addEventListener('input',()=>{o.textContent=i.value+'%';fn(i.value/100);guardaAjustes()});junta(r,el('span','',t),i,o);return r},
    chave=(t,d,v,fn)=>{const r=el('label','chave'),i=el('input');i.type='checkbox';i.checked=v;i.addEventListener('change',()=>{fn(i.checked);guardaAjustes()});junta(r,i,junta(el('span','dizeres'),el('b','',t),el('small','',d)));return r};
   junta(f,el('h2','','Som'),chave('Som ligado','Desliga tudo de uma vez: música, barulhos e o som do lugar.',!AJUSTE.mudo,v=>poeMudo(!v)),faixa_('m','Música',AJUSTE.musica,v=>{AJUSTE.musica=v;volumeSom()}),faixa_('e','Barulhos',AJUSTE.sons,v=>{AJUSTE.sons=v;volumeSom();som('moeda')}),
-   el('h2','','Tela'),chave('Luzes e calor','Brilho macio, água que ondula e calor que treme. Desligue se o jogo ficar lento.',LENTE.quer,v=>{AJUSTE.lente=v;ligaLente(v)}),chave('Tremor nas pancadas','A tela balança quando o golpe é forte.',AJUSTE.tremor,v=>{AJUSTE.tremor=v}));
-  const t=el('ul','comandos');for(const[a,b]of COMANDOS())junta(t,junta(el('li'),el('b','',a),el('span','',b)));junta(f,el('h2','','Comandos'),t);
-  const lv=el('div','botoes');for(const id of JA_LIDO()){const b=el('button','','“'+LIVRO[id].nome+'”');b.type='button';b.addEventListener('click',()=>reveFolheto(id));lv.append(b)}junta(f,el('h2','','Folhetos'),el('p','','Para ver outra vez uma história que já passou.'),lv);
+   el('h2','','Tela'),chave('Luzes e calor','Brilho macio, água que ondula e calor que treme. Desligue se o jogo ficar lento.',LENTE.quer,v=>{AJUSTE.lente=v;ligaLente(v)}),chave('Tremor nas pancadas','A tela balança quando o golpe é forte.',AJUSTE.tremor,v=>{AJUSTE.tremor=v}),document.fullscreenEnabled?junta(el('div','fileira'),telaCheia()):null);
+  folhaControle(f,chave);
+  const t=el('ul','comandos');for(const[a,b]of COMANDOS())junta(t,junta(el('li'),poeDica(el('b'),a),poeDica(el('span'),b)));junta(f,el('h2','','Comandos'),t);
+  const lv=el('div','fileira');for(const id of JA_LIDO()){const b=el('button','','“'+LIVRO[id].nome+'”');b.type='button';b.addEventListener('click',()=>reveFolheto(id));lv.append(b)}junta(f,el('h2','','Folhetos'),el('p','','Para ver outra vez uma história que já passou.'),lv);
   const rv=el('button','grande',lutando()?'No meio da luta não dá':'Voltar para a última rede');rv.type='button';rv.disabled=lutando();rv.addEventListener('click',()=>{fechaCaderno();quebraPote();escurece(28,()=>acordaNa(redes[cp].sala,'De volta na última rede.',240))});
   junta(f,el('h2','','Ficou preso?'),el('p','',leva?'Ele volta para a rede sem perder tostão nem cauda. Só o pote de mel não aguenta a viagem.':'Ele volta para a rede onde deitou por último, sem perder tostão nem cauda.'),rv);
   const z=el('button','grande','Começar tudo de novo');z.type='button';z.addEventListener('click',()=>{if(z.dataset.certo){fechaCaderno();zera();comecoDoComeco();return}z.dataset.certo=1;z.textContent='Tem certeza? Apaga tudo. Toque outra vez.'});junta(f,el('h2','','Do zero'),z);
  }
 };
+/* o mesmo botão que fica fora do jogo, ao alcance de quem está no controle */
+function telaCheia(){const b=el('button','',$('cheia').textContent);b.type='button';b.addEventListener('click',()=>{$('cheia').click();b.focus({preventScroll:true})});return b}
 const COMO={
- faisca:()=>TOQUE?'Toque em Faísca. Gasta quentura.':'F, ou um toque em V. Gasta quentura.',garras:()=>'Segure para o lado da parede e vá pulando.',chifre:()=>'A carreira quebra parede rachada.',penas:()=>'Pule outra vez no ar.',cabaca:()=>`Ele boia. ${TOQUE?'▼':'↓'} mergulha, e o pulo sobe.`,
- labareda:()=>TOQUE?'▲ e Curar. O fogo sobe.':'↑ e V. O fogo sobe.',pisada:()=>TOQUE?'No ar, ▼ e Curar. Fura assoalho podre.':'No ar, ↓ e V. Fura assoalho podre.',guizo:()=>'O palito acende num instante: cura na metade do tempo.',candeeiro:()=>'Alumia o breu fechado.',visagem:()=>'A carreira atravessa bicho, golpe e cortina de assombração.',riscada:()=>'Segure o golpe até chiar e solte.'
+ faisca:()=>'Um toque em {faisca} ou em {curar}. Gasta quentura.',garras:()=>'Segure para o lado da parede e vá pulando.',chifre:()=>'A carreira quebra parede rachada.',penas:()=>'Pule outra vez no ar.',cabaca:()=>'Ele boia. {baixo} mergulha, e o pulo sobe.',
+ labareda:()=>'{cima} e {curar}. O fogo sobe.',pisada:()=>'No ar, {baixo} e {curar}. Fura assoalho podre.',guizo:()=>'O palito acende num instante: cura na metade do tempo.',candeeiro:()=>'Alumia o breu fechado.',visagem:()=>'A carreira atravessa bicho, golpe e cortina de assombração.',riscada:()=>'Segure o golpe até chiar e solte.'
 };
-const COMANDOS=()=>TOQUE?[['▲','conversar, ler, deitar'],['Bater com ▲ ou ▼','golpe para cima ou para baixo'],['Curar','parado, segure para riscar o palito'],['▼ e Pular','descer da prateleira']]:[['← →','andar'],['Espaço','pular'],['X','bater. Com ↑ ou ↓, muda a direção'],['C','carreira'],['V','parado, segure para curar'],['F','faísca'],['↑','conversar, ler, deitar'],['↓ e Espaço','descer da prateleira'],['M','mapa'],['I','caixa de rótulos'],['Esc','fechar o caderno']];
+const COMANDOS=()=>TOQUE&&!noControle?[['{conversa}','conversar, ler, deitar'],['{bater} com {cima} ou {baixo}','golpe para cima ou para baixo'],['{curar}','parado, segure para riscar o palito'],['{baixo} e {pular}','descer da prateleira']]
+ :[['{lados}','andar'],['{pular}','pular'],['{bater}','bater. Com {cima} ou {baixo}, muda a direção'],['{carreira}','carreira'],['{curar}','parado, segure para curar'],['{faisca}','faísca'],['{conversa}','conversar, ler, deitar'],['{baixo} e {pular}','descer da prateleira'],['{mapa}','mapa'],...(noControle?[['{caderno}','caderno']]:[['{caixa}','caixa de rótulos'],['{caderno}','fechar o caderno']])];
 /* retrato de cada bicho para o caderno */
 const figurasBicho={};
 function figuraBicho(k){
@@ -8555,7 +8631,7 @@ function figuraBicho(k){
 }
 /* ===== o mapa na folha: medir, olhar, arrastar ===== */
 const visao={x:0,y:0,z:4,toda:false,dpr:1};
-const legendaMapa=()=>['Faixa listrada: rede.','Marca vermelha: chefe solto.','Marca clara: chefe em paz.',cauda?'Risco azul: a sua cauda.':'',TOQUE?'Arraste para andar pelo mapa.':'Setas ou o mouse andam pelo mapa.'].filter(Boolean).join(' ');
+const legendaMapa=()=>['Faixa listrada: rede.','Marca vermelha: chefe solto.','Marca clara: chefe em paz.',cauda?'Risco azul: a sua cauda.':'',noControle?'':TOQUE?'Arraste para andar pelo mapa.':'Setas ou o mouse andam pelo mapa.'].filter(Boolean).join(' ');
 function medeMapa(){const m=$('mc');if(!m)return;const r=m.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);visao.dpr=d;const w=Math.max(280,Math.round(r.width*d)),h=Math.max(170,Math.round(r.height*d));if(m.width!==w||m.height!==h){m.width=w;m.height=h}}
 const zMin=()=>{const m=$('mc');return Math.min((m.width-50*visao.dpr)/PAPEL_W,(m.height-50*visao.dpr)/PAPEL_H)};
 function redesenha(){if(visao.pede)return;visao.pede=requestAnimationFrame(()=>{visao.pede=0;const m=$('mc');if(!pausado||aba!=='mapa'||!m)return;visao.x=trava(visao.x,0,PAPEL_W);visao.y=trava(visao.y,0,visao.toda?PAPEL_H*3:PAPEL_H);visao.z=trava(visao.z,Math.min(zMin(),1.2),9*visao.dpr);pintaMapa(m,visao,{dpr:visao.dpr});m.setAttribute('aria-label',`Mapa. Folhas que você tem: ${[...folhas].map(k=>REGIOES[k].nome).join(', ')}.`)})}
@@ -8585,17 +8661,211 @@ function teclaCaderno(e){
  if(alvo.type==='range')return false;
  if(aba==='mapa'&&seta&&folhas.size){visao.x+=seta[0]*44*visao.dpr/visao.z;visao.y+=seta[1]*36*visao.dpr/visao.z;redesenha();return true}
  if(aba==='mapa'&&(k==='Equal'||k==='NumpadAdd')){zoomMapa(1.3);return true}if(aba==='mapa'&&(k==='Minus'||k==='NumpadSubtract')){zoomMapa(1/1.3);return true}
- if(seta&&seta[0]){const i=ABAS.findIndex(q=>q[0]===aba);som('papel');viraFolha(ABAS[(i+seta[0]+ABAS.length)%ABAS.length][0]);return true}
+ if(seta&&seta[0]){passaFolha(seta[0]);return true}
  if(seta){const l=[...$('folha').querySelectorAll('button:not(:disabled),summary,input')],i=l.indexOf(alvo);if(l.length&&!(emAba&&seta[1]<0)){const q=l[i<0?0:i+seta[1]];if(q)q.focus();else if(i+seta[1]<0)$('abas').querySelector('[aria-selected=true]').focus();else $('folha').scrollBy(0,60)}else $('folha').scrollBy(0,seta[1]*70);return true}
  return false;
 }
 /* ===== ajustes: valem para qualquer partida neste aparelho ===== */
-const AJUSTE={musica:.7,sons:.8,mudo:false,lente:true,tremor:true},GAVETA_AJUSTE='calango-ajustes';
+const AJUSTE={musica:.7,sons:.8,mudo:false,lente:true,tremor:true,vibra:true,letras:'',botoes:''},GAVETA_AJUSTE='calango-ajustes';
 function guardaAjustes(){try{localStorage.setItem(GAVETA_AJUSTE,JSON.stringify(AJUSTE))}catch{}}
 try{const a=JSON.parse(localStorage.getItem(GAVETA_AJUSTE)||'null');if(a)for(const k in AJUSTE)if(typeof a[k]===typeof AJUSTE[k])AJUSTE[k]=typeof a[k]==='number'?trava(a[k],0,1):a[k]}catch{}
 LENTE.quer=AJUSTE.lente;
 /* o que muda na hora em que um rótulo é colado ou descolado */
 function mudaRotulo(k,on){if(k==='santo'){p.max+=on?2:-2;p.hp=p.max}}
+
+/* ---------- controle de videogame ---------- */
+/* o navegador não avisa quando um botão é apertado: é preciso olhar o controle a cada quadro. Aqui ele vira os mesmos sinais
+   do teclado e, com papel na tela, vira setas, escolher e voltar. Os botões são contados pelo lugar em que ficam: 0 embaixo,
+   1 à direita, 2 à esquerda, 3 em cima, 4 e 5 ombros, 6 e 7 gatilhos, 8 select, 9 start, 10 e 11 alavancas, 12 a 15 direcional */
+const BOTOES_DE_FABRICA={pular:[0],bater:[2],curar:[1],conversa:[3],carreira:[7,5],faisca:[6,4],mapa:[8],caderno:[9]},
+ ACOES=[['pular','Pular'],['bater','Bater'],['curar','Curar'],['carreira','Carreira'],['faisca','Faísca'],['conversa','Conversar'],['mapa','Mapa'],['caderno','Caderno']],
+ SINAIS=[['pular','j'],['bater','a'],['curar','h'],['carreira','dash'],['faisca','f']],DIRS=['l','r','u','dn'],
+ ESCRITO={letras:['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3'],trocadas:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3'],simbolos:['✕','○','□','△','L1','R1','L2','R2','Select','Start','L3','R3']},
+ CORES_BOTAO={letras:['#93d65e','#ff9a8a','#86c1ff','#ffd95f'],simbolos:['#a6beff','#ff9c94','#f5b0e0','#8fe0c0']},
+ CRU=[2,1,3,0], // controle que o navegador não conhece: no USB comum a conta dos botões começa em cima e segue pela direita
+ // no Android, mesmo o controle desconhecido já chega com os botões na ordem de sempre
+ NA_ORDEM=g=>g.mapping==='standard'||/android/i.test(navigator.userAgent)&&g.buttons.length>15;
+let BOTOES={...BOTOES_DE_FABRICA};
+try{const d=JSON.parse(AJUSTE.botoes||'null');if(d)for(const a in BOTOES)if(Array.isArray(d[a])&&d[a].length&&d[a].every(i=>i>=0&&i<12&&i%1===0))BOTOES[a]=d[a]}catch{}
+if(!ESCRITO[AJUSTE.letras]&&AJUSTE.letras!=='numeros')AJUSTE.letras='';
+const CTRL={i:-1,g:null,tem:new Map(),tipo:'letras',sabe:true,share:false,segura:new Set(),vez:{},foco:null,onde:'',desde:0,visto:0,falta:0,uso:-1e9,tremor:0,caiu:false,pede:null,apresentado:false,avisou:false,barrado:false};
+
+/* ===== o nome que está escrito em cada botão ===== */
+const letrasDe=()=>AJUSTE.letras||CTRL.tipo;
+const corBotao=i=>CORES_BOTAO[letrasDe()]?.[i]||'';
+function nomeBotao(i){
+ const q=letrasDe();if(q==='numeros')return String((CTRL.sabe||i>3?i:CRU[i])+1);
+ return q==='simbolos'&&CTRL.share&&(i===8||i===9)?['Share','Options'][i-8]:ESCRITO[q][i]||'?';
+}
+/* com papel na tela, quem escolhe e quem volta. Onde as letras são trocadas, o A de escolher fica à direita */
+function papelDosBotoes(){
+ let ok=BOTOES.pular[0],volta=BOTOES.curar[0];if(ok>3)ok=0;if(volta>3||volta===ok)volta=ok===1?0:1;
+ const start=BOTOES.caderno[0];if(letrasDe()==='trocadas')[ok,volta]=[volta,ok];
+ return{ok,volta,start:[ok,volta,4,5].includes(start)?9:start};
+}
+
+/* ===== ler ===== */
+/* muito controle USB entrega o direcional como um número só, que dá a volta de -1 (cima) até 1. Solto, ele fica fora dessa conta */
+const GIRO=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]],giroDe=v=>{const k=(v+1)*3.5,i=Math.round(k);return Math.abs(k-i)<.15&&GIRO[i]||[0,0]};
+const seco=v=>Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78;
+function leControle(g,antes){
+ const sabe=NA_ORDEM(g),ax=i=>isFinite(g.axes[i])?+g.axes[i]:0,
+  val=i=>{const q=g.buttons[sabe||i>3?i:CRU[i]];return q==null?0:typeof q==='number'?q:q.value||(q.pressed?1:0)},
+  b=Array.from({length:12},(_,i)=>i===6||i===7?val(i)>.35:val(i)>.5||!!g.buttons[sabe||i>3?i:CRU[i]]?.pressed),
+  [hx,hy]=sabe||g.axes.length<10?[0,0]:giroDe(ax(9)),dp=sabe||g.axes.length<10&&g.buttons.length>15?i=>val(i)>.5:()=>false,
+  x=ax(0),y=ax(1),X=Math.abs(x),Y=Math.abs(y),a=antes?.d||{},
+  // a alavanca solta um pouco depois de onde pega, para não tremer na beirada; para cima e para baixo pede mais certeza
+  d={l:dp(14)||hx<0||x<0&&X>(a.l?.3:.42)&&X>Y*.42,r:dp(15)||hx>0||x>0&&X>(a.r?.3:.42)&&X>Y*.42,u:dp(12)||hy<0||y<0&&Y>(a.u?.42:.58)&&Y>X*.8,dn:dp(13)||hy>0||y>0&&Y>(a.dn?.42:.58)&&Y>X*.8},
+  // para passear no mapa vale o tanto que a alavanca está inclinada, e a da direita também serve
+  dx=(dp(15)||hx>0)-(dp(14)||hx<0)||seco(x),dy=(dp(13)||hy>0)-(dp(12)||hy<0)||seco(y),rx=sabe?seco(ax(2)):0,ry=sabe?seco(ax(3)):0;
+ return{b,d,mx:trava(dx+rx,-1,1),my:trava(dy+ry,-1,1),ry,lt:val(6),rt:val(7)};
+}
+function assumeControle(g){
+ soltaTudo();CTRL.i=g.index;CTRL.sabe=NA_ORDEM(g);const n=g.id.toLowerCase();CTRL.nome=g.id.replace(/\s*\(.*$/,'').replace(/^[0-9a-f]{3,4}-[0-9a-f]{3,4}-/i,'').replace(/^xinput$/i,'').replace(/\s+/g,' ').trim();
+ CTRL.tipo=/xbox|xinput|045e/.test(n)?'letras':/nintendo|switch|joy-?con|057e|^pro controller/.test(n)?'trocadas':/sony|playstation|dual ?(shock|sense)|054c|wireless controller/.test(n)?'simbolos':CTRL.sabe?'letras':'numeros';
+ CTRL.share=CTRL.tipo==='simbolos'&&!/0268|playstation\(r\)3|dualshock ?3/.test(n);
+}
+const soltaTudo=()=>{for(const k of CTRL.segura)teclas[k]=0;CTRL.segura.clear()};
+const ondeEsta=()=>filme?'filme':pausado?'caderno':conv?.escolhe?'escolha':estado==='titulo'?'titulo':estado==='fala'?'fala':'jogo';
+
+function olhaControle(ts){
+ let l;try{l=navigator.getGamepads?.()}catch{CTRL.barrado=true}if(!l)return;
+ const dormiu=!CTRL.visto;CTRL.visto=ts; // a página estava escondida: o que já vinha apertado não é aperto novo
+ let g=null,s,novo,vira_,mudou=false,achou=false;
+ for(const q of l){
+  if(!q||q.connected===false)continue;const a=CTRL.tem.get(q.index),e=leControle(q,a),n=[],d={},eu=q.index===CTRL.i;let mexe=false;CTRL.tem.set(q.index,e);achou||=eu;
+  if(!dormiu||!a){
+   for(let i=0;i<12;i++)if(e.b[i]&&!a?.b[i]){n.push(i);mexe=true}
+   // aparelho que se diz controle sem ser costuma ter uma alavanca "torta" parada: nele, direção só conta se antes estava solta
+   if(a||NA_ORDEM(q))for(const k of DIRS)if(e.d[k]&&!a?.d[k])d[k]=mexe=true;
+  }
+  // às vezes o mesmo controle aparece duas vezes para o navegador: outro só assume quando o que está em uso descansa
+  if(eu?mudou:!mexe||mudou||CTRL.i>=0&&ts-CTRL.uso<250)continue;
+  if(!eu){assumeControle(q);mudou=achou=true}g=q;s=e;novo=n;vira_=d;
+ }
+ // sumir por um instante, como acontece ao voltar para a página, ainda não é desligar
+ if(CTRL.i>=0&&!achou){CTRL.falta||=ts;if(ts-CTRL.falta>400)controleCaiu();return}CTRL.falta=0;if(!g)return;CTRL.g=g;
+ const mexeu=novo.length||Object.keys(vira_).length;if(s.b.some(Boolean)||DIRS.some(k=>s.d[k]))CTRL.uso=ts;
+ // o que foi solto solta sempre, esteja o jogo como estiver
+ for(const k of CTRL.segura){const c=SINAIS.find(q=>q[1]===k);if(!(c?BOTOES[c[0]].some(i=>s.b[i]):s.d[k])){teclas[k]=0;CTRL.segura.delete(k)}}
+ let acordou=false; // o aperto que liga o modo controle, na capa, só acorda
+ if(mexeu){acordaSom();tiraDisco();acordou=!noControle;if(mudou&&noControle)refazDicas();if(CTRL.caiu){CTRL.caiu=false;return refazDicas()}trocaModo(true)}
+ if(CTRL.pede&&!novo.length&&ts>CTRL.pede.ate){CTRL.pede=null;refazFolha()}
+ if(!noControle)return;
+ // a marca do escolhido é uma classe: sem um clique na página, o navegador não pinta o foco dele
+ const af=document.activeElement;if(af!==CTRL.foco){CTRL.foco?.classList.remove('foco');af?.classList.add('foco');CTRL.foco=af}
+ if(!pausado){if(tremor>CTRL.tremor+.9)tremeControle(tremor/13,50+tremor*13);CTRL.tremor=tremor}
+ // direção segurada repete sozinha nos menus; a que já vinha segurada de antes só vale depois de soltar
+ const onde=ondeEsta();if(onde!==CTRL.onde||dormiu){CTRL.onde=onde;CTRL.desde=ts;for(const k of DIRS)CTRL.vez[k]=1/0}
+ const bate=k=>{if(vira_[k]){CTRL.vez[k]=ts+340;return 1}if(s.d[k]&&ts>=CTRL.vez[k]){CTRL.vez[k]=ts+100;return 1}return 0},dx=bate('r')-bate('l'),dy=bate('dn')-bate('u');
+ const deu=a=>BOTOES[a].some(i=>novo.includes(i)),{ok,volta,start}=papelDosBotoes(),sim=novo.includes(ok),nao=novo.includes(volta),sai=novo.includes(start);
+ if(CTRL.pede){if(novo.length)ensinaBotao(novo[0]);return}
+ if(onde==='filme'){if(sai)pulaFolheto();else if(sim||deu('bater')||deu('conversa')||vira_.r)segueFolheto()}
+ else if(onde==='caderno')controleNoCaderno(s,novo,dx,dy,{sim,nao:nao||sai,deu});
+ else if(onde==='escolha'){
+  if(dy){marcaOpcao(conv.sel+dy);som('letra')}
+  // quem vinha passando a conversa depressa não compra sem querer
+  if(ts-CTRL.desde>280){if(sim)escolhe(conv.sel);else if(nao)escolhe(conv.opcoes.length-1)}
+ }else if(onde==='titulo'){
+  const bs=[$('jogar'),$('denovo')].filter(b=>!b.hidden),i=bs.indexOf(document.activeElement);
+  if(dy&&!acordou){desarmaDenovo();bs[trava(i+dy,0,bs.length-1)].focus({preventScroll:true})}else if(sai)comeca();else if(sim)bs[Math.max(0,i)].click();
+ }else if(onde==='fala'){if(sim||nao||deu('bater')||deu('conversa')||vira_.u)toques.u=1}
+ else{
+  if(deu('caderno'))return abreCaderno(aba);if(deu('mapa'))return abreCaderno('mapa');
+  for(const[a,k]of SINAIS)if(deu(a)){if(!teclas[k])toques[k]=1;teclas[k]=1;CTRL.segura.add(k)}
+  if(deu('conversa'))toques.u=1;
+  for(const k of DIRS)if(s.d[k]){if(vira_[k]&&!teclas[k])toques[k]=1;teclas[k]=1;CTRL.segura.add(k)}
+  if(!CTRL.avisou&&estado==='jogo'&&msgT<=0&&ts-CTRL.desde>4000&&!AJUSTE.mudo&&!BANDA.viva()){CTRL.avisou=true;msg('O navegador só solta o som depois de um clique na página ou de uma tecla.',420)}
+ }
+}
+
+/* ===== entrar, sair, cair ===== */
+function trocaModo(v){
+ if(noControle===v)return;noControle=v;document.documentElement.classList.toggle('com-controle',v);if(!v){soltaTudo();CTRL.caiu=false;CTRL.pede=null;CTRL.foco?.classList.remove('foco');CTRL.foco=null}
+ refazDicas();if(!v)return;
+ if(estado==='titulo'){if(!document.activeElement?.closest?.('#abre'))$('jogar').focus({preventScroll:true})}
+ else if(!CTRL.apresentado&&estado==='jogo'&&!pausado&&msgT<=0)msg('Controle ligado. {pular} pula, {bater} bate e {caderno} abre o caderno.',300);
+ CTRL.apresentado=true;
+}
+/* pilha acabou, cabo saiu: o jogo para e espera */
+function controleCaiu(){
+ soltaTudo();CTRL.falta=0;CTRL.tem.delete(CTRL.i);CTRL.i=-1;CTRL.g=null;CTRL.pede=null;if(!noControle)return;
+ CTRL.caiu=true;if(pausado)refazFolha();else if(naVista&&!document.hidden)abreCaderno(aba);poeGuia();
+}
+document.addEventListener('visibilitychange',()=>{CTRL.visto=0});
+addEventListener('gamepadconnected',()=>{}); // só de ter quem escute, o navegador já começa a procurar controles
+addEventListener('gamepaddisconnected',e=>{if(e.gamepad?.index===CTRL.i)controleCaiu();else CTRL.tem.delete(e.gamepad?.index)});
+const podeTremer=()=>!!CTRL.g?.vibrationActuator?.playEffect;
+function tremeControle(f,ms){
+ if(!noControle||!AJUSTE.vibra||!podeTremer())return;f=Math.min(1,f);
+ try{CTRL.g.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:Math.round(ms),strongMagnitude:f*f,weakMagnitude:f})?.catch?.(()=>{})}catch{}
+}
+
+/* ===== o caderno pelo controle ===== */
+const passaFolha=d=>{som('papel');viraFolha(ABAS[(ABAS.findIndex(q=>q[0]===aba)+d+ABAS.length)%ABAS.length][0])};
+const mexiveis=()=>[...$('folha').querySelectorAll('button:not(:disabled),summary,input')].filter(q=>q.getClientRects().length);
+function controleNoCaderno(s,novo,dx,dy,{sim,nao,deu}){
+ if(nao)return fechaCaderno();if(deu('mapa')&&!sim)return abreCaderno('mapa');
+ if(novo.includes(4))return passaFolha(-1);if(novo.includes(5))return passaFolha(1);
+ if(aba==='mapa'&&folhas.size){
+  const k=visao.dpr/visao.z*11,z=s.rt-s.lt;if(s.mx||s.my){visao.x+=s.mx*k;visao.y+=s.my*k;redesenha()}
+  if(Math.abs(z)>.1)zoomMapa(1+z*.028);if(deu('conversa')){som('letra');visao.toda=!visao.toda;olhaMapa(visao.toda)}return;
+ }
+ if(s.ry)$('folha').scrollBy(0,s.ry*16);if(dx||dy)return andaNaFolha(dx,dy);
+ if(sim){const a=document.activeElement;if(!$('folha').contains(a))andaNaFolha(0,1);else if(a.type!=='range')a.click()}
+}
+/* o vizinho mais perto naquela direção. Na mesma linha para os lados; para cima e para baixo, a linha seguinte */
+function vizinhoDe(eu,l,dx,dy){
+ const a=eu.getBoundingClientRect();let m=null,n=1/0;
+ for(const q of l){if(q===eu)continue;const r=q.getBoundingClientRect(),lado=Math.max(0,r.left-a.right,a.left-r.right),alto=Math.max(0,r.top-a.bottom,a.top-r.bottom);
+  if(dy?(dy>0?r.top<a.bottom-4:r.bottom>a.top+4):alto>0||(dx>0?r.left<a.right-4:r.right>a.left+4))continue;
+  const v=dy?alto+lado*.3+Math.abs(r.left-a.left)*.01:lado;if(v<n){n=v;m=q}}
+ return m;
+}
+function andaNaFolha(dx,dy){
+ const f=$('folha'),eu=document.activeElement,dentro=f.contains(eu)&&eu!==f,F=f.getBoundingClientRect();
+ if(dentro&&dx&&eu.type==='range'){eu[dx>0?'stepUp':'stepDown']();eu.dispatchEvent(new Event('input',{bubbles:true}));return}
+ if(!dentro&&dx)return passaFolha(dx);
+ const l=mexiveis(),q=dentro?vizinhoDe(eu,l,dx,dy):dy>0?l[0]:null,r=q?.getBoundingClientRect(),passo_=dy*F.height*.4;
+ // tem o que ler no meio do caminho: a folha rola antes de pular para o próximo
+ if(q&&(!dy||r.top<F.bottom-24&&r.bottom>F.top+24||Math.abs(dy>0?r.top-F.bottom:F.top-r.bottom)<F.height*.3)){q.focus();som('letra')}
+ else if(dy>0||dy<0&&f.scrollTop>2)f.scrollBy(0,passo_);
+ else if(dy)$('abas').querySelector('[aria-selected=true]').focus();
+}
+/* escreve a folha de novo sem perder o lugar */
+function refazFolha(){
+ if(aba==='mapa'){const l=document.querySelector('#folha .legenda');if(l)l.textContent=legendaMapa();return poeGuia()}
+ const f=$('folha'),i=mexiveis().indexOf(document.activeElement),y=f.scrollTop;viraFolha(aba);f.scrollTop=y;if(i>=0)mexiveis()[i]?.focus({preventScroll:true});
+}
+/* a linha de baixo do caderno: o que cada botão faz ali */
+function poeGuia(){
+ const g=$('guia');g.hidden=!noControle||!pausado;if(g.hidden)return;g.textContent='';
+ for(const t of CTRL.caiu?['O controle desligou e o jogo parou. Ligue de novo e aperte um botão, ou siga '+(TOQUE?'pela tela.':'pelo teclado.')]:['{#4} {#5} outra folha',...(aba==='mapa'&&folhas.size?['{lados} {cima} {baixo} andar','{#6} {#7} longe e perto','{conversa} sertão inteiro']:['{cima} {baixo} procurar','{ok} usar']),'{volta} fechar'])g.append(poeDica(el('span'),t));
+}
+
+/* ===== ajustes do controle ===== */
+const guardaBotoes=()=>{AJUSTE.botoes=JSON.stringify(BOTOES);guardaAjustes()};
+/* o botão novo vai para a ação pedida; quem já usava esse botão fica com o antigo */
+function ensinaBotao(i){
+ const a=CTRL.pede.a,velho=BOTOES[a].filter(q=>q!==i);CTRL.pede=null;
+ for(const o in BOTOES)if(o!==a&&BOTOES[o].includes(i)){BOTOES[o]=BOTOES[o].filter(q=>q!==i);if(!BOTOES[o].length)BOTOES[o]=velho}
+ BOTOES[a]=[i];som('pega');guardaBotoes();refazDicas();
+}
+function folhaControle(f,chave){
+ f.append(el('h2','','Controle'));
+ if(CTRL.i<0){f.append(el('p','',CTRL.barrado||!navigator.getGamepads?'O navegador não deixa esta página usar controle de videogame.':'Ligue um controle de videogame no aparelho, com ou sem fio, e aperte qualquer botão dele. O jogo reconhece sozinho.'));return}
+ f.append(el('p','','Ligado: '+(CTRL.nome||'controle')+'.'+(CTRL.sabe?'':' O navegador não conhece este modelo. Se algum botão estiver fora do lugar, arrume aqui embaixo.')));
+ if(podeTremer())f.append(chave('Vibração','O controle treme junto com as pancadas.',AJUSTE.vibra,v=>{AJUSTE.vibra=v;tremeControle(.7,200)}));
+ const qual=el('div','fileira');qual.setAttribute('role','group');qual.setAttribute('aria-label','O que está escrito nos botões');
+ for(const[k,n]of[['','Automático'],['letras','A embaixo, B à direita'],['trocadas','B embaixo, A à direita'],['simbolos','✕ ○ □ △'],['numeros','Números']]){const b=el('button','');b.type='button';if(k==='simbolos')for(const q of n.split(' '))desenhaNome(b,q);else b.textContent=n;b.setAttribute('aria-pressed',AJUSTE.letras===k);b.addEventListener('click',()=>{AJUSTE.letras=k;guardaAjustes();som('letra');refazDicas()});qual.append(b)}
+ const l=el('div','trocas');
+ for(const[a,n]of ACOES){
+  const pede=CTRL.pede?.a===a,b=el('button',pede?'troca pedindo':'troca'),v=el('span','',pede?'Aperte o botão novo':'');b.type='button';if(!pede)v.append(...BOTOES[a].map(botaoDesenhado));junta(b,el('b','',n),v);
+  b.addEventListener('click',()=>{CTRL.pede=pede?null:{a,ate:performance.now()+7000};som('letra');refazFolha()});l.append(b);
+ }
+ const z=el('button','','Voltar aos botões de fábrica');z.type='button';z.addEventListener('click',()=>{BOTOES={...BOTOES_DE_FABRICA};AJUSTE.botoes='';guardaAjustes();som('estala');refazDicas()});
+ junta(f,el('h3','','O que está escrito nos botões dele'),qual,el('h3','','O que cada botão faz'),el('p','','Escolha uma linha e aperte o botão que você quer.'),l,z);
+}
 
 /* ---------- teclado, toque e começo de tudo ---------- */
 const TECLA={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'dn',KeyS:'dn',Space:'j',KeyZ:'j',KeyX:'a',KeyJ:'a',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',KeyV:'h',KeyL:'h',KeyF:'f',KeyE:'f',Enter:'u'};
@@ -8606,7 +8876,13 @@ const seguras=new Set(); // teclas que continuam apertadas: mapa e caderno só m
 const foraDoJogo=e=>!naVista||!!e.target.closest?.('.oficina,summary,a');
 addEventListener('keydown',e=>{
  if(foraDoJogo(e)||e.ctrlKey||e.metaKey||e.altKey)return;
- const segurando=e.repeat||seguras.has(e.code);seguras.add(e.code);acordaSom();tiraDisco();
+ const segurando=e.repeat||seguras.has(e.code);seguras.add(e.code);
+ if(!noControle||!TECLA[e.code]&&!/^(Key[MI]|Escape)$/.test(e.code))return desceTecla(e,segurando);
+ // há programas que repetem o controle em forma de tecla. Espera um instantinho: se o controle se mexeu junto, a tecla é só eco
+ e.preventDefault();setTimeout(()=>{if(performance.now()-CTRL.uso<130)return;const solta=!seguras.has(e.code),b=/^(Enter|Space)$/.test(e.code)&&e.target.closest?.('button,summary,[type=checkbox]');if(b&&!segurando)b.click();trocaModo(false);if(b)return;desceTecla(e,segurando);if(solta&&TECLA[e.code])teclas[TECLA[e.code]]=0},36);
+});
+function desceTecla(e,segurando){
+ acordaSom();tiraDisco();
  if(filme){if(teclaFilme(e,segurando))e.preventDefault();return}
  if(pausado){if(segurando&&!/^Arrow|^Key[WASD]$/.test(e.code)&&e.code!=='Tab'){if(/^Key[MI]$|Escape/.test(e.code))e.preventDefault();return}if(teclaCaderno(e))e.preventDefault();return}
  if(conv?.escolhe){const k=e.code;if(k==='ArrowUp'||k==='KeyW'){e.preventDefault();marcaOpcao(conv.sel-1);som('letra')}else if(k==='ArrowDown'||k==='KeyS'){e.preventDefault();marcaOpcao(conv.sel+1);som('letra')}else if(['Enter','Space','KeyX','KeyZ','KeyJ'].includes(k)){e.preventDefault();if(!segurando)escolhe(conv.sel)}else if(k==='Escape'||k==='KeyC'){e.preventDefault();if(!segurando)escolhe(conv.opcoes.length-1)}return}
@@ -8615,9 +8891,11 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyM'||e.code==='KeyI'){e.preventDefault();if(!segurando)abreCaderno(e.code==='KeyM'?'mapa':'caixa');return}
  if(e.code==='Escape'){if(!segurando&&!document.fullscreenElement){e.preventDefault();abreCaderno(aba)}return}
  const k=TECLA[e.code];if(!k)return;e.preventDefault();if(!teclas[k])toques[k]=1;teclas[k]=1;
-});
+}
 addEventListener('keyup',e=>{seguras.delete(e.code);const k=TECLA[e.code];if(k)teclas[k]=0;if(e.code==='Space'&&e.target.closest?.('#opcoes'))e.preventDefault()});
 addEventListener('blur',()=>{seguras.clear();for(const k in teclas)teclas[k]=0});
+/* encostou o dedo na tela: os botões do celular voltam */
+$('jogo').addEventListener('pointerdown',e=>{if(e.pointerType==='touch')trocaModo(false)},{capture:true,passive:true});
 for(const b of document.querySelectorAll('#pad button')){
  const k=b.dataset.k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();acordaSom();if(estado==='titulo'){comeca();return}if(k==='mapa'){abreCaderno('mapa');return}if(conv?.escolhe){if(k==='u'||k==='dn')marcaOpcao(conv.sel+(k==='u'?-1:1));else if(k==='a'||k==='j')escolhe(conv.sel);return}if(!teclas[k])toques[k]=1;teclas[k]=1});
@@ -8631,7 +8909,7 @@ cv.addEventListener('pointerdown',()=>cv.focus({preventScroll:true}));
 for(const ev of['pointerdown','click','touchend'])$('jogo').addEventListener(ev,()=>{acordaSom();tiraDisco()},{passive:true});
 $('calado').addEventListener('click',()=>{acordaSom();poeMudo(!AJUSTE.mudo);cv.focus({preventScroll:true})});poeMudo(AJUSTE.mudo);
 $('cheia').addEventListener('click',()=>{const j=$('jogo'),d=document;if(d.fullscreenElement){d.exitFullscreen?.();return}try{const r=j.requestFullscreen?.();if(!r)throw 0;r.catch(()=>msg('Aqui o navegador não deixou abrir em tela cheia.'))}catch{msg('Aqui o navegador não deixou abrir em tela cheia.')}cv.focus({preventScroll:true})});
-document.addEventListener('fullscreenchange',()=>{$('cheia').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia'});
+document.addEventListener('fullscreenchange',()=>{$('cheia').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia';if(pausado&&aba==='ajustes')refazFolha()});
 
 /* quem vem do protótipo anterior, com progresso guardado, também vê a abertura, uma vez só */
 const novato=()=>!feitos.has('abertura');
@@ -8639,10 +8917,12 @@ function comeca(direto){
  if(estado!=='titulo')return;estado='jogo';acordaSom();$('abre').hidden=true;cv.focus({preventScroll:true});if(matchMedia('(pointer:coarse)').matches)$('jogo').scrollIntoView({block:'start',behavior:MOLE?'auto':'smooth'});calmo=true;folga=6;if(direto!==1&&novato())comecoDoComeco();else saudacao();
 }
 function saudacao(){
- msg(visitadas.size>1||temMapa?'Bem-vindo de volta.':'Converse com o sapo cordelista, ali do lado: chegue perto e aperte '+(TOQUE?'▲':'↑'),320);
+ msg(visitadas.size>1||temMapa?'Bem-vindo de volta.':'Converse com o sapo cordelista, ali do lado: chegue perto e {aperte conversa}.',320);
 }
 $('jogar').addEventListener('click',()=>comeca());
-$('denovo').addEventListener('click',()=>{if(estado!=='titulo')return;comeca(1);zera();comecoDoComeco()});
+/* apaga a partida guardada: pede para confirmar, porque no controle é fácil escorregar para cá */
+const DENOVO=$('denovo').textContent,desarmaDenovo=()=>{const b=$('denovo');delete b.dataset.certo;b.textContent=DENOVO};$('denovo').addEventListener('blur',desarmaDenovo);
+$('denovo').addEventListener('click',()=>{const b=$('denovo');if(estado!=='titulo')return;if(!b.dataset.certo){b.dataset.certo=1;b.textContent='Tem certeza? Apaga a partida guardada.';return}comeca(1);zera();comecoDoComeco()});
 const comecoDoComeco=()=>abreFolheto('abertura',()=>{feitos.add('abertura');saudacao()});
 $('folheto').addEventListener('click',e=>{if(e.target.closest('#pula'))pulaFolheto();else if(!filme?.quadros[filme.i]?.resumo||e.target.closest('#vira'))segueFolheto()});
 addEventListener('resize',()=>{if(filme)medeFolheto()});
@@ -8691,8 +8971,8 @@ addEventListener('pagehide',guardaJogo);document.addEventListener('visibilitycha
 function laco(ts){
  requestAnimationFrame(laco);
  extras?.quadro();
- if(!naVista||document.hidden){ult=0;if(disco&&!document.hidden){BANDA.cala(false);andaMusica()}else BANDA.cala(true);return}
- BANDA.cala(false);andaMusica();
+ if(!naVista||document.hidden){ult=CTRL.visto=0;if(disco&&!document.hidden){BANDA.cala(false);andaMusica()}else BANDA.cala(true);return}
+ BANDA.cala(false);andaMusica();olhaControle(ts);
  const dt=Math.min(100,ts-(ult||ts));ult=ts;acc+=dt;let n=0;
  while(acc>=1000/60&&n<5){passo();acc-=1000/60;n++;if(msgT>0&&!pausado&&--msgT===0)$('msg').classList.remove('on');if(conv&&conv.n<conv.linhas[conv.i].length){conv.n+=.9;$('texto').textContent=conv.linhas[conv.i].slice(0,conv.n|0)}}
  if(n===5)acc=0;
