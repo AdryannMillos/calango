@@ -49,6 +49,6 @@ function dicasDoCaminho(){
  if(s==='l'){if(!p.garras&&lx<560&&lx>430)umaVez('velas','Velas acesas e fitas penduradas: tem caminho lá pra cima.');if(lx<306&&lx>126&&p.onGround)umaVez('pula','Espinho de ponta vermelha machuca. Segure o pulo para passar.')}
  if(s==='f'&&lx>560&&p.onGround)umaVez('buraco','Tem um buraco no chão: é por ele que se desce para a olaria.');
  if(s==='r'&&p.molhado)umaVez('rio','A água é rasa e só empurra. Onde ela borbulha, vem peixe pulando.');
- if(s==='a'&&p.garras&&p.plat&&lx>352&&lx<400)umaVez('desce','Para descer, ande até o buraco. Em qualquer prateleira, ↓ e pulo também desce.');
+ if(s==='a'&&p.garras&&p.plat&&lx>352&&lx<400)umaVez('desce','Para descer, ande até o buraco. Em qualquer prateleira, {baixo} com {pular} também desce.');
  if(cur.escuro&&!p.candeeiro)umaVez('escuro','Breu fechado. Com um candeeiro dava para enxergar o caminho.');
 }

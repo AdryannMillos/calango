@@ -55,13 +55,13 @@ const maisUm=()=>{p.max++;p.hp=p.max;return` Agora são ${p.max} palitos de vida
 const PREMIO={
  garras:()=>{p.garras=true;return'Garras de lagartixa! Encoste numa parede, segure na direção dela e vá pulando: ele escala a mesma parede.'},
  chifre:()=>{p.chifre=true;return'Chifre de barro! Agora a carreira é chifrada: quebra parede rachada e derruba bicho pequeno.'},
- penas:()=>{p.penas=true;return'Penas de carcará! No meio do pulo, '+(TOQUE?'toque em Pular':'aperte o pulo')+' outra vez: ele bate as penas e sobe mais.'},
+ penas:()=>{p.penas=true;return'Penas de carcará! No meio do pulo, {aperte pular} outra vez: ele bate as penas e sobe mais.'},
  guizo:()=>{p.guizo=true;return'Guizo da cascavel! O palito agora acende num instante: a cura leva metade do tempo.'},
  ticao:()=>'A onça deixou um tição aceso pra você.'+maisUm(),
  escondido:()=>'Um tição escondido atrás da parede!'+maisUm(),
- cabaca:()=>{p.cabaca=true;return'Cabaça! Amarrada nas costas, ela boia. Agora ele nada: '+(TOQUE?'▼':'↓')+' mergulha e o pulo sobe.'},
- pisada:()=>{p.pisada=true;return'Pisada de brasa! No ar, segure '+(TOQUE?'▼ e toque em Curar':'↓ e toque V')+': ele desce feito tição e fura assoalho podre.'},
- labareda:()=>{p.labareda=true;return'Labareda! Segure '+(TOQUE?'▲ e toque em Curar':'↑ e toque V')+': o fogo sobe da cabeça dele e pega quem voa por cima.'},
+ cabaca:()=>{p.cabaca=true;return'Cabaça! Amarrada nas costas, ela boia. Agora ele nada: {baixo} mergulha e o pulo sobe.'},
+ pisada:()=>{p.pisada=true;return'Pisada de brasa! No ar, segure {baixo} e {aperte curar}: ele desce feito tição e fura assoalho podre.'},
+ labareda:()=>{p.labareda=true;return'Labareda! Segure {cima} e {aperte curar}: o fogo sobe da cabeça dele e pega quem voa por cima.'},
  visagem:()=>{p.visagem=true;return'Pena de visagem! A carreira agora atravessa bicho, golpe e cortina de assombração. Leva um instante para voltar.'},
  riscada:()=>{p.riscada=true;return'Riscada longa! Segure o golpe até o palito chiar e solte: ele corta tudo o que estiver na frente.'},
  carranca1:()=>'A carranca do Coronel! Uma das três caras de pau que fecham o Olho d’Água.',
@@ -203,7 +203,7 @@ function perto(){
 function interage(){
  const t=perto();if(!t)return;
  if(t.faz)return t.faz(t);
- if(t.k==='rede'){const r=redes[t.i];p.rest=true;p.hp=p.max;p.vx=0;p.x=r.x-p.w/2;p.face=1;cp=t.i;poeBichos();if(leva)msg('Deitou com o pote do lado. Vida cheia, e os bichos voltaram.');else{const n=riscaMapa();msg('Deitou na rede. Vida cheia, e os bichos voltaram.'+(n>1?` ${n} lugares novos riscados no mapa.`:n?' Um lugar novo riscado no mapa.':''))}if(achados.size)umaVez('caixa','Deitado, dá para trocar os rótulos da caixa: '+(TOQUE?'toque em Mapa e escolha Caixa.':'aperte I.'));som('rede')}
+ if(t.k==='rede'){const r=redes[t.i];p.rest=true;p.hp=p.max;p.vx=0;p.x=r.x-p.w/2;p.face=1;cp=t.i;poeBichos();if(leva)msg('Deitou com o pote do lado. Vida cheia, e os bichos voltaram.');else{const n=riscaMapa();msg('Deitou na rede. Vida cheia, e os bichos voltaram.'+(n>1?` ${n} lugares novos riscados no mapa.`:n?' Um lugar novo riscado no mapa.':''))}if(achados.size)umaVez('caixa','Deitado, dá para trocar os rótulos da caixa: {aperte caixa}.');som('rede')}
  else if(t.k==='pintura')conversa('Pintura na pedra',[t.texto],'pintura');
  else if(t.k==='venda')compra(t.o);
  else if(t.k==='tampa')msg('Não abre deste lado. A tampa só levanta por baixo.');
@@ -233,7 +233,7 @@ function caixaGolpe(){
  return{x:p.face>0?p.x+p.w-2:p.x+2-a.alcance,y:p.y+9-a.altura/2,w:a.alcance,h:a.altura};
 }
 function quica(){p.vy=tem('grilo')?-7.8:-6.8;p.noCut=true;p.dashOk=true;p.puloAr=true;p.atk=Math.min(p.atk,durGolpe()/2-1|0);tremor=Math.max(tremor,2)}
-function esquenta(k=1){p.q=Math.min(maxQ(),p.q+forca().q*k*(tem('dormida')?1.6:1));if(p.q>=3&&p.hp<p.max)umaVez('cura','Quentura suficiente. Fique parado e segure '+(TOQUE?'Curar':'V')+' para riscar o palito e se curar.')}
+function esquenta(k=1){p.q=Math.min(maxQ(),p.q+forca().q*k*(tem('dormida')?1.6:1));if(p.q>=3&&p.hp<p.max)umaVez('cura','Quentura suficiente. Fique parado e segure {curar} para riscar o palito e se curar.')}
 
 /* ===== o botão Curar =====
    segurar, parado no chão: risca o palito e cura · toque: solta a faísca · com ↑: labareda · no ar, com ↓: pisada de brasa */

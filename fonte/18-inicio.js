@@ -7,7 +7,13 @@ const seguras=new Set(); // teclas que continuam apertadas: mapa e caderno só m
 const foraDoJogo=e=>!naVista||!!e.target.closest?.('.oficina,summary,a');
 addEventListener('keydown',e=>{
  if(foraDoJogo(e)||e.ctrlKey||e.metaKey||e.altKey)return;
- const segurando=e.repeat||seguras.has(e.code);seguras.add(e.code);acordaSom();tiraDisco();
+ const segurando=e.repeat||seguras.has(e.code);seguras.add(e.code);
+ if(!noControle||!TECLA[e.code]&&!/^(Key[MI]|Escape)$/.test(e.code))return desceTecla(e,segurando);
+ // há programas que repetem o controle em forma de tecla. Espera um instantinho: se o controle se mexeu junto, a tecla é só eco
+ e.preventDefault();setTimeout(()=>{if(performance.now()-CTRL.uso<130)return;const solta=!seguras.has(e.code),b=/^(Enter|Space)$/.test(e.code)&&e.target.closest?.('button,summary,[type=checkbox]');if(b&&!segurando)b.click();trocaModo(false);if(b)return;desceTecla(e,segurando);if(solta&&TECLA[e.code])teclas[TECLA[e.code]]=0},36);
+});
+function desceTecla(e,segurando){
+ acordaSom();tiraDisco();
  if(filme){if(teclaFilme(e,segurando))e.preventDefault();return}
  if(pausado){if(segurando&&!/^Arrow|^Key[WASD]$/.test(e.code)&&e.code!=='Tab'){if(/^Key[MI]$|Escape/.test(e.code))e.preventDefault();return}if(teclaCaderno(e))e.preventDefault();return}
  if(conv?.escolhe){const k=e.code;if(k==='ArrowUp'||k==='KeyW'){e.preventDefault();marcaOpcao(conv.sel-1);som('letra')}else if(k==='ArrowDown'||k==='KeyS'){e.preventDefault();marcaOpcao(conv.sel+1);som('letra')}else if(['Enter','Space','KeyX','KeyZ','KeyJ'].includes(k)){e.preventDefault();if(!segurando)escolhe(conv.sel)}else if(k==='Escape'||k==='KeyC'){e.preventDefault();if(!segurando)escolhe(conv.opcoes.length-1)}return}
@@ -16,9 +22,11 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyM'||e.code==='KeyI'){e.preventDefault();if(!segurando)abreCaderno(e.code==='KeyM'?'mapa':'caixa');return}
  if(e.code==='Escape'){if(!segurando&&!document.fullscreenElement){e.preventDefault();abreCaderno(aba)}return}
  const k=TECLA[e.code];if(!k)return;e.preventDefault();if(!teclas[k])toques[k]=1;teclas[k]=1;
-});
+}
 addEventListener('keyup',e=>{seguras.delete(e.code);const k=TECLA[e.code];if(k)teclas[k]=0;if(e.code==='Space'&&e.target.closest?.('#opcoes'))e.preventDefault()});
 addEventListener('blur',()=>{seguras.clear();for(const k in teclas)teclas[k]=0});
+/* encostou o dedo na tela: os botões do celular voltam */
+$('jogo').addEventListener('pointerdown',e=>{if(e.pointerType==='touch')trocaModo(false)},{capture:true,passive:true});
 for(const b of document.querySelectorAll('#pad button')){
  const k=b.dataset.k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();acordaSom();if(estado==='titulo'){comeca();return}if(k==='mapa'){abreCaderno('mapa');return}if(conv?.escolhe){if(k==='u'||k==='dn')marcaOpcao(conv.sel+(k==='u'?-1:1));else if(k==='a'||k==='j')escolhe(conv.sel);return}if(!teclas[k])toques[k]=1;teclas[k]=1});
@@ -32,7 +40,7 @@ cv.addEventListener('pointerdown',()=>cv.focus({preventScroll:true}));
 for(const ev of['pointerdown','click','touchend'])$('jogo').addEventListener(ev,()=>{acordaSom();tiraDisco()},{passive:true});
 $('calado').addEventListener('click',()=>{acordaSom();poeMudo(!AJUSTE.mudo);cv.focus({preventScroll:true})});poeMudo(AJUSTE.mudo);
 $('cheia').addEventListener('click',()=>{const j=$('jogo'),d=document;if(d.fullscreenElement){d.exitFullscreen?.();return}try{const r=j.requestFullscreen?.();if(!r)throw 0;r.catch(()=>msg('Aqui o navegador não deixou abrir em tela cheia.'))}catch{msg('Aqui o navegador não deixou abrir em tela cheia.')}cv.focus({preventScroll:true})});
-document.addEventListener('fullscreenchange',()=>{$('cheia').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia'});
+document.addEventListener('fullscreenchange',()=>{$('cheia').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia';if(pausado&&aba==='ajustes')refazFolha()});
 
 /* quem vem do protótipo anterior, com progresso guardado, também vê a abertura, uma vez só */
 const novato=()=>!feitos.has('abertura');
@@ -40,10 +48,12 @@ function comeca(direto){
  if(estado!=='titulo')return;estado='jogo';acordaSom();$('abre').hidden=true;cv.focus({preventScroll:true});if(matchMedia('(pointer:coarse)').matches)$('jogo').scrollIntoView({block:'start',behavior:MOLE?'auto':'smooth'});calmo=true;folga=6;if(direto!==1&&novato())comecoDoComeco();else saudacao();
 }
 function saudacao(){
- msg(visitadas.size>1||temMapa?'Bem-vindo de volta.':'Converse com o sapo cordelista, ali do lado: chegue perto e aperte '+(TOQUE?'▲':'↑'),320);
+ msg(visitadas.size>1||temMapa?'Bem-vindo de volta.':'Converse com o sapo cordelista, ali do lado: chegue perto e {aperte conversa}.',320);
 }
 $('jogar').addEventListener('click',()=>comeca());
-$('denovo').addEventListener('click',()=>{if(estado!=='titulo')return;comeca(1);zera();comecoDoComeco()});
+/* apaga a partida guardada: pede para confirmar, porque no controle é fácil escorregar para cá */
+const DENOVO=$('denovo').textContent,desarmaDenovo=()=>{const b=$('denovo');delete b.dataset.certo;b.textContent=DENOVO};$('denovo').addEventListener('blur',desarmaDenovo);
+$('denovo').addEventListener('click',()=>{const b=$('denovo');if(estado!=='titulo')return;if(!b.dataset.certo){b.dataset.certo=1;b.textContent='Tem certeza? Apaga a partida guardada.';return}comeca(1);zera();comecoDoComeco()});
 const comecoDoComeco=()=>abreFolheto('abertura',()=>{feitos.add('abertura');saudacao()});
 $('folheto').addEventListener('click',e=>{if(e.target.closest('#pula'))pulaFolheto();else if(!filme?.quadros[filme.i]?.resumo||e.target.closest('#vira'))segueFolheto()});
 addEventListener('resize',()=>{if(filme)medeFolheto()});
@@ -92,8 +102,8 @@ addEventListener('pagehide',guardaJogo);document.addEventListener('visibilitycha
 function laco(ts){
  requestAnimationFrame(laco);
  extras?.quadro();
- if(!naVista||document.hidden){ult=0;if(disco&&!document.hidden){BANDA.cala(false);andaMusica()}else BANDA.cala(true);return}
- BANDA.cala(false);andaMusica();
+ if(!naVista||document.hidden){ult=CTRL.visto=0;if(disco&&!document.hidden){BANDA.cala(false);andaMusica()}else BANDA.cala(true);return}
+ BANDA.cala(false);andaMusica();olhaControle(ts);
  const dt=Math.min(100,ts-(ult||ts));ult=ts;acc+=dt;let n=0;
  while(acc>=1000/60&&n<5){passo();acc-=1000/60;n++;if(msgT>0&&!pausado&&--msgT===0)$('msg').classList.remove('on');if(conv&&conv.n<conv.linhas[conv.i].length){conv.n+=.9;$('texto').textContent=conv.linhas[conv.i].slice(0,conv.n|0)}}
  if(n===5)acc=0;

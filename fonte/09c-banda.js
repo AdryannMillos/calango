@@ -64,6 +64,7 @@ const BANDA=(()=>{
  B.volumes=()=>{if(!cx)return;const m=AJUSTE,q=calado||m.mudo?0:1;some(busM.gain,q*m.musica**1.4*1.05,0,.06);some(busA.gain,q*Math.max(m.musica*.8,m.sons)**1.4*1.1,0,.06);some(busE.gain,q*m.sons**1.4*1.15,0,.03)};
  /* quando o jogo sai da vista, a banda baixa e para de gastar o aparelho */
  B.cala=v=>{if(!cx||calado===v)return;calado=v;B.volumes();if(v)setTimeout(()=>calado&&cx.suspend().catch(()=>{}),450);else if(!document.hidden)cx.resume().catch(()=>{})};
+ B.viva=()=>cx?.state==='running';
  B.liga=()=>{if(cx){if(cx.state!=='running'&&cx.state!=='closed'&&!document.hidden&&!calado)cx.resume().catch(()=>{});return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;B.fraco=matchMedia('(pointer:coarse)').matches||innerWidth<700;SR=B.fraco?22050:32000;let c;try{c=new AC({latencyHint:'interactive'})}catch{return}contrataE(c);
   if(cx.state==='suspended')cx.resume().catch(()=>{});relogio=setInterval(()=>{if(cx.state==='running'){P1.agenda(cx.currentTime+.45);P2.agenda(cx.currentTime+.45)}},70);

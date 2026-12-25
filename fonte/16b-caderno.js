@@ -18,12 +18,12 @@ function abreCaderno(q='mapa'){
  if(!podeAbrir())return;
  pausado=true;$('caderno').hidden=false;$('jogo').classList.add('lendo','caderno');for(const k in teclas)teclas[k]=0;som('papel');viraFolha(q);
 }
-function fechaCaderno(){if(!pausado)return;pausado=false;$('caderno').hidden=true;$('jogo').classList.remove('lendo','caderno');for(const k in teclas)teclas[k]=0;limpaToques();chaveHud='';som('papel');cv.focus({preventScroll:true});guardaJogo()}
+function fechaCaderno(){if(!pausado)return;pausado=false;CTRL.pede=null;$('caderno').hidden=true;$('jogo').classList.remove('lendo','caderno');for(const k in teclas)teclas[k]=0;limpaToques();chaveHud='';som('papel');cv.focus({preventScroll:true});guardaJogo()}
 function viraFolha(q){
- aba=q;const n=$('abas');n.textContent='';
+ if(q!==aba)CTRL.pede=null;aba=q;const n=$('abas');n.textContent='';
  for(const[id,t]of ABAS){const b=el('button','aba',t);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',id===q);b.tabIndex=id===q?0:-1;b.addEventListener('click',()=>{if(id!==aba){som('papel');viraFolha(id)}});n.append(b);if(id===q)b.focus({preventScroll:true})}
  n.children[ABAS.findIndex(a=>a[0]===q)]?.scrollIntoView({block:'nearest',inline:'center'});
- const f=$('folha');f.textContent='';f.className='f-'+q;f.scrollTop=0;PAGINAS[q](f);
+ const f=$('folha');f.textContent='';f.className='f-'+q;f.scrollTop=0;PAGINAS[q](f);poeGuia();
 }
 const PAGINAS={
  mapa(f){
@@ -54,7 +54,7 @@ const PAGINAS={
   const eu=justa(66,50,5,g=>{calango(g,0,0,1,{pose:poseDe('parado',0,{}),t:20,traje,arma,garras:p.garras,cauda:p.hasTail})},'fig eu'),dados=el('dl','dados'),nome=k=>k==='fosforo'?'Palito de fósforo':VENDAS[k].nome,h=jogado/3600/60|0,mi=(jogado/3600|0)%60;
   for(const[a,b]of[['Arma',nome(arma)],['Fio do palito',`${p.afio} de 4`],['Vida',`${p.max} palitos`],['Lascas de tição',`${quantos('lasca')} de ${LASCAS+2}`],['Tostões',p.money],['Caudas achadas',`${quantos('cauda')} de ${CAUDAS}`],['Entregues a Vó Jabota',devolvidas.size],['Tempo de sertão',h?`${h} h ${mi} min`:`${mi} min`],['Remexido até agora',quantoFoi()+'%']])junta(dados,junta(el('div'),el('dt','',a),el('dd','',b)));
   const pod=el('ul','poderes'),lista=[...Object.keys(PODERES).filter(k=>p[k]).map(k=>[k,PODERES[k][0].toUpperCase()+PODERES[k].slice(1),COMO[k]()]),...['carranca1','carranca2','carranca3'].filter(k=>peguei.has(k)).map(k=>[k,{carranca1:'Carranca do Coronel',carranca2:'Carranca da Fulozinha',carranca3:'Carranca do Mamulengo'}[k],'Uma das três que abrem o Olho d’Água.'])];
-  for(const[k,n,d]of lista)junta(pod,junta(el('li'),figura(34,34,4,g=>{g.translate(17,17);premioVivo(g,k,0,0,40,1.2)}),junta(el('span','dizeres'),el('b','',n),el('small','',d))));
+  for(const[k,n,d]of lista)junta(pod,junta(el('li'),figura(34,34,4,g=>{g.translate(17,17);premioVivo(g,k,0,0,40,1.2)}),junta(el('span','dizeres'),el('b','',n),poeDica(el('small'),d))));
   junta(f,junta(el('div','eu-dados'),eu,dados),lista.length?el('h2','','O que ele carrega'):null,pod);
   if(trapos||cauda&&trapos){const b=el('button','grande',`Soltar uma cauda de pano (tem ${trapos})`);b.type='button';b.disabled=!cauda;b.addEventListener('click',()=>{if(usaTrapo())fechaCaderno()});junta(f,el('h2','','Cauda de pano'),el('p','',cauda?'Ela vai buscar a cauda que ficou para trás, com os tostões e tudo.':'Serve para buscar a sua cauda quando você fugir. Por enquanto, a sua está no lugar.'),b)}
   if(leva)junta(f,el('h2','','No colo'),el('p','','Um pote de mel de uruçu. Vai para Dona Garapa, no Alambique do Engenho, sem apanhar nenhuma vez.'));
@@ -74,19 +74,23 @@ const PAGINAS={
   const faixa_=(id,t,v,fn)=>{const r=el('label','faixa'),i=el('input');i.type='range';i.min=0;i.max=100;i.step=5;i.value=Math.round(v*100);const o=el('output','',i.value+'%');i.addEventListener('input',()=>{o.textContent=i.value+'%';fn(i.value/100);guardaAjustes()});junta(r,el('span','',t),i,o);return r},
    chave=(t,d,v,fn)=>{const r=el('label','chave'),i=el('input');i.type='checkbox';i.checked=v;i.addEventListener('change',()=>{fn(i.checked);guardaAjustes()});junta(r,i,junta(el('span','dizeres'),el('b','',t),el('small','',d)));return r};
   junta(f,el('h2','','Som'),chave('Som ligado','Desliga tudo de uma vez: música, barulhos e o som do lugar.',!AJUSTE.mudo,v=>poeMudo(!v)),faixa_('m','Música',AJUSTE.musica,v=>{AJUSTE.musica=v;volumeSom()}),faixa_('e','Barulhos',AJUSTE.sons,v=>{AJUSTE.sons=v;volumeSom();som('moeda')}),
-   el('h2','','Tela'),chave('Luzes e calor','Brilho macio, água que ondula e calor que treme. Desligue se o jogo ficar lento.',LENTE.quer,v=>{AJUSTE.lente=v;ligaLente(v)}),chave('Tremor nas pancadas','A tela balança quando o golpe é forte.',AJUSTE.tremor,v=>{AJUSTE.tremor=v}));
-  const t=el('ul','comandos');for(const[a,b]of COMANDOS())junta(t,junta(el('li'),el('b','',a),el('span','',b)));junta(f,el('h2','','Comandos'),t);
-  const lv=el('div','botoes');for(const id of JA_LIDO()){const b=el('button','','“'+LIVRO[id].nome+'”');b.type='button';b.addEventListener('click',()=>reveFolheto(id));lv.append(b)}junta(f,el('h2','','Folhetos'),el('p','','Para ver outra vez uma história que já passou.'),lv);
+   el('h2','','Tela'),chave('Luzes e calor','Brilho macio, água que ondula e calor que treme. Desligue se o jogo ficar lento.',LENTE.quer,v=>{AJUSTE.lente=v;ligaLente(v)}),chave('Tremor nas pancadas','A tela balança quando o golpe é forte.',AJUSTE.tremor,v=>{AJUSTE.tremor=v}),document.fullscreenEnabled?junta(el('div','fileira'),telaCheia()):null);
+  folhaControle(f,chave);
+  const t=el('ul','comandos');for(const[a,b]of COMANDOS())junta(t,junta(el('li'),poeDica(el('b'),a),poeDica(el('span'),b)));junta(f,el('h2','','Comandos'),t);
+  const lv=el('div','fileira');for(const id of JA_LIDO()){const b=el('button','','“'+LIVRO[id].nome+'”');b.type='button';b.addEventListener('click',()=>reveFolheto(id));lv.append(b)}junta(f,el('h2','','Folhetos'),el('p','','Para ver outra vez uma história que já passou.'),lv);
   const rv=el('button','grande',lutando()?'No meio da luta não dá':'Voltar para a última rede');rv.type='button';rv.disabled=lutando();rv.addEventListener('click',()=>{fechaCaderno();quebraPote();escurece(28,()=>acordaNa(redes[cp].sala,'De volta na última rede.',240))});
   junta(f,el('h2','','Ficou preso?'),el('p','',leva?'Ele volta para a rede sem perder tostão nem cauda. Só o pote de mel não aguenta a viagem.':'Ele volta para a rede onde deitou por último, sem perder tostão nem cauda.'),rv);
   const z=el('button','grande','Começar tudo de novo');z.type='button';z.addEventListener('click',()=>{if(z.dataset.certo){fechaCaderno();zera();comecoDoComeco();return}z.dataset.certo=1;z.textContent='Tem certeza? Apaga tudo. Toque outra vez.'});junta(f,el('h2','','Do zero'),z);
  }
 };
+/* o mesmo botão que fica fora do jogo, ao alcance de quem está no controle */
+function telaCheia(){const b=el('button','',$('cheia').textContent);b.type='button';b.addEventListener('click',()=>{$('cheia').click();b.focus({preventScroll:true})});return b}
 const COMO={
- faisca:()=>TOQUE?'Toque em Faísca. Gasta quentura.':'F, ou um toque em V. Gasta quentura.',garras:()=>'Segure para o lado da parede e vá pulando.',chifre:()=>'A carreira quebra parede rachada.',penas:()=>'Pule outra vez no ar.',cabaca:()=>`Ele boia. ${TOQUE?'▼':'↓'} mergulha, e o pulo sobe.`,
- labareda:()=>TOQUE?'▲ e Curar. O fogo sobe.':'↑ e V. O fogo sobe.',pisada:()=>TOQUE?'No ar, ▼ e Curar. Fura assoalho podre.':'No ar, ↓ e V. Fura assoalho podre.',guizo:()=>'O palito acende num instante: cura na metade do tempo.',candeeiro:()=>'Alumia o breu fechado.',visagem:()=>'A carreira atravessa bicho, golpe e cortina de assombração.',riscada:()=>'Segure o golpe até chiar e solte.'
+ faisca:()=>'Um toque em {faisca} ou em {curar}. Gasta quentura.',garras:()=>'Segure para o lado da parede e vá pulando.',chifre:()=>'A carreira quebra parede rachada.',penas:()=>'Pule outra vez no ar.',cabaca:()=>'Ele boia. {baixo} mergulha, e o pulo sobe.',
+ labareda:()=>'{cima} e {curar}. O fogo sobe.',pisada:()=>'No ar, {baixo} e {curar}. Fura assoalho podre.',guizo:()=>'O palito acende num instante: cura na metade do tempo.',candeeiro:()=>'Alumia o breu fechado.',visagem:()=>'A carreira atravessa bicho, golpe e cortina de assombração.',riscada:()=>'Segure o golpe até chiar e solte.'
 };
-const COMANDOS=()=>TOQUE?[['▲','conversar, ler, deitar'],['Bater com ▲ ou ▼','golpe para cima ou para baixo'],['Curar','parado, segure para riscar o palito'],['▼ e Pular','descer da prateleira']]:[['← →','andar'],['Espaço','pular'],['X','bater. Com ↑ ou ↓, muda a direção'],['C','carreira'],['V','parado, segure para curar'],['F','faísca'],['↑','conversar, ler, deitar'],['↓ e Espaço','descer da prateleira'],['M','mapa'],['I','caixa de rótulos'],['Esc','fechar o caderno']];
+const COMANDOS=()=>TOQUE&&!noControle?[['{conversa}','conversar, ler, deitar'],['{bater} com {cima} ou {baixo}','golpe para cima ou para baixo'],['{curar}','parado, segure para riscar o palito'],['{baixo} e {pular}','descer da prateleira']]
+ :[['{lados}','andar'],['{pular}','pular'],['{bater}','bater. Com {cima} ou {baixo}, muda a direção'],['{carreira}','carreira'],['{curar}','parado, segure para curar'],['{faisca}','faísca'],['{conversa}','conversar, ler, deitar'],['{baixo} e {pular}','descer da prateleira'],['{mapa}','mapa'],...(noControle?[['{caderno}','caderno']]:[['{caixa}','caixa de rótulos'],['{caderno}','fechar o caderno']])];
 /* retrato de cada bicho para o caderno */
 const figurasBicho={};
 function figuraBicho(k){
@@ -97,7 +101,7 @@ function figuraBicho(k){
 }
 /* ===== o mapa na folha: medir, olhar, arrastar ===== */
 const visao={x:0,y:0,z:4,toda:false,dpr:1};
-const legendaMapa=()=>['Faixa listrada: rede.','Marca vermelha: chefe solto.','Marca clara: chefe em paz.',cauda?'Risco azul: a sua cauda.':'',TOQUE?'Arraste para andar pelo mapa.':'Setas ou o mouse andam pelo mapa.'].filter(Boolean).join(' ');
+const legendaMapa=()=>['Faixa listrada: rede.','Marca vermelha: chefe solto.','Marca clara: chefe em paz.',cauda?'Risco azul: a sua cauda.':'',noControle?'':TOQUE?'Arraste para andar pelo mapa.':'Setas ou o mouse andam pelo mapa.'].filter(Boolean).join(' ');
 function medeMapa(){const m=$('mc');if(!m)return;const r=m.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);visao.dpr=d;const w=Math.max(280,Math.round(r.width*d)),h=Math.max(170,Math.round(r.height*d));if(m.width!==w||m.height!==h){m.width=w;m.height=h}}
 const zMin=()=>{const m=$('mc');return Math.min((m.width-50*visao.dpr)/PAPEL_W,(m.height-50*visao.dpr)/PAPEL_H)};
 function redesenha(){if(visao.pede)return;visao.pede=requestAnimationFrame(()=>{visao.pede=0;const m=$('mc');if(!pausado||aba!=='mapa'||!m)return;visao.x=trava(visao.x,0,PAPEL_W);visao.y=trava(visao.y,0,visao.toda?PAPEL_H*3:PAPEL_H);visao.z=trava(visao.z,Math.min(zMin(),1.2),9*visao.dpr);pintaMapa(m,visao,{dpr:visao.dpr});m.setAttribute('aria-label',`Mapa. Folhas que você tem: ${[...folhas].map(k=>REGIOES[k].nome).join(', ')}.`)})}
@@ -127,12 +131,12 @@ function teclaCaderno(e){
  if(alvo.type==='range')return false;
  if(aba==='mapa'&&seta&&folhas.size){visao.x+=seta[0]*44*visao.dpr/visao.z;visao.y+=seta[1]*36*visao.dpr/visao.z;redesenha();return true}
  if(aba==='mapa'&&(k==='Equal'||k==='NumpadAdd')){zoomMapa(1.3);return true}if(aba==='mapa'&&(k==='Minus'||k==='NumpadSubtract')){zoomMapa(1/1.3);return true}
- if(seta&&seta[0]){const i=ABAS.findIndex(q=>q[0]===aba);som('papel');viraFolha(ABAS[(i+seta[0]+ABAS.length)%ABAS.length][0]);return true}
+ if(seta&&seta[0]){passaFolha(seta[0]);return true}
  if(seta){const l=[...$('folha').querySelectorAll('button:not(:disabled),summary,input')],i=l.indexOf(alvo);if(l.length&&!(emAba&&seta[1]<0)){const q=l[i<0?0:i+seta[1]];if(q)q.focus();else if(i+seta[1]<0)$('abas').querySelector('[aria-selected=true]').focus();else $('folha').scrollBy(0,60)}else $('folha').scrollBy(0,seta[1]*70);return true}
  return false;
 }
 /* ===== ajustes: valem para qualquer partida neste aparelho ===== */
-const AJUSTE={musica:.7,sons:.8,mudo:false,lente:true,tremor:true},GAVETA_AJUSTE='calango-ajustes';
+const AJUSTE={musica:.7,sons:.8,mudo:false,lente:true,tremor:true,vibra:true,letras:'',botoes:''},GAVETA_AJUSTE='calango-ajustes';
 function guardaAjustes(){try{localStorage.setItem(GAVETA_AJUSTE,JSON.stringify(AJUSTE))}catch{}}
 try{const a=JSON.parse(localStorage.getItem(GAVETA_AJUSTE)||'null');if(a)for(const k in AJUSTE)if(typeof a[k]===typeof AJUSTE[k])AJUSTE[k]=typeof a[k]==='number'?trava(a[k],0,1):a[k]}catch{}
 LENTE.quer=AJUSTE.lente;

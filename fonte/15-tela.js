@@ -282,14 +282,14 @@ function desenha(a){
 
 /* ---------- avisos, conversa e barra de vida ---------- */
 let msgT=0,conv=null;
-function msg(t,n=260){const m=$('msg');m.classList.remove('grande');m.textContent=t;m.classList.add('on');msgT=n}
+function msg(t,n=260){const m=$('msg');m.classList.remove('grande');msgCru=t;poeDica(m,t);m.classList.add('on');msgT=n}
 /* nome do lugar em letra grande; por cima, em letra pequena, o nome do mapa quando ele é novo */
-function letreiro(t,sub=''){const m=$('msg');m.textContent='';if(sub){const s=document.createElement('small');s.textContent=sub;m.append(s)}m.append(t);m.classList.add('on','grande');msgT=sub?170:130}
+function letreiro(t,sub=''){const m=$('msg');msgCru='';m.textContent='';if(sub){const s=document.createElement('small');s.textContent=sub;m.append(s)}m.append(t);m.classList.add('on','grande');msgT=sub?170:130}
 function umaVez(id,t){if(!vistos.has(id)){vistos.add(id);msg(t,360)}}
 const noAlto=q=>!['pintura','recado'].includes(q);
 function conversa(nome,linhas,rosto,fim,opcoes){
  conv={linhas,i:0,n:0,rosto,fim,opcoes,sel:0};estado='fala';p.vx=0;p.vy=Math.max(0,p.vy);$('msg').classList.remove('on');msgT=0;const a=noAlto(rosto);
- $('quem').textContent=nome;$('fala').classList.toggle('alto',a);$('fala').classList.add('on');$('hud').classList.toggle('some',a);$('jogo').classList.add('lendo');$('opcoes').hidden=true;$('segue').hidden=false;$('segue').textContent=TOQUE?'Toque para continuar':'↑ ou clique para continuar';retrato(rosto);poeLinha();
+ $('quem').textContent=nome;$('fala').classList.toggle('alto',a);$('fala').classList.add('on');$('hud').classList.toggle('some',a);$('jogo').classList.add('lendo');$('opcoes').hidden=true;$('segue').hidden=false;poeSegue();retrato(rosto);poeLinha();
 }
 /* conversa que acaba em escolha. cada opção: {t título, d explicação, p preço, off não dá agora, faz} */
 const pergunta=(nome,texto,opcoes,rosto)=>conversa(nome,[texto],rosto,null,opcoes);
@@ -334,7 +334,7 @@ function fazIcones(){
  for(const[k,v]of Object.entries(icones))document.documentElement.style.setProperty('--i-'+k,v);
 }
 const PODERES={faisca:'faísca',garras:'garras de lagartixa',chifre:'chifre de barro',penas:'penas de carcará',cabaca:'cabaça de boiar',labareda:'labareda',pisada:'pisada de brasa',guizo:'guizo da cascavel',candeeiro:'candeeiro',visagem:'pena de visagem',riscada:'riscada longa'};
-/* o que o botão ↑ faz aqui */
+/* o que o botão de conversar faz aqui */
 function convite(t){
  if(t.k==='npc')return falou[t.quem]||feitos.has('viu-'+t.quem)?'falar com '+GENTE[t.quem]:'conversar';
  if(t.k==='sineta')return pontos.has(t.id)?'tocar a sineta':'ver a sineta';
@@ -345,8 +345,8 @@ function convite(t){
 let chaveHud='',vidaChefe=-1;
 function hud(){
  if(!p)return;
- const t=estado==='jogo'&&!p.rest&&p.onGround?perto():null,h=$('hint'),s=t?(TOQUE?'▲ ':'↑ ')+convite(t):p.rest&&estado==='jogo'?(TOQUE?'◀ ▶':'← →')+' levantar':'';
- if(h.textContent!==s){h.textContent=s;h.classList.toggle('on',!!s)}
+ const t=estado==='jogo'&&!p.rest&&p.onGround?perto():null,s=t?'{conversa} '+convite(t):p.rest&&estado==='jogo'?'{lados} levantar':'';
+ if(s!==dicaAgora){dicaAgora=s;poeDica($('hint'),s).classList.toggle('on',!!s)}
  // barra do chefe: aparece quando ele ruge e some quando a luta acaba
  const b=fera&&cur.id===fera.def.sala&&(fera.modo==='cai'||lutando()&&!(fera.entrada&&fera.modo!=='urra'))?Math.max(0,fera.hp/fera.max):-1;
  if(b!==vidaChefe){vidaChefe=b;$('chefe').classList.toggle('on',b>=0);if(b>=0){$('chefe').style.setProperty('--v',b*100+'%');$('nomechefe').textContent=fera.def.nome}}
