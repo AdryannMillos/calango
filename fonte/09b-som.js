@@ -95,6 +95,8 @@ function fazTimbre(SR){
   dano:[.42,.75,(t,c,u)=>c.s(0,q(190,52,Math.min(1,u*2)))*env(t,.001,.12)+c.lp(1,c.r(),1300)*1.1*env(t,.001,.04)+c.bp(2,c.r(),2600,2)*.7*(env(t,.001,.01)+.7*env(t-.05,.001,.012)+.5*env(t-.09,.001,.012))],
   foge:[.95,.34,(t,c,u)=>c.t(0,q(420,1350,u**1.6)+30*Math.sin(P2*13*t))*.4*Math.min(1,t*12)*(1-u)+c.lp(1,c.r(),1200)*.9*(1-u)*(Math.sin(P2*17*t)>.55?1:0)],
   morre:[.38,.42,(t,c,u)=>c.t(0,q(620,110,u**.7))*env(t,.002,.11)+c.bp(1,c.r(),q(2600,500,u),1)*env(t,.001,.07)+c.s(2,90)*.5*env(t,.002,.06)],
+  gole:[.52,.4,(t,c,u)=>[0,.16,.32].reduce((s,a,i)=>s+(t<a?0:(c.s(1+i,q(250+i*22,640+i*46,Math.min(1,(t-a)*11)))*.9+c.bp(i,c.r(),q(700,1700,Math.min(1,(t-a)*9)),2)*.4)*env(t-a,.008,.045)),0)],
+  refresca:[.9,.3,(t,c,u)=>sinos(t,c,[[784,.8,.16],[1175,.7,.2,.07],[1568,.6,.24,.14]],1)+c.hp(0,c.r(),5200)*.16*env(t,.05,.16)+c.bp(1,c.r(),q(900,2600,u),1.2)*.25*env(t,.02,.1)],
   cura:[1,.4,(t,c)=>c.bp(0,c.r(),4300,1)*.6*(t<.16?Math.min(1,t*30)*(1-t/.2):0)+c.lp(1,c.r(),700)*.5*env(t-.14,.05,.16)+[[0,392],[.07,494],[.14,587],[.21,784]].reduce((s,[a,f],i)=>s+nota(t,c,3+i,.14+a,f,.26,.24),0)],
   visagem:[.75,.32,(t,c,u)=>(c.bp(0,c.r(),q(520,1250,Math.sin(Math.PI*u)),9)*1.6+c.s(1,q(660,440,u)+14*Math.sin(P2*6*t))*.35)*Math.sin(Math.PI*u)],
   carreira:[.24,.28,(t,c,u)=>c.bp(0,c.r(),q(900,2600,u),1.1)*env(t,.01,.07)+c.lp(1,c.r(),500)*.8*env(t,.004,.05)],
@@ -149,6 +151,9 @@ function fazTimbre(SR){
   motor:[1.9,.34,(t,c,u)=>c.lp(0,c.w(1,34+u*16)*(1+.4*c.r()),420)*1.8*Math.min(1,t*5)*Math.min(1,(1-u)*5)],
   rede:[.75,.26,(t,c,u)=>c.bp(0,c.w(1,82+44*Math.sin(Math.PI*u)),900,5)*1.2*Math.sin(Math.PI*u)**2+c.lp(2,c.r(),600)*.4*Math.sin(Math.PI*u)],
   letra:[.03,.07,(t,c)=>c.s(0,880)*env(t,.001,.007)+c.r()*.2*Math.exp(-t/.003)],
+  // o passo de quem tem tamanho de gente, e quem geme atrás do reboco
+  passada:[1.1,.9,(t,c)=>c.s(0,30+70*Math.exp(-t/.05))*env(t,.002,.3)+c.lp(1,c.r(),420)*1.5*env(t,.003,.14)+c.lp(2,c.r(),2200)*.25*env(t-.05,.002,.05)],
+  gemido:[1.8,.34,(t,c,u)=>{const f=u<.3?q(300,430,u/.3):q(430,250,(u-.3)/.7),x=c.t(0,f+7*Math.sin(P2*5*t));return(c.bp(1,x,700,3)+c.bp(2,x,1100,4)*.5)*Math.sin(Math.PI*u)**.7+c.bp(3,c.r(),900,2)*.12*Math.sin(Math.PI*u)}],
   trovao:[3.4,.7,(t,c,u)=>c.lp(0,c.r(),q(700,90,u))*2.6*Math.min(1,t*20)*(1-u)**1.4*(1+.6*Math.sin(P2*2.3*t+Math.sin(t*7)))]
  };
  /* ---- o som do lugar: roda sem emenda aparente ---- */

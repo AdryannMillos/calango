@@ -134,10 +134,10 @@ NA_TELA.cobra={
   else if(n==='treme')guizo(q,suave(0,12,m)*(1-suave((e.emenda?36:e.dois?41:50),(e.emenda?40:e.dois?45:54),m)),1);
   else if(n==='mirou'){if(q.p)longa((x0+hx)/2,y0,.1,.3,1,1);else{v.forma='pe';cara(cobraEsticada(x0,y0+4,x0-e.dir*3,(y0+hy)/2,hx-e.dir*4,hy+3),.02,.3,1,1)}if(r)aviso(g,...r.olho,.4+m/10*.6,1.7)}
   else if(n==='bote'){
-   const u0=trava(m/13,0,1),u=u0*u0*(3-2*u0)*.4+u0*.6,ya=q.p?q.y:q.y-4,x1=q.p?mistura(q.x,e.ax,.55):mistura(q.x,e.ax,.3),y1=q.p?q.y-14:ya-84,X=mistura(q.x,x1,u),Y=mistura(ya,y1,u);
+   const u0=trava(m/13,0,1),u=u0*u0*(3-2*u0)*.4+u0*.6,[X,Y]=dobraDaCobra(e);
    longa(X,Y,Math.atan2(hy-Y,Math.abs(hx-X)+2)*.8,1-suave(.8,1,u)*.5,1);if(m<14&&r)riscos(g,hx,hy,Math.atan2(hy-Y,hx-X),1)}
-  else if(n==='estirada'){const k=suave(0,16,m),x1=q.p?mistura(q.x,e.ax,.55):mistura(q.x,e.ax,.3),y1=q.p?q.y-14:q.y-88;
-   longa(mistura(x1,mistura(q.x,e.ax,.5),k),mistura(y1,q.p?q.y+16:q.y-34,k)+(MOLE?0:Math.sin(t*.12)*.8),.06,.28+(MOLE?0:.08*Math.sin(t*.2)),e.curta?1:3,e.curta?0:suave(8,20,m));if(!e.curta&&r&&m>4)zonzo(g,[r.cabeca[0],r.cabeca[1]-12])}
+  else if(n==='estirada'){const[X,Y]=dobraDaCobra(e);
+   longa(X,Y+(MOLE?0:Math.sin(t*.12)*.8),.06,.28+(MOLE?0:.08*Math.sin(t*.2)),e.curta?1:3,e.curta?0:suave(8,20,m));if(!e.curta&&r&&m>4)zonzo(g,[r.cabeca[0],r.cabeca[1]-12])}
   else if(n==='desce'||n==='cai'||n==='volta'&&m<=24){
    const z=n==='desce',ol=n==='cai'&&m<20?3:z?1:2;
    if(v.forma==='pe'&&z)dePe(0,.1,.1,ol);

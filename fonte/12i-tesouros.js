@@ -1,5 +1,4 @@
 /* ---------- tesouros novos: poderes, lascas de caixa, pedra de amolar, caudas perdidas e rótulos ---------- */
-const CORES_RABO=[['#d8a04a','#f0c878'],['#6fae5a','#b0d88a'],['#c86a4a','#f0a888'],['#8a7ac8','#c0b4f0'],['#b8a890','#e8dcc4'],['#4aa8a0','#9ae0d8'],['#d87a9a','#f8b8cc']];
 function pintaTesouros(){
  const vm='#c8372c',cr='#f4e2bb';
  /* cabaça com corda: agora ele boia */
@@ -12,8 +11,6 @@ function pintaTesouros(){
  BI.pederneira=peca(24,20,12,10,g=>{enche(g,'M-9 4C-9.6-1-6-4-2.6-3C-1-.6-1.4 3-3 6C-5.6 7.4-8.4 6.6-9 4Z',grad(g,-9,-4,-1,6,'#8a8a94','#54545e','#2e2e38'));enche(g,'M9 4.4C9.8 0 6.6-3.4 3-2.6C1 0 1.4 3.6 3 6.4C5.6 7.6 8.2 6.8 9 4.4Z',grad(g,1,-4,9,6,'#c8a07a','#8a6242','#553820'));for(const[a,l]of[[-1.57,6.4],[-2.2,4.6],[-.95,4.8],[-2.7,3.2],[-.45,3.4]]){g.save();g.translate(0,-1.6);g.rotate(a);enche(g,`M1.4-.9L${l} 0L1.4 .9Z`,a===-1.57?'#fff2b0':'#ffae3a');g.restore()}},{bojo:2,brilho:.6});
  /* labareda guardada num chifre de cabra */
  BI.labar=peca(20,26,10,17,g=>{enche(g,'M-.4 1C-6-1.6-5-6.6-2.4-9.4C-2.4-7.4-1.4-6.8-.6-7C-1.8-10.4 .6-13.6 2.2-15C2-11.6 6-8.6 5.4-4C5-1 2.4 1 -.4 1Z',grad(g,0,-15,0,1,'#ffd24a','#ff8a2a','#e0401e'));enche(g,'M0 .4C-2.6-1-2-4 -.2-6C1.4-4.4 2.8-2 0 .4Z','#fff2b8');enche(g,'M-6.4-.8C-4 .8 4 .8 6.4-.8C6 3 4 6.4 .4 7.6C-3.6 6.6-5.8 3.2-6.4-.8Z',grad(g,-6,0,6,0,'#e8d4a8','#a88450','#5e4424'));risca(g,'M-5.6 1.8C-2 3 2 3 5.6 1.8M-4.4 4C-1.6 5 1.6 5 4.2 4','rgba(80,50,24,.7)',.7)},{bojo:2.2,brilho:.6});
- /* pena de visagem: clara e fria */
- BI.visPena=peca(18,30,9,24,g=>{g.save();g.rotate(Math.PI+.16);penaLonga(g,22,8.4,['#f2f4ff','#b8c4f4','#8a98e0'],4,'#5a62b0');g.restore();g.fillStyle='#2a2450';g.beginPath();g.ellipse(-1.8,-11.6,1.1,1.6,0,0,TAU);g.ellipse(2.4,-11.2,1.1,1.6,0,0,TAU);g.fill()},{bojo:1.6,brilho:.5});
  /* lixa de riscar dos dois lados */
  BI.lixa=peca(24,20,12,10,g=>{g.save();g.rotate(-.32);enche(g,'M-9-4.6L9-4.6L9 4.6L-9 4.6Z',grad(g,0,-5,0,5,'#e0b070','#a87840'));enche(g,'M-8-3L8-3L8 3L-8 3Z','#5a1c16');pinta_(g,-8,8,-3,3,70,9,['rgba(220,120,90,.7)','rgba(20,4,4,.6)'],.2,.3);risca(g,'M-6 1.6L6-1.6M-5.4-1.4L6.4 1.4','#ffd27a',.7);g.restore();for(const[x,y]of[[8.6,-6.4],[10,-3],[5.4,-8]])risca(g,`M${x} ${y}l1.6-1.4`,'#ff9a3a',.8)},{bojo:1.6,brilho:.3,grao:.5});
  /* lasca de caixa de fósforo: quatro fazem um palito de vida */
@@ -34,8 +31,6 @@ function pintaTesouros(){
   enche(g,'M-2 0C-3.4 3 3.4 3 2 0L0-3Z',b);enche(g,'M-6.6 4.4C-3 3.2 3 3.2 6.6 4.4C6 9.4-6 9.4-6.6 4.4Z','#3a0a08');for(let k=0;k<5;k++){enche(g,`M${-5.4+k*2.3} 4.2L${-4.3+k*2.3} 6.8L${-3.2+k*2.3} 4Z`,'#fff6dc');if(k<4)enche(g,`M${-4+k*2.3} 8L${-3+k*2.3} 6L${-2+k*2.3} 8Z`,'#fff6dc')}
   if(i===1)risca(g,'M-3 10L-3.4 13M0 11L0 14M3 10L3.4 13',b,1.2)},{bojo:3.6,brilho:.45,grao:.3}));
 }
-/* rabinho de alguém: mexe sozinho, cada um da sua cor */
-function rabinho(g,x,y,n,t,k=1){const[c,cl]=CORES_RABO[n%CORES_RABO.length],v=MOLE?0:t,p=[];let X=x+5*k,Y=y,a=Math.PI+.4;for(let i=0;i<=11;i++){p.push([X,Y]);a+=Math.sin(v*.12-i*.6)*.2+.06;X+=Math.cos(a)*1.45*k;Y+=Math.sin(a)*1.45*k}desenhaPecas(g,[fioVivo(p,u=>(4.4*(1-u)**.8+.6)*k,c,cl)]);g.fillStyle='#e8a07a';g.beginPath();g.ellipse(p[0][0]+.8*k,p[0][1],1*k,2*k,0,0,TAU);g.fill()}
 /* ===== rótulos de caixa de fósforo ===== xilogravura de duas cores: papel e tinta preta */
 const PAPEL_ROT={varanda:'#f0b43c',fumaca:'#c8d0cc',arrasta:'#e8683a',prea:'#c9a05a',grilo:'#8fc05a',palha:'#f0d060',sebo:'#f0e0b0',bode:'#d85a4a',corisco:'#7a9ae0',couro:'#c98a4a',mandacaru:'#6fb070',rabo:'#6fc8d0',estopa:'#e8d8b8',dormida:'#f08040',fole:'#d8506a',ima:'#e8c050',vagalume:'#5a7ab0',santo:'#a8c8f0',xodo:'#f09aa8',seteanos:'#e8c84a'};
 const DESENHO_ROT={
@@ -65,4 +60,4 @@ function rotulo(g,id,x,y,w,ap=0){const k=w/26;g.save();g.translate(x,y);g.scale(
  g.save();g.translate(0,-3);g.lineCap=g.lineJoin='round';DESENHO_ROT[id]?.(g);g.restore();g.fillStyle='#160a08';g.fillRect(-9.4,10,18.8,2.6);g.fillStyle=PAPEL_ROT[id]||'#d8c090';for(let i=0;i<5;i++)g.fillRect(-7.6+i*3.4,10.9,1.8,.8);
  if(ap){g.globalAlpha=ap;g.fillStyle='#1b0f10';g.fillRect(-13.6,-17.6,27.2,35.2);g.globalAlpha=1}g.restore()}
 /* os poderes e achados novos, no pedestal e na barra */
-const VIVO_NOVO={renda:['renda',0,0],espaco:['renda',0,0],olho:['olhoFogo',0,0],fio:['amolar',0,0],cantiga:['cantiga',0,2],faisca:['pederneira',0,0],cabaca:['cabaca',0,2],candeeiro:['candeeiro',0,2],pisada:['pilaoMao',0,2],labareda:['labar',0,4],visagem:['visPena',0,9],riscada:['lixa',0,0],lasca:['lasca',0,0],amolar:['amolar',0,0]};
+const VIVO_NOVO={renda:['renda',0,0],espaco:['renda',0,0],olho:['olhoFogo',0,0],fio:['amolar',0,0],cantiga:['cantiga',0,2],faisca:['pederneira',0,0],cabaca:['cabaca',0,2],candeeiro:['candeeiro',0,2],pisada:['pilaoMao',0,2],labareda:['labar',0,4],riscada:['lixa',0,0],lasca:['lasca',0,0],amolar:['amolar',0,0]};

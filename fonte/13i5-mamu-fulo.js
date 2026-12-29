@@ -6,6 +6,8 @@ receita({
  dicas:['Depois do soco a mão fica presa no chão. É a hora de bater.','Fio de boneco avisa no chão antes de descer. Fique entre um e outro.'],cores:['#d8a868','#b8402e','#f4e6c8'],
  nova(v){const x=SALA.e8.x*T,y=SALA.e8.y*T;return{w:40,h:34,x:x+(v?21:18)*T-20,y:y+(v?9:8)*T,dir:1,mao:-1,o:{x:x+32*T,y:y+8*T+17},cara:{x:x+25*T,y:y+4.4*T,q:0},pega:0}},
  corpo(e){if(e.modo==='cara')return e.preso?[]:[{x:e.x+6,y:e.y+6,w:e.w-12,h:e.h-8}];return e.modo==='soco'||e.modo==='varre'||e.modo==='palma'?[{x:e.x+5,y:e.y+6,w:e.w-10,h:e.h-8}]:[]},
+ // as duas mãos apanham, e a cara quando ela desce
+ corpoTodo(e){const mao=(x,y,aberta)=>aberta?{x:x-16,y:y-29,w:32,h:28}:{x:x-19,y:y-39,w:38,h:56},cx=e.x+e.w/2,cy=e.y+e.h/2,o=mao(e.o.x,e.o.y,e.modo==='palma');return e.modo==='cara'||e.modo==='sobe'?[{x:cx-26,y:cy-68,w:52,h:92},{x:cx-32,y:cy-46,w:66,h:40},o]:[mao(cx,cy,e.modo==='varre'||e.modo==='palma'),o]},
  calma(e,c){vaiPara(e,(cur.x+21)*T,(cur.y+8)*T,2,.08);e.o.x=mistura(e.o.x,(cur.x+29)*T,.05);e.o.y=mistura(e.o.y,(cur.y+8)*T,.05)},
  paira(e,c){if(e.modo==='cansa')return outraMao(e,c);if(e.modo==='urra'){e.x=mistura(e.x,ARENA.meio+e.mao*90-20,.12);e.y=mistura(e.y,(cur.y+9)*T,.12);outraMao(e,c)}},
  desperta(e,c){vaiPara(e,ARENA.meio+e.mao*100,(cur.y+8.6)*T,3,.1);outraMao(e,c)},
@@ -36,11 +38,11 @@ const trocaMao=(e,sim)=>{if(!sim)return;const x=e.x,y=e.y;e.x=e.o.x-e.w/2;e.y=e.
 const soltaFio=(x,n,d)=>solta_('fio',x-3,(cur.y+2)*T,6,(chaoEm(x,(cur.y+4)*T)||0)-(cur.y+2)*T,q=>{q.fere=q.t>n&&q.t<n+d?1:0;if(q.t===n)som('teia');if(q.t>n+d+12)q.fim=1},{n,d});
 /* ---------- Comadre Fulozinha: dona da mata, cabelo de cipó. Quanto mais perto o assobio, mais longe ela está ---------- */
 receita({
- id:'fulo',nome:'Comadre Fulozinha',sala:'b7',vida:76,tostoes:40,roteiro:['chicote','cipos','assobio','roda'],
+ id:'fulo',nome:'Comadre Fulozinha',sala:'b7',vida:91,tostoes:40,roteiro:['chicote','cipos','assobio','roda'],
  arena:arenaDe('b7',6,38,{portas:[88,616],teto:1}),fora:[em('b7',60),em('b7',650)],premio:['carranca2',22,19],repouso:14,
  dicas:['Se o cabelo se enrola no chão, pule. Se ele sobe, fique parado embaixo.','Quando ela some, escute: assobio alto é ela longe, assobio baixinho é ela atrás de você.'],cores:['#6fae4a','#3f7a34','#c94a3a'],
  nova:v=>({w:16,h:32,x:SALA.b7.x*T+(v?14:20)*T,y:SALA.b7.y*T+19*T-32,dir:1,cabelo:0,sumida:0}),
- manso:['assobio'],fuga:['assobio'],
+ manso:['assobio'],
  vira(e){e.sumida=e.plana=0;e.cabelo=0},
  ronda(e,c){c.olha();if(e.onGround){const q=c.ab<74?-1:c.ab>150?1:0;if(q<0&&e.mt%30===10&&!e.wall){e.vy=-5;e.vx=-e.dir*3;e.onGround=false;som('pulo')}else e.vx=mistura(e.vx,q>0?e.dir*1.7:0,.16)}e.fase+=Math.abs(e.vx)*.13;c.chao(.36);e.cabelo=mistura(e.cabelo,0,.1)},
  escolhe:(e,c)=>c.ab<120?['chicote','chicote','cipos','assobio','roda']:['cipos','roda','assobio','cipos'],

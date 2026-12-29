@@ -16,6 +16,7 @@ function poseDe(e,u,o={}){
  if(e==='golpeB'){const k=suave(0,3.4,u),v=suave(9,14,u);return pose({hx:1.9*k*(1-v),hy:.4,tr:mistura(.3,.05,k),ca:-.12*k,nx:-4.8,na:.15,fx:4.4,mx:mistura(mistura(1.4,7.6,k),1.4,v),my:mistura(mistura(7,-3.6,k),8,v),wa:mistura(mistura(1.5,-1.05,k),.3,v),wo:mistura(0,-2.4,v),kx:mistura(-1,-3.4,k),ky:4.8,ra:Math.PI-.45,rc:.08,ro:1.4,lx:-1.2,ly:.8})}
  if(e==='golpeCima'){const k=suave(0,3.6,u),v=suave(9,14,u),ar=o.ar;return pose({hy:mistura(.9,-.5,k),tr:mistura(.16,-.1,k),ca:mistura(0,-.42,k)*(1-v),nx:ar?-3.2:-2.8,ny:ar?-2:0,na:ar?.6:0,fx:ar?2.8:2.8,fy:ar?-4:0,fa:ar?.4:0,mx:mistura(mistura(-3.6,4.6,k),1.4,v),my:mistura(mistura(-3,-7,k),8,v),wa:mistura(mistura(-3.3,-1.42,k),.3,v),wo:mistura(0,-2.4,v),kx:-1,ky:5.6,ra:Math.PI-.6,lx:-.4,ly:1.5})}
  if(e==='golpeBaixo'){const k=suave(0,3,u);return pose({hy:-1.6,tr:mistura(.12,.34,k),ca:.2*k,nx:-4.2,ny:-4.8,na:.9,fx:1.6,fy:-6.2,fa:.6,mx:mistura(4.4,4.2,k),my:mistura(.6,7.6,k),wa:mistura(.4,1.62,k),wo:0,kx:-2.8,ky:-1.8,ra:Math.PI+.6,rc:-.03,ro:1.1,lx:-.5,ly:-1.4})}
+ if(e==='bebe')return poseBebe(u);
  if(e==='cura'){if(u<18){const r=s(u*1.15);return pose({hy:.8,tr:.1,ca:.16,nx:-3,fx:3,mx:8.5,my:3+r*2,wa:-3.45+r*.05,wo:-14.5,kx:3.4,ky:5.4,ly:.6})}const b=s(u*.16);return pose({hy:.5+b*.15,tr:-.02,ca:.02,nx:-3,fx:3,mx:8.4,my:3.6,wa:-1.02+b*.03,wo:-10,kx:4.4,ky:2.4,ly:.8})}
  if(e==='dano')return pose({hx:-1.4,hy:-1,tr:-.36,ca:.34,nx:1.6,ny:-2.6,na:-.4,fx:4.8,fy:-3.6,fa:-.5,mx:5.4,my:-2.8,wa:-.2,wo:-3,kx:5.2,ky:-1.6,ra:Math.PI-1,rc:.02,ro:2.2,lx:1,ly:.6});
  if(e==='foge'){const f=o.fase||0,n=passada(f,6.4,4.6),l=passada(f+Math.PI,6.4,4.6);return pose({hx:.6,hy:.2+s(f*2)*.8,tr:.34,ca:-.34+s(f*2)*.05,nx:n.x-.4,ny:n.y,na:n.a,fx:l.x+1,fy:l.y,fa:l.a,mx:4.2+s(f*2)*1.4,my:-4.4+s(f*2+1)*1.3,wa:-1,kx:3.6+s(f*2+2)*1.4,ky:-5+s(f*2+3)*1.2,ra:Math.PI,lx:-2,ly:.2,ab:1})}
@@ -50,7 +51,7 @@ function fitaVoa(g,fase,x,y,ax,ay,comp,w,cores,t,sem){
  for(let i=0;i<n;i++){const b=Math.atan2(p[i+1][1]-p[i][1],p[i+1][0]-p[i][0]);g.strokeStyle=luzir(cores.lin||(cores.lin=lin(cores[0])),Math.sin(b)*.5,-.45,.8+Math.cos(b*3)*.2,LB,.95);g.lineWidth=w*(.7+.5*i/n);g.beginPath();g.moveTo(...p[i]);g.lineTo(...p[i+1]);g.stroke()}
  for(let i=1;i<=n;i+=1.5){const q=p[i|0];g.fillStyle=(i|0)%2?cores[1]:cores[2];g.beginPath();g.arc(q[0],q[1],w*.2,0,TAU);g.fill()}
 }
-/* o calango inteiro. d: {pose, t, olho, boca, cauda, arma, queimado, aceso, garras, traje, puxa} */
+/* o calango inteiro. d: {pose, t, olho, boca, cauda, arma, aceso, garras, traje, puxa, leva: desenha o que está nas mãos} */
 function calango(g,x,y,face,d){
  const q=d.pose,t=d.t||0,tr=TRAJES[d.traje]?d.traje:'cangaceiro',R0=CAL.roupa[tr],T0=TRAJES[tr],l=[];
  g.save();g.translate(x,y);g.scale(face*q.sx,q.sy);if(q.gr){g.translate(0,-8);g.rotate(q.gr);g.translate(0,8)}
@@ -77,9 +78,10 @@ function calango(g,x,y,face,d){
  {const[ax,ay]=na(-1.5,-8.1),ch=CAL[T0.chapeu];
   if(T0.chapeu==='reisado')l.push({f:(g,f)=>{for(let i=0;i<6;i++){const[u,v]=na(-8+i*.6,-6.6-i*.1);fitaVoa(g,f,u,v,q.lx-.15*i,q.ly+.2,8.5+i%3*1.6,.9,FITAS[i%4],t,i*.9)}}});
   if(!d.semChapeu)l.push({p:ch,x:ax,y:ay,a:cab-.2+(d.chapeu||0),sx:.92,sy:.92,d:.5})}
- const arma=ARMAS[d.arma]?d.arma:'fosforo',pa=arma==='fosforo'&&d.queimado?CAL.fosforoQueimado:CAL[arma],naMao=q.ab<=.5;
+ const arma=ARMAS[d.arma]?d.arma:'fosforo',pa=CAL[arma],naMao=q.ab<=.5;
  if(naMao){const a=q.wa,ox=Math.cos(a)*q.wo,oy=Math.sin(a)*q.wo;l.push({p:pa,x:bN.px+ox,y:bN.py+oy,a,d:.6});if(d.aceso)l.push({f:(g,f)=>{if(f)chama(g,bN.px+Math.cos(a)*(20.5+q.wo),bN.py+Math.sin(a)*(20.5+q.wo)-.6,5.4*d.aceso,t)}})}
  else if(!d.semArma){const[ax,ay]=em(-1,-3);l.unshift({p:pa,x:ax-6.5,y:ay+5,a:q.tr-.95})}
+ if(d.leva)l.push({f:(g,f)=>d.leva(g,f,bF.px,bF.py)});
  l.push({p:CAL.braco,x:sx,y:sy,a:bN.a1,d:.6},{p:mao,x:bN.ex,y:bN.ey,a:bN.a2,d:.5},{p:CAL.ombreira,x:sx-.1,y:sy-.5,a:q.tr+(bN.a1-.2)*.25});
  if(d.garras)l.push({p:CAL.garra,x:bN.px,y:bN.py,a:bN.a2+Math.PI/2-.2});
  desenhaPecas(g,l);g.restore();

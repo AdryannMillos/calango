@@ -12,9 +12,11 @@ function lencois(r){
     const x0=Math.max(i,i0)*T-(seco(i-1,j)?4:.4),x1=Math.min(k,i0+w)*T+(seco(k,j)?4:.4),t=Math.max(j*T,y0),b=Math.min((j+1)*T,fim);q.rect(x0,t,x1-x0,b-t+.5+(j+1>=j0+h&&seco(i,Math.ceil(j0+h))?4:0));i=k}}
    const ac=Math.ceil(j0)-1;let ini=null;for(let i=Math.floor(i0);i<=Math.ceil(i0+w);i++){const ar=i<i0+w&&!seco(i,Math.floor(j0))&&(j0%1?true:!seco(i,ac))&&!dentro(i+.5,j0-.05);if(ar&&ini===null)ini=i;if(!ar&&ini!==null){linhas.push([Math.max(ini,i0)*T-(seco(ini-1,Math.floor(j0))?3:0),Math.min(i,i0+w)*T+(seco(i,Math.floor(j0))?3:0),y0]);ini=null}}}
   const x0=Math.min(...rs.map(a=>a[0]))*T,x1=Math.max(...rs.map(a=>a[0]+a[2]))*T,y0=Math.min(...rs.map(a=>a[1]))*T,y1=Math.max(...rs.map(a=>a[1]+a[3]))*T;
+  // poço no leito de um rio raso (r.leito): é a mesma água de cima, então não tem flor d'água própria e só escurece para baixo
+  if(r.leito)return{x0,x1,y0:r.leito-7,y1,poco:1,molde:q,linhas:[],luz:[],corre:[]};
   return{x0,x1,y0,y1,molde:q,linhas,luz:linhas.length?linhas:[[x0,x1,y0]],corre:rs.filter(a=>a[4])}});
 }
-const CORES_AGUA={azul:['60,190,206','8,46,74','190,250,255'],mata:['70,140,110','14,44,40','216,248,214'],vazante:['96,140,120','26,50,46','240,250,214'],barragem:['70,128,132','12,34,42','208,240,238'],gruta:['60,150,150','8,32,42','196,244,236'],noite:['86,90,150','18,16,46','220,214,255']};
+const CORES_AGUA={azul:['60,190,206','8,46,74','190,250,255'],mata:['70,140,110','14,44,40','216,248,214'],inverno:['96,156,140','20,54,50','226,246,236'],subida:['150,186,190','30,54,60','240,248,250'],encanto:['60,160,140','8,40,38','186,255,226'],vazante:['96,140,120','26,50,46','240,250,214'],barragem:['70,128,132','12,34,42','208,240,238'],gruta:['60,150,150','8,32,42','196,244,236'],noite:['86,90,150','18,16,46','220,214,255']};
 /* um facho de luz dentro d'água, já borrado */
 const RESTIAS={};
 function restia(cc){if(RESTIAS[cc])return RESTIAS[cc];const w=132,h=160,a=tela(w,h),b=pincel(a),q=b.createLinearGradient(0,0,0,h);q.addColorStop(0,`rgba(${cc},.42)`);q.addColorStop(.5,`rgba(${cc},.16)`);q.addColorStop(1,`rgba(${cc},0)`);b.filter='blur(5px)';b.fillStyle=q;b.beginPath();b.moveTo(54,0);b.lineTo(76,0);b.lineTo(112,h);b.lineTo(24,h);b.fill();return RESTIAS[cc]=a}
@@ -25,7 +27,7 @@ function aguaFunda(g,r,k,lx,ly,t){
   g.save();sala();g.clip(a.molde);
   // reflexo tremido logo abaixo da flor d'água
   if(!MOLE)for(const[A,B,yl]of a.linhas){const X=Math.max(0,Math.round((A-lx)*E)),W=Math.min(VW*E,Math.round((B-lx)*E))-X,Y=Math.round((yl-ly)*E);if(Y<12*E||Y>=VH*E||W<=0)continue;const foto=tiraEspelho(g);g.setTransform(1,0,0,1,0,0);for(let i=0;i<12;i++){g.globalAlpha=.42*(1-i/12);g.drawImage(foto,X,Y-(i+1)*E,W,E,X+Math.sin(t*.05+i*.8)*(.2+i*.1)*E,Y+i*E,W,E)}g.globalAlpha=1;sala()}
-  const q=g.createLinearGradient(0,y0,0,y0+Math.max(90,Math.min(340,y1-y0)));q.addColorStop(0,`rgba(${ca},.26)`);q.addColorStop(.3,`rgba(${ca},.3)`);q.addColorStop(1,`rgba(${cb},.6)`);g.fillStyle=q;g.fillRect(x0-6,y0,x1-x0+12,y1-y0+8);
+  const q=g.createLinearGradient(0,y0,0,y0+Math.max(90,Math.min(340,y1-y0)));if(a.poco){q.addColorStop(0,`rgba(${cb},0)`);q.addColorStop(.12,`rgba(${cb},.42)`);q.addColorStop(.3,`rgba(${cb},.72)`);q.addColorStop(.62,'rgba(3,12,18,.92)')}else{q.addColorStop(0,`rgba(${ca},.26)`);q.addColorStop(.3,`rgba(${ca},.3)`);q.addColorStop(1,`rgba(${cb},.6)`)}g.fillStyle=q;g.fillRect(x0-6,y0,x1-x0+12,y1-y0+8);
   // réstias de luz que balançam lá dentro
   g.globalCompositeOperation='lighter';const rs=restia(cc);for(const[A,B,yl]of a.luz)for(let i=0,n=Math.min(14,Math.ceil((B-A)/62));i<n;i++){const u=A+(i+.5)*(B-A)/n+Math.sin(v*.008+i*2.1)*14,l=Math.min(y1-yl,90+i%3*56);if(u<lx-60||u>lx+VW+60)continue;g.globalAlpha=.5+.26*Math.sin(v*.02+i*1.7);g.drawImage(rs,u-44,yl-2,88,l)}
   g.globalAlpha=1;g.globalCompositeOperation='source-over';g.restore();g.save();sala();g.lineCap='round';
@@ -45,6 +47,8 @@ function quedaDagua(g,[i,j,w,h],r,t){
  const f=fiosDagua(),L=64;for(const[s,a,d]of[[3.1,.5,0],[4.7,.7,23]]){g.globalAlpha=a;for(let yy=y-L+((v*s+d)%L);yy<y+H;yy+=L)g.drawImage(f,d,0,60,256,x,yy,W,L)}
  g.restore();for(let i=0;i<5;i++){const u=(i*.37+v*.03)%1;g.globalAlpha=.5*(1-u);g.fillStyle=`rgb(${cc})`;g.beginPath();g.ellipse(x+W*(.1+.2*i)+Math.sin(i*7+v*.1)*3,y+H-2-u*7,5+u*8,2.4+u*3,0,0,TAU);g.fill()}g.globalAlpha=1;
 }
+/* a primeira cachoeira da partida parava o jogo por um quarto de segundo, enquanto a placa de vídeo aprendia a desenhar. Agora ela aprende atrás da tela de abertura */
+function ensaiaFase(g){g.save();g.setTransform(E,0,0,E,0,0);quedaDagua(g,[3,-2,1.3,12],SALA.b1,quadro);quedaDagua(g,[9.03,1.02,2,8],SALA.b6,quadro);g.restore()}
 /* coluna de fogo: primeiro só lambe a boca, depois sobe inteira */
 function colunaDeFogo(g,a,t){
  const u=fogoEm(a);if(u<=0)return;const x=a[0]*T,y=a[1]*T-3,h=u<.5?7+Math.sin(t*.7)*2:(a[4]||4)*T*u,s=u<.5?4:7.6;g.save();g.translate(x,y);
@@ -77,23 +81,12 @@ function faseAtras(g,k,r,lx,ly,t){
  for(const o of r.soltas){const p=v.laje?.[o.n];if(!p||o.fora>0&&o.fora<=170&&o.fora>16)continue;const z=o.t>0?Math.sin(o.t*1.9)*Math.min(1.6,o.t*.07):0,y=o.t>0?o.t*.03:0;if(o.fora>0)g.globalAlpha=1-o.fora/16;cola(g,p,o.i*T+z,o.j*T+y);g.globalAlpha=1}
  for(const a of r.pilao||[]){const p=v.pilao?.[a[3]],x=(a[0]+a[3]/2)*T;if(!p||!ve(x,(a[1]+a[2])*T/2,(a[2]-a[1])*T))continue;const u=Math.max(0,pilaoEm(a)),y0=a[1]*T,y=mistura(y0+7,a[2]*T-3,u),tr=pilaoEm(a)<0?Math.sin(relogio*1.7)*.8:0;
   g.save();g.beginPath();g.rect(a[0]*T-12,y0,a[3]*T+24,(a[2]-a[1])*T+10);g.clip();for(let yy=y-86;yy>y0-80;yy-=66){g.fillStyle='#1b0f10';g.fillRect(x-4.4+tr,yy-66,8.8,70);g.fillStyle=r.clima==='barragem'?'#6f7f7a':'#6b4e36';g.fillRect(x-3.4+tr,yy-66,6.8,70)}cola(g,p,x+tr,y);g.restore()}
+ if(k.caras)olhosDaMata(g,k,r,t);if(r.neblina)neblina(g,r,lx,ly,t);
  for(const c of coisas)if(c.k==='alav'&&c.sala===r.id)alavanca(g,c.x-r.x*T,c.y-r.y*T+1,quebradas.has(c.nome));
  if(v.cofre)for(const c of cofres)if(c.sala===r.id&&!ouroPego.has(c.id)){const x=c.x-r.x*T,y=c.y-r.y*T;if(ve(x,y,30)){const q=MOLE?0:Math.max(0,Math.sin(t*.02+x)-.96)*18;g.save();g.translate(x,y+1);g.rotate(Math.sin(t*.9)*.02*q);cola(g,v.cofre,0,0);g.restore();if((t+x|0)%90<14)brilhoPonta(g,x-3,y-13,Math.sin((t+x|0)%90/14*Math.PI)*1.2)}}
 }
-/* na frente de quem anda: a parede de mentira e o véu das visagens */
-function faseFrente(g,k,r,t){
- let n=0;for(const f of r.veus){
-  if(f.k==='f'){const p=k.vivas?.falsa?.[n++];if(!p||f.some>=1)continue;g.globalAlpha=1-f.some;cola(g,p,0,0);g.globalAlpha=1;continue}
-  veuDeVisagem(g,f,t);
- }
-}
-/* o véu: pano de luz fria com rostos que vão e vêm. Só a carreira de visagem atravessa */
-function veuDeVisagem(g,f,t){
- const x=f.x*T,y=f.y*T,w=f.w*T,h=f.h*T,v=MOLE?0:t;g.save();g.beginPath();g.rect(x-6,y,w+12,h);g.clip();g.globalCompositeOperation='lighter';clareia(g,'#8fa0ff',x+w/2,y+h/2,h*.8,.4);
- for(let i=0,n=Math.ceil(w/4)+1;i<n;i++){const u=x+i*w/(n-1),q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'rgba(190,200,255,.5)');q.addColorStop(.5,'rgba(140,150,240,.28)');q.addColorStop(1,'rgba(200,210,255,.5)');g.strokeStyle=q;g.lineWidth=3.2+Math.sin(v*.04+i)*1.2;g.beginPath();for(let k=0;k<=10;k++)g.lineTo(u+Math.sin(v*.035+k*.7+i*1.4)*3,y+h*k/10);g.stroke()}
- g.globalCompositeOperation='source-over';for(let i=0;i<3;i++){const u=(i*.37+v*.0021)%1,a=Math.sin(u*Math.PI)*.75,X=x+w/2+Math.sin(i*5+v*.02)*w*.22,Y=y+h*(1-u);g.globalAlpha=a;g.fillStyle='#eef0ff';g.beginPath();g.ellipse(X,Y,5,6.6,0,0,TAU);g.fill();g.fillStyle='#2a2450';for(const s of[-1.9,1.9]){g.beginPath();g.ellipse(X+s,Y-1,1.1,1.6,0,0,TAU);g.fill()}g.beginPath();g.ellipse(X,Y+3,1.1,1.6,0,0,TAU);g.fill()}
- g.restore();g.globalAlpha=1;
-}
+/* na frente de quem anda: a parede de mentira */
+function faseFrente(g,k,r,t){let n=0;for(const f of r.veus){const p=k.vivas?.falsa?.[n++];if(!p||f.some>=1)continue;g.globalAlpha=1-f.some;cola(g,p,0,0);g.globalAlpha=1}}
 /* o que ele solta: bola de fogo, labareda para cima, onda da pisada e roda de fogo */
 function desenhaTiros(g,a,t){
  for(const q of tiros){const x=q.x,y=q.y,cx=x+q.w/2,cy=y+q.h/2,u=q.t/q.vida;

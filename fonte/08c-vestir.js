@@ -1,6 +1,6 @@
 /* ---------- veste as salas novas: a planta diz o que vai onde, e cada clima arruma a casa do seu jeito ---------- */
 const DENTRO=new Set(['gruta','forno','ocre','azul','barragem','casarao']);
-for(const r of salas)if(!ROCHA[r.id])ROCHA[r.id]=r.rocha||{dourada:'barro',poente:'granito',luar:'granito',aurora:'granito',gruta:'calcario',forno:'barro',branca:'seca',vazante:'lama',mata:'humus',ocre:'arenito',azul:'lavada',barragem:'cimento',casarao:'tijolo',noite:{vila:'barro',caatinga:'seca',acude:'lama',engenho:'humus'}[r.regiao]}[r.clima];
+for(const r of salas)if(!ROCHA[r.id])ROCHA[r.id]=r.rocha||{dourada:'barro',poente:'granito',luar:'granito',aurora:'granito',gruta:'calcario',forno:'barro',branca:'seca',vazante:'lama',mata:'humus',inverno:'barro',subida:'granito',encanto:'humus',ocre:'arenito',azul:'lavada',barragem:'cimento',casarao:'tijolo',noite:{vila:'barro',caatinga:'seca',acude:'lama',engenho:'humus'}[r.regiao]}[r.clima];
 Object.assign(FIRME,{
  branca:{corte:3.4,pinga:6,fundo:[10,64],borda:{k:.26,l:2.2,cor:[1.1,.92,.66]}},vazante:{corte:3.2,pinga:6,fundo:[10,60],borda:{k:.3,l:2.2,cor:[1,.78,.42]}},
  noite:{corte:2.6,pinga:5,fundo:[8,42],borda:{k:.56,l:2.3,cor:[.62,.44,.6]}},mata:{corte:2.8,pinga:5,fundo:[8,44],borda:{k:.5,l:2.3,cor:[.52,.74,.36]}},
@@ -11,7 +11,7 @@ const BREU={gruta:[.004,.008,.012],azul:[.002,.011,.018],barragem:[.006,.01,.012
 /* a cor do clarão que vem de cada lugar, quando se olha para ele por uma abertura */
 const CLARAO={dourada:[255,214,150],poente:[255,170,128],luar:[168,192,255],aurora:[255,206,190],branca:[255,240,208],vazante:[255,224,150],noite:[190,140,210],mata:[190,236,150],gruta:[130,180,172],ocre:[226,150,90],azul:[110,216,232],barragem:[150,190,188],forno:[255,150,76],casarao:[184,150,220]};
 /* a prateleira que não é pedra: tábua no meio de gente, galho na mata */
-const PISO_DE={dourada:'tabua',forno:'tabua',casarao:'tabua',mata:'galho',vazante:'tabua'};
+const PISO_DE={dourada:'tabua',forno:'tabua',casarao:'tabua',mata:'galho',encanto:'galho',vazante:'tabua'};
 for(const r of salas)if(!MONTA[r.id]){r.nova=1;r.pisa=r.pisa||PISO_DE[r.clima]||(r.clima==='noite'&&r.regiao!=='caatinga'?'tabua':'');if(r.pisa)SEM_LAJE.add(r.id);if(r.clima==='forno')COM_PAREDE.add(r.id)}
 /* quanto de ar fica entre a gente e o enfeite, em cada clima */
 const AR_LONGE={dourada:.26,poente:.4,luar:.42,aurora:.36,branca:.3,vazante:.3,noite:.34,mata:.32,gruta:.3,ocre:.26,azul:.34,barragem:.28,forno:.24,casarao:.24};
@@ -58,6 +58,8 @@ function limpaNo(x){return x*T}
 async function pedacoDePedra(r,E,op,a,b,w,h,dentro){
  const m=2,W=(w+m*2)*T,H=(h+m*2)*T,campo=campoDe((x,y)=>dentro(x+(a-m)*T,y+(b-m)*T),W,H,2),c=tela(W*E,H*E);await pintaMassa(c,campo,{...op,ux:op.ux+(a-m)*T,uy:op.uy+(b-m)*T,quina:7});return{c,W,H,m};
 }
+/* some aos poucos nas beiradas de cima e de baixo */
+function esfuma(q,m){const g=pincel(q.c),H=q.c.height,l=g.createLinearGradient(0,0,0,H);l.addColorStop(0,'rgba(0,0,0,0)');l.addColorStop(m/H,'#000');l.addColorStop(1-m/H,'#000');l.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=l;g.fillRect(0,0,q.c.width,H);g.globalCompositeOperation='source-over'}
 async function recorte(p,E,x,y,w,h){const c=tela(w*E,h*E);pincel(c).drawImage(p.c,-x*E,-y*E);return{c,x:0,y:0,w,h}}
 
 /* ===== o que cada nome da planta pinta ===== x,y em unidades; v = o número que vem depois do lugar */
@@ -93,8 +95,8 @@ const DECO={
  tacho:(c,x,y)=>{c.atras(tachoDeMel(62,c.luz,c.E),x,y+2,{},.1);c.k.chamas.push([x-3,y-1,6,1],[x+4,y-1,5,3]);c.k.luzes.push([x,y-16,84,.6,'#ff9a4a'])},
  forma:(c,x,y)=>c.atras(formasDeAcucar(c.luz,c.E,x|0),x,y+2),mamulengo:(c,x,y)=>c.atras(mamulengoPendurado(c.luz,c.E,x|0),x,y,{},.14),
  alambique:(c,x,y)=>{c.atras(alambique(c.luz,c.E),x,y+2,{},.08);c.k.luzes.push([x-20,y-10,70,.6,'#ff9a4a'])},
- xaxim:(c,x,y)=>c.atras(xaxim(34,c.luz,c.E,x|0),x,y+3,{},.12),bromelia:(c,x,y)=>c.frente(bromelia(.86,c.luz,c.E,x|0),x,y+2,20),pedra:(c,x,y)=>c.atras(pedraMusgosa(58,34,c.luz,c.E,x|0),x,y+4),orquidea:(c,x,y)=>c.atras(orquidea(c.luz,c.E,x|0),x,y+3,{},.05),
- gameleira:(c,x,y)=>c.atras(troncoVelho(104,y+10,c.luz,c.E,7),x,y+5,{},.4),urucu:(c,x,y,v=1)=>c.atras(casaDeUrucu(38*v,c.luz,c.E,x|0),x,y,{},.05),fumo:(c,x,y)=>c.frente(fumoNaPedra(c.luz,c.E),x,y+3,44),carranca:(c,x,y,v=0)=>c.atras(carranca(.8,c.luz,c.E,v),x,y+3,{},.06)
+ xaxim:(c,x,y,v=1)=>c.atras(xaxim(34*v,c.luz,c.E,x|0),x,y+3,{},.12),bromelia:(c,x,y)=>c.frente(bromelia(.86,c.luz,c.E,x|0),x,y+2,20),pedra:(c,x,y)=>c.atras(pedraMusgosa(58,34,c.luz,c.E,x|0),x,y+4),orquidea:(c,x,y)=>c.atras(orquidea(c.luz,c.E,x|0),x,y+3,{},.05),
+ gameleira:(c,x,y)=>c.atras(arvoreMae(37*T,y+10,c.luz,c.E,7,104,'#74624e'),x,y+5,{},.26),urucu:(c,x,y,v=1)=>c.atras(casaDeUrucu(38*v,c.luz,c.E,x|0),x,y,{},.05),fumo:(c,x,y)=>c.frente(fumoNaPedra(c.luz,c.E),x,y+3,44),carranca:(c,x,y,v=0)=>c.atras(carranca(.8,c.luz,c.E,v),x,y+3,{},.06)
 };
 /* ===== onde a gente pisa e onde cabe uma luz ===== */
 const livre=(r,i,j)=>{const l=r.g[j];return!!l&&(l[i]==='.'||l[i]==='~')};
@@ -123,7 +125,7 @@ async function vesteSala(r,A,D,luz,E,k,op){
   atras(p,x,y,o={},ar){A.push(g=>por(g,p,x,y,{...comLongo,...(ar!==undefined?{ar}:{}),...o}))},
   longe(p,x,y,ar){A.push(g=>por(g,p,x,y,{...comLongo,ar}))},
   frente(p,x,y,l=0){D.push(g=>{if(l)contato(g,x,y-1,l,3,.45);por(g,p,x,y)})},
-  brilhoso(x,y){const cor=cl==='azul'?'#8fdcf0':cl==='mata'?'#c8f080':cl==='ocre'?'#f0c080':'#7fd8c4';D.push(g=>por(g,cogumelo(14+q()*8,luz,E,x|0,cor),x,y+2));k.luzes.push([x,y-9,58,.75,cor]);(k.fulgor=k.fulgor||[]).push([x,y-10,20,cor])}};
+  brilhoso(x,y){const cor=cl==='azul'?'#8fdcf0':cl==='mata'||cl==='inverno'?'#c8f080':cl==='encanto'?'#8ff0c8':cl==='ocre'?'#f0c080':'#7fd8c4';D.push(g=>por(g,cogumelo(14+q()*8,luz,E,x|0,cor),x,y+2));k.luzes.push([x,y-9,58,.75,cor]);(k.fulgor=k.fulgor||[]).push([x,y-10,20,cor])}};
  for(const s of(r.deco||'').split('|')){if(!s.trim())continue;const[n,xy,v]=s.trim().split(/\s+/),[x,j]=xy.split(',').map(Number);await DECO[n](c,x*T,j===undefined?alturaDe(r,x):j*T,v===undefined?undefined:+v);if(cansou())await pausa()}
  if(r.raizes)for(let x=70;x<w;x+=90+q()*60)c.atras(raizes(70,90+q()*70,luz,E,x|0),x,vaoAcima(r,x/T|0,4)>-1e5?vaoAcima(r,x/T|0,4):0,{},.12);
  // casario: cada prateleira é o telhado de uma casa. As mais altas ficam mais longe
@@ -146,10 +148,10 @@ async function vesteSala(r,A,D,luz,E,k,op){
  const evita=[];for(const p of corridas(r.g,'^')){const l=p.n*T-10,x=(p.i+p.n/2)*T,b=r.g[p.j+1]?.[p.i]==='g'?r.chao[x|0]:(p.j+1)*T,s=p.i*3+p.j;D.push(g=>{contato(g,x,b+2,l+12,4,.6);por(g,touceira(l+4,7.6,s,luz,E,{k:.8}),x,b+2.2)});k.espinhos.push({p:touceira(l+6,6.4,s+17,luz,E),x,y:b+4.6});k.perigo.push([p.i*T+3,(p.i+p.n)*T-3,b-3]);evita.push([p.i-.6,p.i+p.n+.6])}
  for(const a of r.agua||[])evita.push([a[0]-.4,a[0]+a[2]+.4]);for(const o of Object.values(r.portas))if(o.lado==='b')evita.push([o.a-.8,o.a+o.n+.8]);
  acendeLuzes(r,D,k,luz,E,q);
- if(MATO_DE[cl])k.mato=sorteiaMato(r,luz,E,r.w+r.h,{evita,...MATO_DE[cl]});
+ if(MATO_DE[cl])k.mato=MATO_DE[cl].jeito?MATO_DE[cl].jeito(r,luz,E,evita):sorteiaMato(r,luz,E,r.w+r.h,{evita,...MATO_DE[cl]});
  // samambaia na beirada das pedras, onde tem umidade
- if(cl==='gruta'||cl==='mata'||cl==='azul'){const cs=cl==='mata'?['#5f9a4a','#76b050','#4a8a42']:cl==='azul'?['#4a8a8a','#5a9a90','#3f7a80']:undefined;for(const[x,y,t]of lugaresDePe(r))if(t==='#'&&q()<(cl==='mata'?.2:.1))D.push(g=>por(g,samambaia(8+q()*6,(x|0)%9,luz,E,cs),x,y+1))}
- if(cl==='mata'||cl==='azul')for(const t of topos(r).filter(t=>t.n>5&&t.j<r.h-4))if(q()<.5&&r.g[t.j+3]?.[t.i]==='#')D.push(g=>por(g,limoNaPedra(56,luz,E,t.i),t.i*T+2,t.j*T));
+ if(cl==='gruta'||cl==='mata'||cl==='encanto'||cl==='azul'){const cs=cl==='mata'?['#5f9a4a','#76b050','#4a8a42']:cl==='encanto'?['#3f8a5a','#5aa870','#2f6a4a']:cl==='azul'?['#4a8a8a','#5a9a90','#3f7a80']:undefined;for(const[x,y,t]of lugaresDePe(r))if(t==='#'&&q()<(VERDES.has(cl)?.2:.1))D.push(g=>por(g,samambaia(8+q()*6,(x|0)%9,luz,E,cs),x,y+1))}
+ if(cl==='mata'||cl==='encanto'||cl==='azul')for(const t of topos(r).filter(t=>t.n>5&&t.j<r.h-4))if(q()<.5&&r.g[t.j+3]?.[t.i]==='#')D.push(g=>por(g,musgoNaPedra(56,luz,E,t.i),t.i*T+2,t.j*T));
  await pecasVivas(r,D,k,luz,E,op);
  k.fecho=r.g.some(l=>l.includes('P'))?dentro&&cl!=='forno'&&cl!=='casarao'?{dentes:await dentesDePedra(luz,E,ROCHA[r.id])}:{porteira:cl==='casarao'?grade(14,96,luz,E):porteira(luz,E)}:null;
 }
@@ -167,13 +169,18 @@ function acendeLuzes(r,D,k,luz,E,q){
   else{D.push(g=>por(g,lamparina(13,luz,E),x,y+1.6));k.chamas.push([x,y-10.8,3.2,x&3])}}
 }
 /* tudo que o jogo move, esconde ou quebra vai pintado em folhas separadas */
-async function pecasVivas(r,D,k,luz,E,op){
- const v=k.vivas,cl=r.clima;
- for(const o of r.obs){const x=(o.x+o.w/2)*T,y=(o.y+o.h)*T;
+/* tudo que segura o calango e um dia sai do caminho tem de aparecer: parede rachada, assoalho podre, porta de candeia, porteira.
+   Vale para qualquer sala; o que a pintura dela já fez à mão fica como está */
+function fechos(r,k,luz,E){
+ const cl=r.clima;k.taipas=k.taipas||[];
+ for(const o of r.obs){const x=(o.x+o.w/2)*T,y=(o.y+o.h)*T;if(k.taipas.some(t=>t.id===o.id))continue;
   if(o.k==='B')k.taipas.push({id:o.id,x,y,p:taipa(o.w*T,o.h*T,luz,E,o.x),q:entulho(o.w*T-2,luz,E)});
   else if(o.k==='a')k.taipas.push({id:o.id,x,y:o.y*T,p:assoalho(o.w*T,luz,E,o.x),q:null});
   else if(o.k==='D')k.taipas.push({id:o.id,x,y,p:portaDeCandeia(o.w*T,o.h*T,luz,E),q:null});
   else if(o.id!=='carrancas')k.taipas.push({id:o.id,x,y,p:cl==='barragem'||cl==='casarao'?grade(o.w*T-2,o.h*T,luz,E):tramela(o.w*T-2,o.h*T,luz,E),q:null})}
+}
+async function pecasVivas(r,D,k,luz,E,op){
+ const v=k.vivas,cl=r.clima;fechos(r,k,luz,E);
  for(const o of r.tambores)(v.zabumba=v.zabumba||{})[o.n]=zabumba(o.n*T,luz,E);
  for(const b of r.balsa||[])(v.balsa=v.balsa||{})[b[4]]=balsa(b[4]*T,luz,E,cl);
  for(const b of r.pilao||[])(v.pilao=v.pilao||{})[b[3]]=pilaoDeCair(b[3]*T-2,luz,E,cl);
@@ -182,5 +189,5 @@ async function pecasVivas(r,D,k,luz,E,op){
  // laje solta: a mesma pedra da sala, fina e rachada
  for(const n of new Set(r.soltas.map(o=>o.n))){const l=n*T,p=await pedacoDePedra(r,E,{...op,fundo:[900,1000],borda:{k:.5,l:1.6,cor:[1,.8,.6]}},4,4,n,1,(x,y)=>{const X=x-4*T,Y=y-4*T,u=X/l;return X>0&&X<l&&Y>0&&Y<8+3*Math.sin(Math.PI*u)+(liso(R.medio,X*2.4,n*9)-.5)*4}),q=await recorte(p,E,p.m*T-6,p.m*T-6,l+12,T+14),g=pincel(q.c),r0=sorte(n);g.scale(E,E);g.translate(6,6);for(let i=0;i<n*2;i++){const x=6+r0()*(l-12);traco(g,`M${x} 0L${x+(r0()-.5)*6} 4L${x+(r0()-.5)*8} 9`,'rgba(16,8,8,.85)',1)}(v.laje=v.laje||{})[n]={...q,x:6,y:6}}
  // parede de mentira: igual à pedra em volta, até alguém encostar
- for(const f of r.veus)if(f.k==='f'){const ehPedra=(x,y)=>{const i=x/T|0,j=y/T|0,c=r.g[trava(j,0,r.h-1)][trava(i,0,r.w-1)];return x<0||x>=r.w*T||c==='#'||c==='f'||c==='g'||y>=r.chao[trava(x|0,0,r.w*T)]},p=await pedacoDePedra(r,E,op,f.x,f.y,f.w,f.h,ehPedra),x0=f.x===0?0:-7,x1=f.x+f.w===r.w?0:7;(v.falsa=v.falsa||[]).push({...await recorte(p,E,p.m*T+x0,p.m*T-7,f.w*T+x1-x0,f.h*T+14),x:-f.x*T-x0,y:-f.y*T+7,n:v.falsa?.length||0})}
+ for(const f of r.veus){const ehPedra=(x,y)=>{const i=x/T|0,j=y/T|0,c=r.g[trava(j,0,r.h-1)][trava(i,0,r.w-1)];return x<0||x>=r.w*T||c==='#'||c==='f'||c==='g'||y>=r.chao[trava(x|0,0,r.w*T)]},p=await pedacoDePedra(r,E,op,f.x,f.y,f.w,f.h,ehPedra),x0=f.x===0?0:-7,x1=f.x+f.w===r.w?0:7;q=await recorte(p,E,p.m*T+x0,p.m*T-18,f.w*T+x1-x0,f.h*T+36);esfuma(q,18*E);(v.falsa=v.falsa||[]).push({...q,x:-f.x*T-x0,y:-f.y*T+18})}
 }

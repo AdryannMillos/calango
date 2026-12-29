@@ -48,35 +48,43 @@ function comeca(direto){
  if(estado!=='titulo')return;estado='jogo';acordaSom();$('abre').hidden=true;cv.focus({preventScroll:true});if(matchMedia('(pointer:coarse)').matches)$('jogo').scrollIntoView({block:'start',behavior:MOLE?'auto':'smooth'});calmo=true;folga=6;if(direto!==1&&novato())comecoDoComeco();else saudacao();
 }
 function saudacao(){
- msg(visitadas.size>1||temMapa?'Bem-vindo de volta.':'Converse com o sapo cordelista, ali do lado: chegue perto e {aperte conversa}.',320);
+ if(veioDeAntes){veioDeAntes=false;return msg('A cura mudou: agora ele bebe água da quartinha de Bibiana. Parado, {aperte curar}. São três goles, e a rede enche.',520)}
+ msg(!temQuartinha()?'Tem uma quartinha na porta de casa. Vá até lá: {lados} anda.':visitadas.size>1||temMapa?'Bem-vindo de volta.':'Converse com o sapo cordelista, debaixo da árvore: chegue perto e {aperte conversa}.',320);
 }
+/* primeiro dia: ele acaba de chegar da estrada, em pé, de frente para a casa dele */
+function chegaDaEstrada(){if(temQuartinha()||cur.id!=='s')return;const o=naFileira(SALA.s,16.3);Object.assign(p,{rest:false,x:o.x-5,y:o.y-p.h,face:1,vx:0,vy:0});p.px=p.x;p.py=p.y;p.safe={x:p.x,y:p.y};segue(1)}
 $('jogar').addEventListener('click',()=>comeca());
 /* apaga a partida guardada: pede para confirmar, porque no controle é fácil escorregar para cá */
 const DENOVO=$('denovo').textContent,desarmaDenovo=()=>{const b=$('denovo');delete b.dataset.certo;b.textContent=DENOVO};$('denovo').addEventListener('blur',desarmaDenovo);
 $('denovo').addEventListener('click',()=>{const b=$('denovo');if(estado!=='titulo')return;if(!b.dataset.certo){b.dataset.certo=1;b.textContent='Tem certeza? Apaga a partida guardada.';return}comeca(1);zera();comecoDoComeco()});
-const comecoDoComeco=()=>abreFolheto('abertura',()=>{feitos.add('abertura');saudacao()});
+const comecoDoComeco=()=>abreFolheto('abertura',()=>{feitos.add('abertura');chegaDaEstrada();saudacao()});
 $('folheto').addEventListener('click',e=>{if(e.target.closest('#pula'))pulaFolheto();else if(!filme?.quadros[filme.i]?.resumo||e.target.closest('#vira'))segueFolheto()});
-addEventListener('resize',()=>{if(filme)medeFolheto()});
+addEventListener('resize',()=>{if(filme)medeFolheto();if(carona?.aberta)ESTRADA.mede()});
+$('viagem').addEventListener('click',()=>{if(carona)carona.pula=1});
 /* ---------- progresso: fica guardado no próprio aparelho, para continuar outro dia ---------- */
 const GAVETA='calango-progresso';
 let treino=null; // a partida de verdade, guardada à parte enquanto alguém passeia pelos atalhos da oficina
 /* a cauda perdida é guardada pelo lugar dentro da sala: assim o mundo pode crescer sem ela se perder */
 const lugarDe=o=>{const r=salaEm(Math.floor(o.x/T),Math.floor(o.y/T))||cur;return{sala:r.id,x:o.x-r.x*T,y:o.y-r.y*T}};
 const ANTIGAS={s:[70,28],f:[118,28],o:[122,46],l:[30,26],a:[36,0],n:[70,0],g:[0,24],r:[0,64],t:[44,64],p:[30,46],c:[70,46],q:[96,46]},REDE_ANTIGA=['s','g','f','n','t','c'];
-const progresso=()=>({v:8,max:p.max-(tem('santo')?2:0),afio:p.afio,achados:[...achados],usando:[...usando],espacos,lidos:[...lidos],folhas:[...folhas],riscadas:[...riscadas],feitos:[...feitos],pontos:[...pontos],carimbos:[...carimbos],devolvidas:[...devolvidas],falou:{...falou},matou:{...matou},lutas:{...lutas},trapos,jogado,leva,poderes:Object.keys(PODERES).filter(k=>p[k]),vencidas:[...vencidas],peguei:[...peguei],comprados:[...comprados],quebradas:[...quebradas],tampas:['s','c'].filter(k=>tampas[k].aberta),money:p.money,hasTail:p.hasTail,folheto:temMapa,traje,arma,rede:redes[cp].nome,visited:[...visitadas],gold:[...ouroPego],tail:cauda&&{...lugarDe(cauda),money:cauda.money}});
+const progresso=()=>({v:9,max:p.max-(tem('santo')?2:0),afio:p.afio,achados:[...achados],usando:[...usando],espacos,lidos:[...lidos],folhas:[...folhas],riscadas:[...riscadas],feitos:[...feitos],pontos:[...pontos],carimbos:[...carimbos],devolvidas:[...devolvidas],chegados:[...chegados],falou:{...falou},matou:{...matou},lutas:{...lutas},trapos,jogado,leva,poderes:Object.keys(PODERES).filter(k=>p[k]),vencidas:[...vencidas],peguei:[...peguei],comprados:[...comprados],quebradas:[...quebradas],tampas:['s','c'].filter(k=>tampas[k].aberta),money:p.money,hasTail:p.hasTail,folheto:temMapa,traje,arma,rede:redes[cp].nome,visited:[...visitadas],gold:[...ouroPego],tail:cauda&&{...lugarDe(cauda),money:cauda.money}});
 /* em página que não deixa guardar nada, o jogo segue sem isso */
 function guardaJogo(){if(p&&estado!=='titulo'&&!treino)try{localStorage.setItem(GAVETA,JSON.stringify(progresso()))}catch{}}
-function leJogo(){try{const d=JSON.parse(localStorage.getItem(GAVETA)||'null');return d&&d.v>=6&&d.v<=8?d:null}catch{return null}}
+function leJogo(){try{const d=JSON.parse(localStorage.getItem(GAVETA)||'null');return d&&d.v>=6&&d.v<=9?d:null}catch{return null}}
+let veioDeAntes=false;
 /* devolve ao mundo o que estava guardado. O protótipo 6 tinha só cinco salas: aproveita o que ainda serve */
 function repoe(d){
  if(!(d.v>=6)){
   const g=d.garras?['garras']:[];d={...d,poderes:g,peguei:[...g,...(d.max===6?['ticao']:[])],vencidas:d.onca?['onca']:[],tampas:d.tampa?['s']:[],gold:d.v>=4?d.gold:[],tail:d.tail&&(d.v>=5?d.tail:{...em('l',560,260),money:d.tail.money})};
  }
+ // partida de quando a cura era calor e as caudas eram 64: a quartinha já vem com ele, e a abertura nova passa uma vez
+ veioDeAntes=d.money!==undefined&&!(d.v>=9);if(veioDeAntes){d=traduzCaudas(d);d.peguei.push('quartinha');d.feitos=(Array.isArray(d.feitos)?d.feitos:[]).filter(k=>k!=='abertura')}
  const poe=(c,l,vale=()=>true)=>{if(Array.isArray(l))for(const k of l)if(vale(k))c.add(k)};
  poe(vencidas,d.vencidas,k=>CHEFES[k]);poe(peguei,d.peguei,k=>PREMIO[k]||premios.some(q=>q.id===k));poe(comprados,d.comprados,k=>VENDAS[k]);poe(quebradas,d.quebradas,k=>typeof k==='string');poe(visitadas,d.visited,k=>SALA[k]);poe(ouroPego,d.gold,k=>typeof k==='string');
  if(Array.isArray(d.poderes))for(const k of d.poderes)if(PODERES[k])p[k]=true;
  if(Array.isArray(d.tampas))for(const k of d.tampas)if(tampas[k])tampas[k].aberta=true;
- if(typeof d.max==='number')p.max=p.hp=trava(d.max|0,5,d.v>=8?14:8);if(d.v>=8)repoeNovo(d,poe);else if(d.folheto){folhas.add('vila');for(const id of visitadas)if(SALA[id].regiao==='vila')riscadas.add(id);falou.cururu=1}if(typeof d.money==='number')p.money=Math.max(0,d.money|0);if(d.hasTail===false)p.hasTail=false;if(d.folheto)temMapa=true;
+ if(typeof d.max==='number')p.max=p.hp=trava(d.max|0,5,d.v>=8?15:8);if(d.poderes?.includes?.('visagem')&&!peguei.has('sotao')){peguei.add('sotao');p.hp=++p.max} // a pena de visagem saiu do jogo: quem já tinha fica com o tição que entrou no lugar
+ if(d.v>=8)repoeNovo(d,poe);else if(d.folheto){folhas.add('vila');for(const id of visitadas)if(SALA[id].regiao==='vila')riscadas.add(id);falou.cururu=1}if(typeof d.money==='number')p.money=Math.max(0,d.money|0);if(d.hasTail===false)p.hasTail=false;if(d.folheto)temMapa=true;
  if(TRAJES[d.traje])traje=d.traje;if(ARMAS[d.arma])arma=d.arma;
  if(d.tail&&d.v===6)for(const[k,[x,y]]of Object.entries(ANTIGAS)){const r=SALA[k],a=d.tail.x-x*T,b=d.tail.y-y*T;if(a>=0&&b>=0&&a<r.w*T&&b<r.h*T){d={...d,tail:{sala:k,x:a,y:b,money:d.tail.money}};break}}
  if(d.tail&&SALA[d.tail.sala]&&typeof d.tail.x==='number')cauda={x:SALA[d.tail.sala].x*T+d.tail.x,y:SALA[d.tail.sala].y*T+d.tail.y,w:14,h:4,vx:0,vy:0,money:Math.max(0,d.tail.money|0),t:0,onGround:false};
@@ -85,7 +93,7 @@ function repoe(d){
 function repoeNovo(d,poe){
  const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?trava(v|0,a,b):a,conta=(o,l)=>{if(l&&typeof l==='object')for(const k in l)if(typeof l[k]==='number')o[k]=l[k]};
  poe(achados,d.achados,k=>ROTULOS[k]);espacos=num(d.espacos,3,9);let livre=espacos;poe(usando,d.usando,k=>achados.has(k)&&(livre-=ROTULOS[k].custa)>=0);if(tem('santo')){p.max+=2;p.hp=p.max}
- p.afio=num(d.afio,0,4);poe(lidos,d.lidos);poe(folhas,d.folhas,k=>SAPO[k]);poe(riscadas,d.riscadas,k=>SALA[k]);poe(feitos,d.feitos);poe(pontos,d.pontos,k=>PARADAS[k]);poe(carimbos,d.carimbos);poe(devolvidas,d.devolvidas,k=>peguei.has(k));recupera();
+ p.afio=num(d.afio,0,4);poe(lidos,d.lidos);poe(folhas,d.folhas,k=>SAPO[k]);poe(riscadas,d.riscadas,k=>SALA[k]);poe(feitos,d.feitos);poe(pontos,d.pontos,k=>PARADAS[k]);if(d.pontos?.includes?.('l1'))p.money+=8;poe(carimbos,d.carimbos);poe(devolvidas,d.devolvidas,k=>peguei.has(k));poe(chegados,d.chegados,k=>devolvidas.has(k));recupera();
  conta(falou,d.falou);conta(matou,d.matou);conta(lutas,d.lutas);trapos=num(d.trapos,0,99);jogado=num(d.jogado,0,1e9);leva=d.leva==='mel'?'mel':'';temMapa=folhas.size>0;
 }
 /* a versão de 24 de dezembro esquecia os achados quando a partida era aberta de novo. O que fica no chão dá para pegar
@@ -97,11 +105,11 @@ function recupera(){
 }
 /* o mundo como no primeiro dia */
 function esvazia(){
- for(const c of[achados,usando,lidos,folhas,riscadas,feitos,pontos,carimbos,devolvidas,vencidas,peguei,comprados,quebradas,visitadas,ouroPego,vistos])c.clear();for(const o of[lutas,falou,matou])for(const k in o)delete o[k];espacos=3;trapos=0;jogado=0;leva='';sapoFica='';for(const q of[tampas.s,tampas.c]){q.aberta=false;q.t=0}
+ for(const c of[achados,usando,lidos,folhas,riscadas,feitos,pontos,carimbos,devolvidas,chegados,vencidas,peguei,comprados,quebradas,visitadas,ouroPego,vistos])c.clear();descem.length=0;for(const o of[lutas,falou,matou])for(const k in o)delete o[k];espacos=3;trapos=0;jogado=0;leva='';sapoFica='';for(const q of[tampas.s,tampas.c]){q.aberta=false;q.t=0}
  temMapa=false;cauda=null;cp=0;traje='cangaceiro';arma='fosforo';p=novoCalango();
 }
 /* deitado na última rede, com o que ele tiver */
-function chegaNaRede(){ouro=listaOuro();faiscas=[];entraSala(SALA[redes[cp].sala],true);escuro=0;vis.pose=null;p.rest=true;p.x=redes[cp].x-p.w/2;chaveHud=''}
+function chegaNaRede(){derrotados.clear();ouro=listaOuro();faiscas=[];entraSala(SALA[redes[cp].sala],true);escuro=0;vis.pose=null;p.rest=true;p.x=redes[cp].x-p.w/2;encheQuartinha();chaveHud=''}
 function zera(){esvazia();chegaNaRede();try{localStorage.removeItem(GAVETA)}catch{}}
 
 let ult=0,acc=0,guardado=0;
@@ -118,6 +126,7 @@ function laco(ts){
  if(estado==='espera'&&cena[cur.id]){estado=antesEspera;calmo=estado!=='titulo';folga=calmo?6:30;$('carrega').classList.remove('on');escuro=1;ult=0}
  if((quadro&15)===0&&(estado!=='jogo'||p.rest||pausado))adianta();
  if(filme){desenhaFilme();return}
+ if(carona?.aberta&&!pausado){desenhaViagem();return}
  if(!pausado){const a=Math.min(1,acc*.06);desenha(a);if(LENTE.on){passaLente(a);vigiaLente(dt)}hud()}
 }
 const barra=v=>$('carrega').style.setProperty('--p',(v*100).toFixed(1)+'%');
@@ -130,7 +139,7 @@ async function boot(d){
  // sem internet as letras não vêm, e o jogo segue com as do aparelho
  await Promise.race([Promise.all(['800 12px "Work Sans"','600 12px "Work Sans"','400 20px Rye'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
  fazLetras();ajuda?.postMessage({letras:Object.values(LETRAS).map(({c,...l})=>({...l,im:c.getContext('2d').getImageData(0,0,c.width,c.height)})),ordem:resto.filter(id=>!cena[id])});
- for(const[f,v]of[[preparaRuidos,.12],[preparaMateriais,.14],[pintaCabeca,.2],[pintaChapeus,.27],[pintaResto,.36],[pintaBichos,.4],[pintaNovos,.42],[pintaTesouros,.435],[pintaFase,.44],[pintaOnca,.45],[pintaBoi,.47],[pintaRei,.49],[pintaCobra,.51],[fazIcones,.53]]){f();barra(v);await pausa()}
+ for(const[f,v]of[[preparaRuidos,.12],[preparaMateriais,.14],[pintaCabeca,.2],[pintaChapeus,.27],[pintaResto,.36],[pintaBichos,.4],[pintaNovos,.42],[pintaTesouros,.435],[pintaFase,.44],[()=>preparaGente('sineta'),.445],[pintaOnca,.45],[pintaBoi,.47],[pintaRei,.49],[pintaCobra,.51],[fazIcones,.53]]){f();barra(v);await pausa()}
  preparaSala(inicio,true);
  aoPintar=(id,v)=>{
   if(id===inicio&&!p)barra(.53+v*.47);if(estado==='espera'&&id===cur?.id)barra(v);
@@ -138,14 +147,14 @@ async function boot(d){
  };
  await pintaUma(inicio);
  p=novoCalango();repoe(d);
- ouro=listaOuro();entraSala(SALA[inicio],true);escuro=0;vis.pose=null;p.rest=true;p.x=redes[cp].x-p.w/2;
+ ouro=listaOuro();entraSala(SALA[inicio],true);escuro=0;vis.pose=null;p.rest=true;p.x=redes[cp].x-p.w/2;encheQuartinha();
  if(d===salvo){$('jogar').textContent='Continuar';$('denovo').hidden=false}
  // os primeiros quadros são os mais pesados (a placa de vídeo termina a pintura): acontecem ainda atrás do fósforo aceso.
  // (um fio transparente, porque o navegador não desenha o que está todo coberto). Os primeiros passam depressa e só
  // depois a fila aperta: a capa abre com dez quadros ligeiros seguidos, ou em dois segundos e meio
  $('carrega').style.opacity=.99;
- for(let ini=performance.now(),u=ini,bons=0;bons<10&&u-ini<2500;){
-  desenha(1);await Promise.race([new Promise(requestAnimationFrame),new Promise(r=>setTimeout(r,900))]);
+ for(let ini=performance.now(),u=ini,bons=0,ensaios=3;bons<10&&u-ini<2500;){
+  desenha(1);if(!bons&&ensaios-->0)ensaiaFase(ctx);await Promise.race([new Promise(requestAnimationFrame),new Promise(r=>setTimeout(r,900))]);
   const a=performance.now();bons=a-u<40?bons+1:0;u=a;
  }
  $('carrega').style.opacity='';$('carrega').classList.remove('on');$('abre').hidden=false;$('hud').classList.add('on');

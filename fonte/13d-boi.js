@@ -8,7 +8,7 @@ function golpeDoBoi(e,ab){
 /* pote que despenca da prateleira do teto: treme, solta pó e cai */
 const caiPote=(x,avisa)=>tralhas.push({k:'pote',x:trava(x,ARENA.x0+12,ARENA.x1-12)-7,y:ARENA.alto,w:14,h:15,vx:0,vy:0,t:0,avisa,q:Math.random()*3|0});
 inscreve({
- id:'boi',nome:'Boi de Barro',sala:'o',vida:20,tostoes:14,espera:'estatua',roteiro:['raspa','empina','raspa'],
+ id:'boi',nome:'Boi de Barro',sala:'o',vida:22,tostoes:14,espera:'estatua',roteiro:['raspa','empina','raspa'],
  arena:arenaDe('o',8,30,{portas:[120,488],alto:SALA.o.y*T+44}),
  fora:[em('o',56),em('o',566)],
  dicas:['Quando ele risca o chão, vem marrada: pule por cima. O chifre prende na parede, e aí é a sua vez.','Quando ele empina, vem pisão: pule a onda que corre no chão.'],

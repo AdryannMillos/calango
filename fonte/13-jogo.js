@@ -4,6 +4,7 @@ const teclas={},toques={}; // o que está segurado e o que acabou de ser apertad
 let p=null,bichos=[],caidos=[],moedas=[],ouro=[],cauda=null,cp=0,estado='titulo',quadro=0,tremor=0,escuro=0,congela=0,fugaT=0,fugaDir=1,pegaT=0,pegaO='garras',pegaDiz='',temMapa=false,pausado=false;
 let traje='cangaceiro',arma='fosforo',matou={};
 const vistos=new Set(),visitadas=new Set(),ouroPego=new Set();
+const abriu=r=>vistos.has('falsa-'+r.id); // a parede de mentira dessa sala já se desfez?
 const bate=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const maxQ=()=>p.hasTail?9:6;
 /* placas, pinturas, poços e o que está à venda */
@@ -23,6 +24,7 @@ const coisas=[
  {k:'placa',...em('g',432),texto:'Salão das pinturas, para a direita. Ande de mansinho: a onça da parede tem sono leve.'},
  {k:'placa',...em('g',252),texto:'Rio escondido, buraco abaixo.'},
  {k:'placa',...em('r',52),texto:'Toca da cascavel, rio abaixo. No limo, garra nenhuma segura.'},
+ {k:'placa',...em('r',384,224),texto:'Poço fundo no leito do rio. Só desce quem boia.'},
  {k:'placa',...em('t',108,160),texto:'Olhe onde o guizo treme: é de lá que ela vem.'},
  {k:'placa',...em('p',70),texto:'Cacimba, para a direita, do outro lado da onça.'},
  {k:'placa',...em('c',384),texto:'Salão da onça, para a esquerda. Galeria das mãos, para a direita. Terreiro, lá em cima.'},
@@ -34,12 +36,15 @@ const coisas=[
  {k:'pintura',...em('q',40,256),texto:'“Mão aberta na parede\né de gente que passou:\ndeixou a marca da palma\ne o tempo não apagou.”'},
  {k:'pintura',...em('q',250),texto:'“Quem tem pressa passa reto,\nquem tem calma olha a parede:\npedra rachada tem porta,\npoço tampado tem sede.”'},
  {k:'pintura',...em('p',416),so:()=>emPaz('onca')&&!temPremio(),texto:'“Dormia a onça na pedra,\nde guarda no paredão.\nCalango bateu de frente\ne ganhou mais um tição.”'},
- {k:'venda',...em('f',142),o:'picole'},{k:'venda',...em('f',180),o:'espinho'},{k:'venda',...em('f',300),o:'vaqueiro'},{k:'venda',...em('f',340),o:'reisado'},{k:'venda',...em('f',400),o:'brasa'},{k:'venda',...em('f',444),o:'candeeiro'}
+ {k:'venda',...em('f',142),o:'picole'},{k:'venda',...em('f',180),o:'espinho'},{k:'venda',...em('f',300),o:'vaqueiro'},{k:'venda',...em('f',340),o:'reisado'},{k:'venda',...em('f',400),o:'brasa'},{k:'venda',...em('f',371),o:'candeeiro'}
 ];
+/* dinheiro: cada moeda vale um tostão. O jogo inteiro, bicho por bicho uma vez só, dá mais ou menos uma vez e meia o que há para comprar;
+   mudou preço, moeda ou bicho, confira com node testes/dinheiro.mjs */
+const VALE_OURO=1;
 /* a feira: preço em tostões. Arma e roupa compradas podem ser trocadas na própria banca, de graça */
 const VENDAS={
- picole:{nome:'Palito de picolé',preco:40,fala:'bate mais devagar, mas dói o dobro',arma:1},
- espinho:{nome:'Espinho de mandacaru',preco:40,fala:'bate bem ligeiro, com alcance curto',arma:1},
+ picole:{nome:'Palito de picolé',preco:150,fala:'pesado: o braço sobe antes, mas dói o dobro',arma:1},
+ espinho:{nome:'Espinho de mandacaru',preco:120,fala:'bate bem ligeiro, mas é fininho e esquenta pouco a caixa',arma:1},
  vaqueiro:{nome:'Roupa de vaqueiro',preco:30,fala:'gibão de couro sobre a caixa de fósforo'},
  reisado:{nome:'Roupa de reisado',preco:30,fala:'chapéu de espelho e fita'},
  brasa:{nome:'Tição da feira',preco:80,fala:'mais um palito de vida, para sempre',some:1},
@@ -56,13 +61,13 @@ const PREMIO={
  garras:()=>{p.garras=true;return'Garras de lagartixa! Encoste numa parede, segure na direção dela e vá pulando: ele escala a mesma parede.'},
  chifre:()=>{p.chifre=true;return'Chifre de barro! Agora a carreira é chifrada: quebra parede rachada e derruba bicho pequeno.'},
  penas:()=>{p.penas=true;return'Penas de carcará! No meio do pulo, {aperte pular} outra vez: ele bate as penas e sobe mais.'},
- guizo:()=>{p.guizo=true;return'Guizo da cascavel! O palito agora acende num instante: a cura leva metade do tempo.'},
+ guizo:()=>{p.guizo=true;return'Guizo da cascavel! Agora, enquanto ele bebe água, o guizo chocalha: bicho pequeno não chega perto.'},
  ticao:()=>'A onça deixou um tição aceso pra você.'+maisUm(),
  escondido:()=>'Um tição escondido atrás da parede!'+maisUm(),
  cabaca:()=>{p.cabaca=true;return'Cabaça! Amarrada nas costas, ela boia. Agora ele nada: {baixo} mergulha e o pulo sobe.'},
- pisada:()=>{p.pisada=true;return'Pisada de brasa! No ar, segure {baixo} e {aperte curar}: ele desce feito tição e fura assoalho podre.'},
- labareda:()=>{p.labareda=true;return'Labareda! Segure {cima} e {aperte curar}: o fogo sobe da cabeça dele e pega quem voa por cima.'},
- visagem:()=>{p.visagem=true;return'Pena de visagem! A carreira agora atravessa bicho, golpe e cortina de assombração. Leva um instante para voltar.'},
+ pisada:()=>{p.pisada=true;return'Pisada de brasa! No ar, segure {baixo} e {aperte faisca}: ele desce feito tição e fura assoalho podre.'},
+ labareda:()=>{p.labareda=true;return'Labareda! Segure {cima} e {aperte faisca}: o fogo sobe da cabeça dele e pega quem voa por cima.'},
+ sotao:()=>'A coruja largou um tição aceso no sótão.'+maisUm(),
  riscada:()=>{p.riscada=true;return'Riscada longa! Segure o golpe até o palito chiar e solte: ele corta tudo o que estiver na frente.'},
  carranca1:()=>'A carranca do Coronel! Uma das três caras de pau que fecham o Olho d’Água.',
  carranca2:()=>'A carranca da Fulozinha! Uma das três caras de pau que fecham o Olho d’Água.',
@@ -97,6 +102,8 @@ function mover(e,grav,max){
  else if(e.vx<0){const tx=Math.floor(e.x/T);for(let ty=t0;ty<=t1;ty++)if(firme(tx,ty)){e.x=(tx+1)*T;e.vx=0;e.wall=-1;break}}
  // faltou só um tiquinho para alcançar a beirada: ele se apoia na quina e sobe
  if(e.wall&&e===p&&!antes&&e.vy>-3.6&&p.knock<=0&&quina(e,e.wall))e.vx=vx0;
+ // no chão, degrau que mal se vê não é parede: o pé passa por cima. Na carreira pelo ar, um raspão de cabeça também não trava
+ else if(e.wall&&e===p&&(antes?e.vy>=0&&degrau(e,e.wall):p.dashT>0&&raspao(e,e.wall)))e.vx=vx0;
  const pb=e.y+e.h;e.y+=e.vy;e.onGround=false;e.plat=false;if(e===p)e.balsa=null;
  const l=Math.floor(e.x/T),r=Math.floor((e.x+e.w-.01)/T);
  if(e.vy>=0){
@@ -116,20 +123,26 @@ function mover(e,grav,max){
  if(e===p&&e.vy>=0&&!e.onGround&&!(e.desce>0))for(const b of cur.jangadas||[])if(e.x+e.w>b.x&&e.x<b.x+b.w&&pb<=b.py+3&&e.y+e.h>=b.y-.5){e.y=b.y-e.h;e.vy=0;e.onGround=e.plat=true;e.balsa=b;break}
  const yg=chaoEm(e.x+e.w/2,e.y+e.h/2),pe=e.y+e.h;
  if(pe>yg-.01){if(e.vy>=0){e.vy=0;e.onGround=true;e.plat=false}e.y=yg-e.h}
- else if(antes&&!e.onGround&&e.vy>=0&&yg-pe<=6){e.y=yg-e.h;e.vy=0;e.onGround=true}
+ else if(antes&&!e.onGround&&e.vy>=0&&yg-pe<=6){
+  // a carreira não tem peso: a pedra embaixo do pé segura antes da terra, senão ele escorregava para dentro dela e travava
+  const ty=Math.floor((pe+.6)/T);let y=yg;if(ty*T<yg)for(let tx=l;tx<=r;tx++)if(firme(tx,ty))y=ty*T;
+  e.y=y-e.h;e.vy=0;e.onGround=true}
 }
 /* a beirada está quase na altura do pé, com lugar livre em cima? */
 function quina(e,d){const tx=Math.floor((d>0?e.x+e.w+1:e.x-1)/T),pe=e.y+e.h,ty=Math.floor((pe-.01)/T),y=ty*T;if(pe-y>11||!firme(tx,ty)||bloco(tx,ty)==='~')return false;for(const j of[1,2])if(bloco(tx,ty-j)!=='.')return false;e.y=y-e.h-.01;e.x+=d*2.5;e.vy=Math.min(0,e.vy);e.quina=10;return true}
+function degrau(e,d){const tx=Math.floor((d>0?e.x+e.w+1:e.x-1)/T),pe=e.y+e.h,ty=Math.floor((pe-.01)/T),y=ty*T;if(pe-y>8||!firme(tx,ty)||bloco(tx,ty)==='~')return false;for(const j of[1,2])if(firme(tx,ty-j)||bloco(tx,ty-j)==='^')return false;e.y=y-e.h;e.x+=d*2.5;return true}
+function raspao(e,d){const tx=Math.floor((d>0?e.x+e.w+1:e.x-1)/T),ty=Math.floor(e.y/T),s=(ty+1)*T-e.y,pe=e.y+e.h+s;if(s>5||!firme(tx,ty)||chaoEm(e.x+e.w/2,e.y+e.h/2)<pe)return false;for(let j=ty+1;j<=Math.floor((pe-.01)/T);j++)if(firme(tx,j)||firme(Math.floor(e.x/T),j)||firme(Math.floor((e.x+e.w-.01)/T),j))return false;e.y+=s;e.x+=d;return true}
 function naParede(e,dir){
  const tx=Math.floor(dir>0?(e.x+e.w+1)/T:(e.x-1)/T);
  for(let ty=Math.floor((e.y+2)/T);ty<=Math.floor((e.y+e.h-3)/T);ty++)if(bloco(tx,ty)==='#')return temLimo(tx,ty)?'limo':'pedra';return'';
 }
 /* a chifrada: parede de barro rachada logo à frente vira caco */
+const RACHADA='Parede rachada! Ainda não dá para passar: falta alguma coisa dura na cabeça para quebrar isso na carreira.';
 function rompe(){
  const tx=Math.floor((p.face>0?p.x+p.w+7:p.x-7)/T);
  for(let ty=Math.floor((p.y+3)/T);ty<=Math.floor((p.y+p.h-4)/T);ty++){
   const o=obsEm(cur,tx-cur.x,ty-cur.y),q=o&&o.k==='B'&&o.id;if(!q||quebradas.has(q))continue;
-  if(!p.chifre){umaVez('rachada','Parede de barro rachada. Falta alguma coisa dura pra quebrar isso na carreira.');return}
+  if(!p.chifre){umaVez('rachada',RACHADA);return}
   quebradas.add(q);tremor=12;congela=5;for(let i=0;i<4;i++){poeira(tx*T+8,(ty-1+i)*T,5,p.face);cacos(tx*T+8,(ty-2+i)*T+8,9,3)}
  }
 }
@@ -139,24 +152,29 @@ function espinheiro(b){
  return false;
 }
 
-function novoCalango(){const r=redes[cp];return{x:r.x+18,y:r.y-20,w:10,h:20,vx:0,vy:0,face:1,onGround:true,hp:5,max:5,q:0,inv:0,knock:0,atk:0,golpeDir:'s',golpeB:false,cd:0,coyote:0,buf:0,dashT:0,dashOk:true,wallDir:0,wallT:0,wallLock:0,impT:0,healT:0,noCut:false,hasTail:true,garras:false,money:0,t:0,safe:{x:r.x+18,y:r.y-20},rest:false,hit:new Set(),queimado:0,desce:0,fase:0,pouso:0,olha:0,liso:false,chifre:false,penas:false,guizo:false,puloAr:false,bateu:0,cabaca:false,candeeiro:false,faisca:false,pisada:false,visagem:false,labareda:false,riscada:false,afio:0,hT:0,hUsado:false,certos:0,aceso:0,carga:0,bufA:0,bufD:0,nada:false,afoga:0,pisa:0,visT:0,estoca:0,magiaT:0,magiaK:'',quina:0,balsa:null,frente:0}}
+function novoCalango(){const r=redes[cp];return{x:r.x+18,y:r.y-20,w:10,h:20,vx:0,vy:0,face:1,onGround:true,hp:5,max:5,q:0,inv:0,knock:0,atk:0,golpeDir:'s',golpeB:false,cd:0,coyote:0,buf:0,dashT:0,dashOk:true,wallDir:0,wallT:0,wallLock:0,impT:0,goles:0,goleT:0,bufG:0,semGoleT:0,novas:0,novaT:0,gotaT:0,segurou:0,noCut:false,hasTail:true,garras:false,money:0,t:0,safe:{x:r.x+18,y:r.y-20},rest:false,hit:new Set(),desce:0,fase:0,pouso:0,olha:0,liso:false,chifre:false,penas:false,guizo:false,puloAr:false,bateu:0,cabaca:false,candeeiro:false,faisca:false,pisada:false,labareda:false,riscada:false,afio:0,certos:0,aceso:0,carga:0,bufA:0,bufD:0,nada:false,afoga:0,pisa:0,estoca:0,magiaT:0,magiaK:'',quina:0,balsa:null,frente:0}}
 /* cada região tem bicho mais duro que a anterior; em troca, ele larga mais tostões */
 const DUREZA={vila:1,serra:1.1,gruta:1.3,furna:1.5,caatinga:1.6,acude:2,brejo:2.1,engenho:2.5,olho:3};
+/* quem já caiu continua caído até ele deitar na rede. Chave: o lugar do bicho em ondeBichos (os pedaços de rabo solto usam o lugar e um número) */
+const derrotados=new Map();
+/* sumiram no ar, na água ou na parede: estes não deixam corpo */
+const SEM_CORPO=new Set(['vis','mao','mur','vag','som','tra','pir','cip']);
 function poeBichos(){
- caidos=[];const dz=DUREZA[cur.regiao];
- bichos=ondeBichos.filter(d=>d.sala===cur.id).map((d,i)=>{const D=MOB[d.t],b=D||BICHO[d.t],pe=D?D.chao:d.t==='esc'||d.t==='gal';const e={...d,w:b.w,h:b.h,hp:D?Math.round(b.hp*dz*10)/10:b.hp,n:D?Math.round(b.n*(.6+dz*.4)):b.n,x:d.x-b.w/2,y:pe?d.y-b.h:d.y,ox:d.x-b.w/2,oy:d.y,a:d.a+cur.x*T,b:d.b+cur.x*T,vx:0,vy:0,vivo:true,brilho:0,dir:-1,kx:0,modo:D?.modo||{mor:'dorme',car:'paira',tra:'fundo'}[d.t]||'anda',mt:0,arma:0,bote:0,merg:0,ft:i*37+(Math.random()*60|0),onGround:!!pe};D?.nasce?.(e);return e});
+ caidos=[...derrotados.values()].filter(q=>q.sala===cur.id&&q.corpo).map(q=>({...q,deitou:1,frio:1,gira:0,vida:1}));const dz=DUREZA[cur.regiao];
+ const dono=CHEFE_DA[cur.id],guardada=dono&&!vencidas.has(dono.id); // sala de chefe ainda solto não tem bicho miúdo
+ bichos=ondeBichos.map((d,ix)=>({...d,ix})).filter(d=>d.sala===cur.id&&!guardada&&!derrotados.has(d.ix)&&!temVizinho(d)).map((d,i)=>{const D=MOB[d.t],b=D||BICHO[d.t],pe=D?D.chao:d.t==='esc'||d.t==='gal';const e={...d,w:b.w,h:b.h,hp:D?Math.round(b.hp*dz*10)/10:b.hp,n:Math.max(1,Math.round(b.n*(.3+dz*.2))),x:d.x-b.w/2,y:pe?d.y-b.h:d.y,ox:d.x-b.w/2,oy:d.y,a:d.a+cur.x*T,b:d.b+cur.x*T,vx:0,vy:0,vivo:true,brilho:0,dir:-1,kx:0,modo:D?.modo||{mor:'dorme',car:'paira',tra:'fundo'}[d.t]||'anda',mt:0,arma:0,bote:0,merg:0,ft:i*37+(Math.random()*60|0),onGround:!!pe};D?.nasce?.(e);return e});
 }
 function listaOuro(){const o=[];ouroOnde.forEach(([id,x,y,abre=9,arco=2],i)=>{for(let k=0;k<3;k++){const n=i+'-'+k;if(!ouroPego.has(n))o.push({id:n,...em(id,x+(k-1)*abre-3,y-3-(k===1?arco:0)),w:6,h:6})}});return o}
 
 function machuca(sx){
- p.hp--;p.inv=tem('couro')?105:70;p.knock=14;p.rest=false;p.healT=0;p.dashT=0;p.atk=0;p.pisa=0;p.carga=0;p.certos=0;p.aceso=0;p.estoca=0;fantasma=false;congela=6;som('dano');quebraPote();
+ p.hp--;aguenta();p.inv=tem('couro')?105:70;p.knock=14;p.rest=false;p.goleT=0;p.dashT=0;p.atk=0;p.pisa=0;p.carga=0;p.certos=0;p.aceso=0;p.estoca=0;congela=6;som('dano');quebraPote();
  if(tem('mandacaru'))estouro(p.x+5,p.y+10,44,1.5,'#d8483a');
  if(lutando())fera.def.feriu?.(fera);
  p.vx=(p.x+p.w/2<sx?-1:1)*3.2;p.vy=-3.8;tremor=8;faisca(p.x+p.w/2,p.y+8,10,['#ff5a4a','#ffd2a0','#fff1d8'],2.6);
  if(p.hp<=0)folia?perdeFolia():foge(sx,false);
 }
 function espetou(){
- p.pisa=0;p.certos=0;p.aceso=0;p.estoca=0;fantasma=false;if(p.inv<=0){som('dano');quebraPote();p.hp--;tremor=8;faisca(p.x+p.w/2,p.y+8,10,['#ff5a4a','#ffd2a0'],2.4)}
+ p.pisa=0;p.certos=0;p.aceso=0;p.estoca=0;if(p.inv<=0){som('dano');quebraPote();p.hp--;aguenta();p.goleT=0;tremor=8;faisca(p.x+p.w/2,p.y+8,10,['#ff5a4a','#ffd2a0'],2.4)}
  if(p.hp<=0)return foge(p.x,true);
  p.x=p.safe.x;p.y=p.safe.y;p.vx=p.vy=0;p.dashT=0;p.atk=0;p.inv=Math.max(p.inv,50);escuro=.8;
 }
@@ -179,31 +197,31 @@ function foge(sx,noEspinho){
  cauda={x:tx,y:c0.y+14,w:14,h:4,vx:0,vy:-2.5,money:p.money,t:0,onGround:false};
  msg(m+(p.money?`O calango fugiu e largou a cauda com ${p.money} tostões.`:'O calango fugiu e largou a cauda.'),300);
  faisca(p.x+p.w/2,p.y+14,18,['#28b4c8','#ffd2a0','#ff7b5a'],2.6);
- p.money=fica;p.hasTail=false;p.hp=0;p.atk=0;p.healT=0;p.dashT=0;p.q=Math.min(p.q,6);p.knock=0;p.inv=0;
+ p.money=fica;p.hasTail=false;p.hp=0;p.atk=0;p.goleT=0;p.dashT=0;p.q=Math.min(p.q,6);p.knock=0;p.inv=0;
  estado='foge';fugaT=0;fugaDir=daFera?daFera:noEspinho?-p.face:(p.x+p.w/2<sx?-1:1);
 }
 function volta(){
- const r=redes[cp];
- Object.assign(p,{x:r.x+18,y:r.y-20,vx:0,vy:0,hp:p.max,inv:60,knock:0,atk:0,rest:false,face:1,dashT:0,healT:0,onGround:true,safe:{x:r.x+18,y:r.y-20}});
+ const r=redes[cp];derrotados.clear();
+ Object.assign(p,{x:r.x+18,y:r.y-20,vx:0,vy:0,hp:p.max,inv:60,knock:0,atk:0,rest:false,face:1,dashT:0,onGround:true,safe:{x:r.x+18,y:r.y-20}});encheQuartinha();
  estado='jogo';entraSala(SALA[r.sala],true);escuro=1;devolveCauda();
 }
 function entraSala(r,quieto){
  const mapaNovo=!salas.some(o=>o.regiao===r.regiao&&visitadas.has(o.id));
- cur=r;poeBichos();moedas=[];tralhas=[];tiros=[];p.balsa=null;p.pisa=0;p.nada=false;fantasma=false;for(const o of r.soltas)o.t=o.fora=0;portaFechada=false;portaT=0;fera=null;if(CHEFE_DA[r.id]&&!(r.id==='w6'&&feitos.has('final2')))novaFera();if(r.id==='w6'&&feitos.has('cantiga')&&!feitos.has('final2'))fixas.add('w7');if(sapoFica&&sapoFica!==r.regiao)sapoFica='';if(sapoFica&&!(SAPO[sapoFica][0]===r.id))sapoFica='';visitadas.has(r.id)||(quieto?0:letreiro(r.nome,mapaNovo?REGIOES[r.regiao].nome:''));visitadas.add(r.id);
+ cur=r;poeBichos();moedas=[];tralhas=[];tiros=[];p.balsa=null;p.pisa=0;p.nada=false;for(const o of r.soltas)o.t=o.fora=0;for(const v of r.veus)v.some=abriu(r)?1:0;portaFechada=false;portaT=0;fera=null;if(CHEFE_DA[r.id]&&!(r.id==='w6'&&feitos.has('final2'))&&!(r.id==='g4'&&voltouAPe('tucum')))novaFera();if(r.id==='w6'&&feitos.has('cantiga')&&!feitos.has('final2'))fixas.add('w7');if(sapoFica&&sapoFica!==r.regiao)sapoFica='';if(sapoFica&&!(SAPO[sapoFica][0]===r.id))sapoFica='';visitadas.has(r.id)||(quieto?0:letreiro(r.nome,mapaNovo?REGIOES[r.regiao].nome:''));visitadas.add(r.id);
  if(!quieto)escuro=Math.max(escuro,.7);
- precisa(r.id);segue(1);trocaClima(r.clima);preparaSala(r.id);
+ precisa(r.id);segue(1);trocaClima(r.clima);preparaSala(r.id);entraLendas(r);
 }
 
 function perto(){
  if(lutando())return noColo()&&Math.abs(fera.x+fera.w/2-p.x-p.w/2)<46?PORTA_CAUDAL:null;
  const c=p.x+p.w/2,f=p.y+p.h,i=redes.findIndex(r=>Math.abs(r.x-c)<26&&Math.abs(r.y-f)<8);
  if(i>=0)return{k:'rede',i};if(noColo()&&Math.abs(fera.x+fera.w/2-c)<46)return PORTA_CAUDAL;
- return coisas.find(t=>(t.perto&&(t.x=t.perto()??t.x),Math.abs(t.x-c)<(t.k==='venda'?17:22))&&Math.abs(t.y-f)<8&&t.sala===cur.id&&!(t.k==='tampa'&&tampas[t.t].aberta)&&!(VENDAS[t.o]?.some&&comprados.has(t.o))&&!(t.k==='alav'&&quebradas.has(t.nome))&&!(t.so&&!t.so()))||null;
+ return coisas.find(t=>(t.perto&&(t.x=t.perto()??t.x),Math.abs(t.x-c)<(t.k==='venda'?17:t.quem==='barrica'||t.quem==='moca'?38:22))&&Math.abs(t.y-f)<8&&t.sala===cur.id&&!(t.k==='tampa'&&tampas[t.t].aberta)&&!(VENDAS[t.o]?.some&&comprados.has(t.o))&&!(t.k==='alav'&&quebradas.has(t.nome))&&!(t.so&&!t.so()))||null;
 }
 function interage(){
  const t=perto();if(!t)return;
  if(t.faz)return t.faz(t);
- if(t.k==='rede'){const r=redes[t.i];p.rest=true;p.hp=p.max;p.vx=0;p.x=r.x-p.w/2;p.face=1;cp=t.i;poeBichos();if(leva)msg('Deitou com o pote do lado. Vida cheia, e os bichos voltaram.');else{const n=riscaMapa();msg('Deitou na rede. Vida cheia, e os bichos voltaram.'+(n>1?` ${n} lugares novos riscados no mapa.`:n?' Um lugar novo riscado no mapa.':''))}if(achados.size)umaVez('caixa','Deitado, dá para trocar os rótulos da caixa: {aperte caixa}.');som('rede')}
+ if(t.k==='rede'){const r=redes[t.i];p.rest=true;p.hp=p.max;encheQuartinha();p.vx=0;p.x=r.x-p.w/2;p.face=1;cp=t.i;derrotados.clear();const veio=trazDonos();poeBichos();if(leva)msg(`Deitou com o pote do lado. ${temQuartinha()?'Vida e quartinha cheias':'Vida cheia'}, e os bichos voltaram.`+(veio&&' '+veio));else{const n=riscaMapa();msg(`Deitou na rede. ${temQuartinha()?'Vida e quartinha cheias':'Vida cheia'}, e os bichos voltaram.`+(veio?' '+veio:n>1?` ${n} lugares novos riscados no mapa.`:n?' Um lugar novo riscado no mapa.':''),veio?460:undefined)}if(achados.size)umaVez('caixa','Deitado, dá para trocar os rótulos da caixa: {aperte caixa}.');som('rede')}
  else if(t.k==='pintura')conversa('Pintura na pedra',[t.texto],'pintura');
  else if(t.k==='venda')compra(t.o);
  else if(t.k==='tampa')msg('Não abre deste lado. A tampa só levanta por baixo.');
@@ -225,51 +243,52 @@ const forca=()=>ARMAS[arma],custo=()=>tem('estopa')?2:3;
 /* quanto dói o golpe: arma, fio do palito, fogo aceso e rótulos colados na caixa */
 const danoGolpe=()=>forca().dano*AFIO[p.afio]*(p.aceso>0?1.5:1)*(tem('bode')?1.3:1)*(tem('corisco')&&p.hp===1?1.75:1)*(p.golpeDir==='r'?2.5:1);
 const durGolpe=()=>({fosforo:14,picole:20,espinho:11})[arma];
+/* ===== onde o golpe vale =====
+   exatamente onde o risco aparece (riscoVivo, em 14-efeitos.js, desenha com estes mesmos números): uma meia-lua que sai de (ox,oy)
+   e vai até rx de lado e ry de altura; x,y,w,h é a caixa em volta dela. O espinho de mandacaru é uma estocada reta, sem meia-lua */
+const esticaRisco=()=>(tem('sebo')?1.3:1)*(p.estoca>0&&p.golpeDir==='s'?1.2:1);
 function caixaGolpe(){
- const f=forca(),k=tem('sebo')?1.35:1,a={alcance:f.alcance*k+(p.estoca>0?6:0),altura:f.altura},cx=p.x+p.w/2;
- if(p.golpeDir==='r')return{x:p.face>0?p.x+1:p.x+p.w-1-48*k,y:p.y-13,w:48*k,h:38};
- if(p.golpeDir==='u')return{x:cx-13,y:p.y-a.alcance,w:26,h:a.alcance+2};
- if(p.golpeDir==='d')return{x:cx-11,y:p.y+p.h-4,w:22,h:a.alcance};
- return{x:p.face>0?p.x+p.w-2:p.x+2-a.alcance,y:p.y+9-a.altura/2,w:a.alcance,h:a.altura};
+ const d=p.golpeDir,f=p.face,cx=p.x+p.w/2,k=esticaRisco(),R=(forca().alcance+7)*k,oy=p.y+{s:7,u:3,d:11,r:8}[d];
+ const frente=(ox,rx,ry,atras)=>({ox,oy,rx,ry,x:f>0?ox-atras:ox-rx,y:oy-ry,w:rx+atras,h:ry*2});
+ if(d==='r')return frente(cx-3*f,60*k,29*k,9);
+ if(arma==='espinho'){const l=R+10,a=forca().altura/2;return d==='s'?{x:f>0?cx:cx-l,y:oy-a,w:l,h:a*2}:{x:cx-a,y:d==='u'?oy-l:oy,w:a*2,h:l}}
+ if(d==='s')return frente(cx+3*f,R*1.06,R*.82,5);
+ const ox=cx+f,rx=R*.94,ry=R*1.06;return{ox,oy,rx,ry,x:ox-rx,y:d==='u'?oy-ry:oy-5,w:rx*2,h:ry+5};
+}
+/* a meia-lua g toca na caixa b? O ponto de b mais perto de onde o risco sai tem de estar dentro dela */
+function pega(g,b){
+ if(!bate(g,b))return false;if(!g.rx)return true;
+ const x=trava(g.ox,Math.max(b.x,g.x),Math.min(b.x+b.w,g.x+g.w)),y=trava(g.oy,Math.max(b.y,g.y),Math.min(b.y+b.h,g.y+g.h));
+ return((x-g.ox)/g.rx)**2+((y-g.oy)/g.ry)**2<=1;
 }
 function quica(){p.vy=tem('grilo')?-7.8:-6.8;p.noCut=true;p.dashOk=true;p.puloAr=true;p.atk=Math.min(p.atk,durGolpe()/2-1|0);tremor=Math.max(tremor,2)}
-function esquenta(k=1){p.q=Math.min(maxQ(),p.q+forca().q*k*(tem('dormida')?1.6:1));if(p.q>=3&&p.hp<p.max)umaVez('cura','Quentura suficiente. Fique parado e segure {curar} para riscar o palito e se curar.')}
+function esquenta(k=1){p.q=Math.min(maxQ(),p.q+forca().q*k*(tem('dormida')?1.6:1))}
 
-/* ===== o botão Curar =====
-   segurar, parado no chão: risca o palito e cura · toque: solta a faísca · com ↑: labareda · no ar, com ↓: pisada de brasa */
-function botaoCurar(){
- if(teclas.h){
-  if(!p.hT++){p.hUsado=false;if(teclas.u&&p.labareda&&magia('u')||teclas.dn&&!p.onGround&&p.pisada&&magia('d'))p.hUsado=true}
- }else{if(p.hT>0&&p.hT<=11&&!p.hUsado&&p.healT<18&&p.faisca)magia('s');p.hT=0}
- if(toques.f&&!p.hUsado)magia(teclas.u&&p.labareda?'u':teclas.dn&&!p.onGround&&p.pisada?'d':'s');
+/* ===== o botão de fogo ===== faísca para a frente · com ↑: labareda · no ar, com ↓: pisada de brasa.
+   No ar não se bebe água: ali o botão de beber, com ↑ ou ↓, também solta fogo */
+function botaoFogo(){
+ const noAr=!p.onGround&&!p.rest,sobe=teclas.u&&p.labareda,desce=teclas.dn&&noAr&&p.pisada;
+ if(toques.f||toques.h&&noAr&&(sobe||desce))magia(sobe?'u':desce?'d':'s');
 }
 function andaCalango(){
- p.t++;for(const k of['inv','queimado','desce','pouso','visT','estoca','magiaT','bateu','quina'])if(p[k]>0)p[k]--;
+ p.t++;for(const k of['inv','desce','pouso','estoca','magiaT','bateu','quina'])if(p[k]>0)p[k]--;
  if(p.aceso>0&&--p.aceso===0)p.certos=0;
  if(p.rest){if(teclas.l||teclas.r||toques.j||toques.a||toques.dash)p.rest=false;else return}
  const dir=(teclas.r?1:0)-(teclas.l?1:0),caindo=p.vy,agua=fundaEm(p);
  // botão apertado um tiquinho antes da hora também vale
  if(toques.a)p.bufA=8;else if(p.bufA>0)p.bufA--;
  if(toques.dash)p.bufD=7;else if(p.bufD>0)p.bufD--;
- botaoCurar();
- if(teclas.h&&!p.hUsado&&(p.hT>9||!p.faisca)&&p.onGround&&p.q>=custo()&&p.hp<p.max&&p.knock<=0&&p.dashT<=0&&p.atk<=0){
-  const h0=p.healT;p.healT+=(p.guizo?2:1)*(tem('varanda')?1.4:1);p.vx*=.6;const fx=p.x+p.w/2+p.face*11,fy=p.y-6;
-  if(h0<18&&p.healT>=18)faisca(p.x+p.w/2+p.face*6,p.y+9,12,['#ffd23a','#ff8a2a','#fff1c1'],2.2);
-  if(p.healT>18&&p.t%4===0)brasa(fx+(Math.random()-.5)*4,fy,(Math.random()-.5)*.4,-.9);
-  if(p.healT>=55){p.hp++;p.q-=custo();p.healT=0;p.queimado=90;som('cura');faisca(p.x+p.w/2,p.y+6,18,['#ffd23a','#ff8a2a','#fff1c1'],2);if(tem('fumaca'))estouro(p.x+5,p.y+8,46,1,'#d8c8b8')}
- }else p.healT=0;
- const curando=p.healT>0;
+ botaoFogo();andaGole();
+ const curando=p.goleT>0;
  // carreira
- if(p.bufD>0&&p.dashOk&&p.dashT<=0&&!curando&&!p.pisa&&p.knock<=6){p.bufD=0;p.dashT=12;p.dashOk=false;p.atk=0;p.hit.clear();if(p.liso)p.face=-p.wallDir;else if(dir)p.face=dir;p.liso=false;fantasma=p.visagem&&p.visT<=0;if(fantasma)p.visT=54;som(fantasma?'visagem':'carreira');poeira(p.x+p.w/2,p.y+p.h,6,-p.face)}
+ if(p.bufD>0&&p.dashOk&&p.dashT<=0&&!curando&&!p.pisa&&p.knock<=6){p.bufD=0;p.dashT=12;p.dashOk=false;p.atk=0;p.hit.clear();if(p.liso)p.face=-p.wallDir;else if(dir)p.face=dir;p.liso=false;som('carreira');poeira(p.x+p.w/2,p.y+p.h,6,-p.face)}
  if(p.pisa>0)andaPisada();
  else if(p.dashT>0){
   p.dashT--;p.vx=p.face*6.2;p.vy=0;rompe();
-  if(p.dashT===0&&fantasma&&noVeu(p))p.dashT=1; // nunca para no meio da cortina
   mover(p,0,0);if(tem('arrasta')&&p.t%3===0)estouro(p.x+5,p.y+14,15,.5,'#ff8a2a',1);
-  if(p.bufA>0&&p.dashT<9&&!fantasma){p.dashT=0;p.estoca=9;p.cd=0} // golpe no meio da carreira: estocada
-  if(p.dashT===0){p.vx=p.face*(p.estoca?5:2.4);fantasma=false}
+  if(p.bufA>0&&p.dashT<9){p.dashT=0;p.estoca=9;p.cd=0} // golpe no meio da carreira: estocada
+  if(p.dashT===0)p.vx=p.face*(p.estoca?5:2.4);
  }else{
-  fantasma=false;
   const passo_=2.4*(tem('prea')?1.18:1)*(agua?.86:1);
   if(p.knock>0){p.knock--;p.vx*=.9}
   else if(p.estoca>0)p.vx*=.93;
@@ -315,41 +334,46 @@ function andaCalango(){
  apanhaPremio();
  // a tampa de um poço levanta quando ele empurra por baixo
  for(const q of[tampas.s,tampas.c])if(!q.aberta&&p.vy<0&&p.y<q.y+6&&p.y+p.h>q.y&&Math.abs(p.x+p.w/2-q.x)<24){q.aberta=true;q.t=1;tremor=7;som('tampa');poeira(p.x+p.w/2,q.y,12,0);msg(q.sala==='s'?'A tampa levantou! Agora a cacimba é um atalho para o Terreiro.':'A tampa levantou! A toca da cascavel agora dá direto na cacimba.',320)}
- if(p.onGround&&!p.plat){
+ if(p.onGround&&!p.plat&&!fundaEm(p)){ // o fundo da água nunca é lugar seguro
   const r=Math.floor((p.y+p.h+1)/T);let ok=true;for(let tx=Math.floor((p.x-12)/T);tx<=Math.floor((p.x+p.w+12)/T);tx++)if(bloco(tx,r-1)==='^'||bloco(tx,r)==='^'||bloco(tx,r)==='T')ok=false;
   if(ok&&!rasaEm(p)&&!perigoAqui(p))p.safe={x:p.x,y:p.y};
  }
  if(espinheiro(p))return espetou();
- if(p.inv<=0&&!fantasma){
+ if(p.chega>0)p.chega--;
+ if(p.inv<=0&&!(p.chega>0)){
   if(!(p.dashT>0&&p.chifre)&&!p.pisa)for(const e of bichos)if(e.vivo&&fere(e)&&(bate(p,e)||(e.ferrao&&bate(p,e.ferrao)))){if(e.t==='car'){e.modo='sobe';e.mt=0}machuca(e.x+e.w/2);return}
   if(perigoFera().some(b=>bate(p,b))){machuca(fera.x+fera.w/2);return}
   for(const q of tralhas)if(q.fere&&!q.meu&&bate(p,q)){q.pegou=1;machuca(q.x+q.w/2-(q.vx||0)*4);return}
   const h=perigoAqui(p);if(h){machuca(h.x+h.w/2);return}
  }
- dicasDoCaminho();
+ dicasDoCaminho();lembraDoGole();
 }
-/* bicho que machuca só de encostar: o que dorme, o que está escondido e o que é manso não */
-const fere=e=>e.modo!=='dorme'&&e.modo!=='fundo'&&!e.manso&&!e.calmo;
+/* bicho que machuca só de encostar: o que dorme, o que está escondido e o que é manso não. Nem quem recua do guizo, enquanto ele bebe */
+const fere=e=>e.modo!=='dorme'&&e.modo!=='fundo'&&!e.manso&&!e.calmo&&!(p.guizo&&p.goleT>0);
 /* ===== o golpe =====
    três golpes certos seguidos, sem apanhar, acendem o palito: aí ele dói mais e deixa rastro de fogo */
 function golpeia(curando){
  const livre=!curando&&!p.pisa&&(p.dashT<=0)&&p.magiaT<=8;
- if(p.riscada){if(teclas.a){p.carga++;if(p.carga===40){som('pronta');faisca(p.x+5+p.face*12,p.y+8,10,['#fff1c1','#ffb03a'],1.6)}}else{if(p.carga>=40&&livre){p.golpeDir='r';p.atk=durGolpe()+2;p.cd=22;p.hit.clear();p.estoca=5;p.vx=p.face*3.6;som('riscada')}p.carga=0}}
- if(p.bufA>0&&p.cd<=0&&livre){p.bufA=0;p.golpeDir=teclas.u?'u':(teclas.dn&&!p.onGround?'d':'s');p.atk=durGolpe();p.cd=forca().ritmo;p.golpeB=!p.golpeB;p.hit.clear();som(p.aceso?'golpeFogo':'golpe')}
+ if(p.riscada){if(teclas.a){p.carga++;if(p.carga===40){som('pronta');faisca(p.x+5+p.face*12,p.y+8,10,['#fff1c1','#ffb03a'],1.6)}}else{if(p.carga>=40&&livre){p.golpeDir='r';p.atk=durGolpe()+2;p.pesa=0;p.cd=22;p.hit.clear();p.estoca=5;p.vx=p.face*3.6;som('riscada')}p.carga=0}}
+ if(p.bufA>0&&p.cd<=0&&livre&&levaBomba()){p.bufA=0;p.cd=18;jogaBomba()}
+ if(p.bufA>0&&p.cd<=0&&livre){p.bufA=0;p.golpeDir=teclas.u?'u':(teclas.dn&&!p.onGround?'d':'s');p.atk=durGolpe();p.pesa=forca().preparo||0;p.cd=forca().ritmo;p.golpeB=!p.golpeB;p.hit.clear();if(!p.pesa)som(p.aceso?'golpeFogo':'golpe')}
  if(p.cd>0)p.cd--;
- if(p.dashT>0&&p.chifre)for(const e of bichos)if(e.vivo&&alcanca(e)&&!p.hit.has(e)&&bate({x:p.x-4,y:p.y,w:18,h:20},e)){p.hit.add(e);p.golpeDir='s';acerta(e,AFIO[p.afio])}
- if(p.atk<=0)return;
- p.atk--;if(p.atk<durGolpe()/2)return;
+ if(p.dashT>0&&p.chifre)for(const e of bichos)if(e.vivo&&alcanca(e)&&!p.hit.has(e)&&tocaEm({x:p.x-4,y:p.y,w:18,h:20},e)){p.hit.add(e);p.golpeDir='s';acerta(e,AFIO[p.afio])}
+ if(p.atk<=0){p.pesa=0;return}
+ if(p.pesa>0){if(!--p.pesa)som(p.aceso?'golpeFogo':'golpe');return} // arma pesada: o braço sobe, e só depois o golpe sai
+ p.atk--;if(p.atk<durGolpe()*.42)return; // vale enquanto o risco está aceso na tela
  const g=caixaGolpe(),de=p.golpeDir,recua=(v,n)=>{if(de==='s'){p.vx=-p.face*(tem('grilo')?v*.3:v);p.knock=n;p.estoca=0}};
  // rebate o que vier voando
- for(const q of tralhas)if(q.rebate&&!q.meu&&q.fere&&bate(g,q)){q.meu=1;q.vida=90;q.vx=de==='u'||de==='d'?q.vx*.3:p.face*Math.max(5,Math.abs(q.vx)*1.5);q.vy=de==='u'?-5.4:de==='d'?5.4:-.5;q.g=(q.g||0)*.4;som('rebate');congela=3;faisca(q.x+q.w/2,q.y+q.h/2,10,['#fff8dc','#ffc93c'],2.6);esquenta(.5);if(de==='d')quica()}
+ for(const q of tralhas)if(q.rebate&&!q.meu&&q.fere&&pega(g,q)){q.meu=1;q.vida=90;q.vx=de==='u'||de==='d'?q.vx*.3:p.face*Math.max(5,Math.abs(q.vx)*1.5);q.vy=de==='u'?-5.4:de==='d'?5.4:-.5;q.g=(q.g||0)*.4;som('rebate');congela=3;faisca(q.x+q.w/2,q.y+q.h/2,10,['#fff8dc','#ffc93c'],2.6);esquenta(.5);if(de==='d')quica()}
  for(const e of bichos)if(e.vivo&&alcanca(e)&&!p.hit.has(e)){
-  if(bate(g,e)){p.hit.add(e);const duro=acerta(e);if(duro){recua(3.2,7);if(de==='d')quica();continue}acertou();if(de==='d')quica();else recua(1.8,3)}
+  if(tocaEm(g,e)){p.hit.add(e);const duro=acerta(e);if(duro){recua(3.2,7);if(de==='d')quica();continue}acertou();if(de==='d')quica();else recua(1.8,3)}
   // arma com arma: os dois recuam e ninguém se machuca
-  else if(e.ferrao&&bate(g,e.ferrao)){p.hit.add(e);e.ferrao=null;e.modo='cansa';e.mt=0;e.kx=p.face*2.4;p.inv=Math.max(p.inv,14);som('tinido');congela=4;faisca(p.x+5+p.face*18,p.y+8,12,['#ffffff','#ffe08a'],3);esquenta(.5);recua(2.8,6)}
+  else if(e.ferrao&&pega(g,e.ferrao)){p.hit.add(e);e.ferrao=null;e.modo='cansa';e.mt=0;e.kx=p.face*2.4;p.inv=Math.max(p.inv,14);som('tinido');congela=4;faisca(p.x+5+p.face*18,p.y+8,12,['#ffffff','#ffe08a'],3);esquenta(.5);recua(2.8,6)}
  }
- if(podeBater()&&!p.hit.has(fera)&&bate(g,caixaFera())){p.hit.add(fera);const duro=acertaFera();if(!duro)acertou();if(de==='d')quica();else recua(duro?3.4:1.8,duro?8:3)}
- if(de==='d'&&espinheiro(g)){faisca(p.x+p.w/2,p.y+p.h+12,6,['#f6e3bd','#e2402c'],1.4);quica()}
+ if(fera&&!p.hit.has(fera)){const b=tocaFera(g),c=!b&&!p.hit.has('casca')&&cascaFera(g);
+  if(b){p.hit.add(fera);const duro=acertaFera(undefined,undefined,b);if(!duro)acertou();if(de==='d')quica();else recua(duro?3.4:1.8,duro?8:3)}
+  else if(c){p.hit.add('casca');bateNaCasca(c);if(de==='d')quica();else recua(2.4,5)}}
+ if(de==='d'&&espinheiro({x:p.x+p.w/2-14,y:p.y+16,w:28,h:g.y+g.h-p.y-16})){faisca(p.x+p.w/2,p.y+p.h+12,6,['#f6e3bd','#e2402c'],1.4);quica()}
  bateEmCoisa(g);
 }
 /* golpe que pegou em cheio: esquenta a caixa e conta para acender o palito */
@@ -367,13 +391,15 @@ function acerta(e,dano,lado,mudo){
  if(!mudo)estalo(mistura(cx,p.x+p.w/2,de==='s'?.25:0),cy,forte?1.35:.85,p.aceso>0?'#ffd08a':'#fff6d8',de==='s'?(p.golpeB?.5:-.5):1.57);
  if(e.hp<=0)morre(e,kd);return false;
 }
+/* onde o corpo vai parar, para quem sair da sala antes de ele cair */
+function ondeCai(e){const x=e.x+e.w/2;let y=e.y+e.h/2;for(let i=0;i<4&&firme(Math.floor(x/T),Math.floor(y/T));i++)y+=T;y=pisoAbaixo(x,y,60);return y<(cur.y+cur.h)*T?{y:y-e.h}:{corpo:false}}
 function morre(e,kd=p.face){
- const D=MOB[e.t];e.vivo=false;congela=Math.max(congela,5);som('morre');caidos.push({...e,vx:(kd||p.face)*2.6,vy:-4.2,gira:0,vida:46});matou[e.t]=(matou[e.t]||0)+1;
+ const D=MOB[e.t];e.vivo=false;congela=Math.max(congela,5);som('morre');const c={...e,vx:(kd||p.face)*2.6,vy:-4.2,gira:0,vida:46,corpo:!SEM_CORPO.has(e.t)&&!(e.t==='rab'&&e.k>=1)&&!e.chamado};caidos.push(c);if(!e.chamado)derrotados.set(e.ix,{...c,...ondeCai(c)});matou[e.t]=(matou[e.t]||0)+1;
  for(let i=0;i<e.n;i++)moedas.push({x:e.x+e.w/2,y:e.y,w:5,h:5,vx:(Math.random()-.5)*3,vy:-2-Math.random()*2.4,t:i*3,onGround:false});
  faisca(e.x+e.w/2,e.y+e.h/2,16,D?.cores||{esc:['#e9c35a','#5a3a1c'],tra:['#8fb0a8','#dff0ea']}[e.t]||['#3a2418','#efe6d2'],2.8);if(e.t==='gal'||D?.barro)cacos(e.x+e.w/2,e.y+e.h/2,16,2.6);D?.morre?.(e);
 }
 function andaBichos(){
- const px=p.x+p.w/2,py=p.y+p.h/2,vale=estado==='jogo'&&!p.rest,x0=cur.x*T+4,x1=(cur.x+cur.w)*T-4;
+ const px=p.x+p.w/2,py=p.y+p.h/2,vale=estado==='jogo'&&!p.rest&&!(p.chega>0),x0=cur.x*T+4,x1=(cur.x+cur.w)*T-4;
  for(const e of bichos){
   if(!e.vivo)continue;if(e.brilho>0)e.brilho--;e.ft++;e.mt++;e.ferrao=null;
   const cx=e.x+e.w/2,cy=e.y+e.h/2,dx=px-cx,dy=py-cy;
@@ -428,7 +454,16 @@ function andaBichos(){
   if(e.x<x0){e.x=x0;e.vx=Math.abs(e.vx)}if(e.x+e.w>x1){e.x=x1-e.w;e.vx=-Math.abs(e.vx)}
  }
  if(nascendo.length)bichos.push(...nascendo.splice(0));
- for(const e of caidos){e.vy+=.4;e.x+=e.vx;e.y+=e.vy;e.gira+=e.vx*.09;e.vida--}
+ for(const e of caidos){
+  if(e.deitou){e.gira*=.7;e.frio=Math.min(1,e.frio+.05);continue}
+  const x=e.x;e.vy=Math.min(e.vy+.4,9);e.x+=e.vx;e.y+=e.vy;e.gira+=e.vx*.09;if(!e.corpo){e.vida--;continue}
+  const q=derrotados.get(e.ix),dentro=(x,y)=>firme(Math.floor(x/T),Math.floor(y/T));let cx=e.x+e.w/2;
+  if(e.vy<0&&dentro(cx,e.y+1)){e.y-=e.vy;e.vy=0}
+  if(dentro(cx,e.y+e.h/2)){e.x=x;e.vx*=-.3;cx=x+e.w/2}
+  if(e.y>(cur.y+cur.h)*T){e.vida=0;if(q)q.corpo=false;continue}
+  const pe=e.y+e.h-e.vy-2,y=e.vy>0&&!dentro(cx,pe)?pisoAbaixo(cx,pe,3):1e6;if(e.y+e.h<y)continue;e.y=y-e.h;
+  if(!e.quicou){e.quicou=1;e.vy=-2;e.vx*=.45;poeira(cx,y,4,0)}else{e.deitou=1;e.frio=0;e.vx=e.vy=0;e.gira=Math.atan2(Math.sin(e.gira),Math.cos(e.gira));if(q){q.x=e.x;q.y=e.y;q.corpo=true}}
+ }
  caidos=caidos.filter(e=>e.vida>0);
 }
 function andaTostoes(){
@@ -439,7 +474,7 @@ function andaTostoes(){
   if(estado==='jogo'&&c.t>12&&bate(c,p)){c.fim=1;p.money++;faisca(c.x+2,c.y+2,4,['#ffc93c','#fff2b0'],1.2)}
  }
  moedas=moedas.filter(c=>!c.fim);
- if(estado==='jogo')for(const o of ouro)if(!o.got&&o.sala===cur.id&&bate(tem('ima')?{x:p.x-34,y:p.y-24,w:78,h:68}:p,o)){o.got=1;ouroPego.add(o.id);p.money+=3;faisca(o.x+3,o.y+3,7,['#ffc93c','#fff2b0'],1.6)}
+ if(estado==='jogo')for(const o of ouro)if(!o.got&&o.sala===cur.id&&bate(tem('ima')?{x:p.x-34,y:p.y-24,w:78,h:68}:p,o)){o.got=1;ouroPego.add(o.id);p.money+=VALE_OURO;faisca(o.x+3,o.y+3,7,['#ffc93c','#fff2b0'],1.6)}
  if(cauda){
   cauda.t++;mover(cauda,.3,5);cauda.vx*=.9;
   if(estado==='jogo'&&bate(p,{x:cauda.x-3,y:cauda.y-10,w:20,h:16})){
@@ -461,7 +496,7 @@ function atravessa(){
  if(deLado){y=r.y*T+Math.min(o.piso,1e6)-(y0+q.piso-(p.y+p.h))-p.h;y=trava(y,(r.y+o.a)*T,r.y*T+o.piso-p.h);x=lado==='d'?r.x*T+(cx-x1)-p.w/2:(r.x+r.w)*T-(x0-cx)-p.w/2-.01}
  else{x=(r.x+o.a+trava((cx/T-cur.x-q.a)/q.n,0,1)*o.n)*T-p.w/2;x=trava(x,(r.x+o.a)*T,(r.x+o.a+o.n)*T-p.w);y=lado==='b'?r.y*T+(cy-y1)-p.h/2:(r.y+r.h)*T-(y0-cy)-p.h/2-.01}
  p.x=p.px=x;p.y=p.py=y;p.nada=q.nada=false;vis.rastro=[];faiscas.length=0;p.safe=deLado?{x:trava(x+(lado==='d'?14:-14),r.x*T+4,(r.x+r.w)*T-14),y:r.y*T+o.piso-p.h}:{x,y};
- entraSala(r);if(sobe)salta();return true;
+ entraSala(r);p.chega=48;if(sobe)salta();return true;
 }
 /* um passo do jogo: 60 por segundo, sempre */
 function passo(){
@@ -480,13 +515,14 @@ function passo(){
   if(pegaT>=110){estado='jogo';msg(pegaDiz,460);const f=depoisDoPremio;depoisDoPremio=null;f&&f()}
  }else if(estado==='cena'){p.t++;p.vx*=.7;if(p.inv>0)p.inv--;mover(p,.45,7.5);if(fera)p.face=fera.x+fera.w/2>p.x+p.w/2?1:-1
  }else if(estado==='apaga')andaApaga();
+ else if(estado==='saco')andaSaco();
  else if(estado==='fala'){p.t++;p.vx=0;if(toques.u||toques.a||toques.j)avancaFala()}
  else if(estado==='viagem')andaCarona();
- else{jogado++;andaFase();andaFolia();andaCalango();andaTiros();if(tem('seteanos')&&p.q<3)p.q=3;if(tem('xodo')&&p.hasTail&&p.q<maxQ())p.q=Math.min(maxQ(),p.q+.0045);if(escuro>0)escuro=Math.max(0,escuro-.045)}
+ else{jogado++;andaFase();andaFolia();andaCalango();andaTiros();andaLendas();if(escuro>0)escuro=Math.max(0,escuro-.045)}
  if(estado==='filme')return;
- if(estado!=='foge'&&estado!=='viagem'&&estado!=='apaga')atravessa();
+ if(estado!=='foge'&&estado!=='viagem'&&estado!=='apaga'&&estado!=='saco')atravessa();
  for(const q of[tampas.s,tampas.c])if(q.t>0&&q.t<60)q.t++;
- andaPortao();andaBichos();andaFera();andaTralhas();andaTostoes();andaFaiscas();andaClima();segue(.12);
+ andaPortao();andaDescida();andaBichos();andaFera();andaTralhas();andaTostoes();andaFaiscas();andaClima();segue(.12);
  tremor=tremor>.3?tremor*.85:0;limpaToques();
 }
 const limpaToques=()=>{for(const k in toques)delete toques[k]};

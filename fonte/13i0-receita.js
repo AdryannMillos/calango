@@ -16,12 +16,12 @@ function receita(o){
  const D={tostoes:20,espera:'espera',roteiro:[],dicas:[],altura:0,
   quieta:new Set(['espera','calma','cai','volta','vence']),
   mansa:new Set(['desperta','urra','cansa','tonta','cai','some',...(o.manso||[])]),
-  longe:new Set(['espera','calma','desperta','cai','volta','vence','some',...(o.fuga||[])]),
+  longe:new Set(['espera','calma','desperta','cai','volta','vence']), // quem some fica com plana>.5, e aí não apanha
   perto:px=>px>ARENA.x0+(o.chega||44)&&px<ARENA.x1-(o.chega||44),
   lasca:(x,y,n,v)=>faisca(x,y,n,o.cores||['#fff3c4','#ffc93c','#ff8a2a'],v*1.4),
   caixa:e=>({x:e.x-4,y:e.y-4,w:e.w+8,h:e.h+8}),
   perigo:e=>[...(o.corpo?.(e)||(o.manso?.includes(e.modo)?[]:[{x:e.x+5,y:e.y+6,w:e.w-10,h:e.h-8}])),...(e.atinge?[].concat(e.atinge):[])],
-  metade(e){e.vx=0;e.modo='urra';e.mt=0;e.arma=0;e.ar=false;e.vez=0;o.vira?.(e)},
+  metade(e){e.vx=0;e.modo='urra';e.mt=0;e.arma=0;e.ar=false;e.vez=0;e.plana=0;if(e.sumida)e.sumida=0;o.vira?.(e)},
   anda(e){andaChefe(e,D)},...o};
  if(o.premio){const[id,x,j]=o.premio;premios.push({id,...(id.startsWith('rot-')?{tipo:'rotulo'}:{}),...em(o.sala,x*T,j*T-15),so:()=>vencidas.has(o.id)})}
  inscreve(D);

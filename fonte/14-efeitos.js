@@ -18,11 +18,12 @@ function poeira(x,y,n,dir){for(let i=0;i<n;i++)faiscas.push({k:'p',x:x+acaso(-4,
 /* lascas de tinta de terra que se soltam da onça */
 function cascas(x,y,n,v){for(let i=0;i<n;i++)faiscas.push({k:'c',x:x+acaso(-6,6),y:y+acaso(-5,5),vx:acaso(-1,1)*v,vy:acaso(-1.3,.3)*v,g:.07,t:0,max:acaso(26,60),s:acaso(.5,1.25),c:['#8e2f1c','#c9722a','#e8b35a','#f3e6cc','#6d2114'][Math.random()*5|0]})}
 /* cacos de barro, penas de carcará e pingos (de água ou de veneno) */
-function cacos(x,y,n,v){for(let i=0;i<n;i++)faiscas.push({k:'k',x:x+acaso(-4,4),y:y+acaso(-4,4),vx:acaso(-1,1)*v,vy:acaso(-1.5,.1)*v,g:.17,t:0,max:acaso(26,54),s:acaso(1,2.7),c:['#c0703e','#d98a55','#8f4a28','#f0dcc0','#b5623a'][Math.random()*5|0]})}
+const PEDRINHAS=['#8d8078','#6f645c','#b9aa98','#a1948a'];
+function cacos(x,y,n,v,cores=['#c0703e','#d98a55','#8f4a28','#f0dcc0','#b5623a']){for(let i=0;i<n;i++)faiscas.push({k:'k',x:x+acaso(-4,4),y:y+acaso(-4,4),vx:acaso(-1,1)*v,vy:acaso(-1.5,.1)*v,g:.17,t:0,max:acaso(26,54),s:acaso(1,2.7),c:cores[Math.random()*cores.length|0]})}
 function plumas(x,y,n,v){for(let i=0;i<n;i++)faiscas.push({k:'u',x:x+acaso(-7,7),y:y+acaso(-5,5),vx:acaso(-1,1)*v,vy:acaso(-1.2,.3)*v,g:.035,t:0,max:acaso(50,100),s:acaso(1.4,2.7),c:['#f4e8cb','#573725','#85583a','#f4e8cb'][Math.random()*4|0]})}
 function respinga(x,y,n,c='#c4ecec'){for(let i=0;i<n;i++)faiscas.push({k:'d',x:x+acaso(-5,5),y:y-1,vx:acaso(-.95,.95),vy:-acaso(.7,2.5),g:.15,t:0,max:acaso(16,34),s:acaso(.6,1.5),c})}
 function andaFaiscas(){for(const q of faiscas){q.t++;q.x+=q.vx;q.y+=q.vy;q.vy+=q.g;if(q.k==='p')q.vx*=.93;if(q.k==='c')q.vx*=.97;if(q.k==='u'){q.vx=q.vx*.94+Math.sin(q.t*.09+q.s*5)*.05;q.vy=Math.min(q.vy,.62)}if(q.k==='l'){q.vx+=Math.sin(q.t*.06+q.s*9)*.02;q.vy=Math.min(q.vy,.5)}}faiscas=faiscas.filter(q=>q.t<q.max);if(faiscas.length>420)faiscas.splice(0,faiscas.length-420)}
-const COR_PO={dourada:'#d8b083',poente:'#c99a86',luar:'#8f9ab8',gruta:'#9aa39a',forno:'#c98f62',aurora:'#d2b8a6',branca:'#e6d6b4',vazante:'#c8b88c',noite:'#9a86a8',mata:'#a8b890',ocre:'#b88a62',azul:'#8fc0c8',barragem:'#9aa6a4',casarao:'#b09a98'};
+const COR_PO={dourada:'#d8b083',poente:'#c99a86',luar:'#8f9ab8',gruta:'#9aa39a',forno:'#c98f62',aurora:'#d2b8a6',branca:'#e6d6b4',vazante:'#c8b88c',noite:'#9a86a8',mata:'#a8b890',inverno:'#b8b08a',subida:'#cdb6a4',encanto:'#6f9a88',ocre:'#b88a62',azul:'#8fc0c8',barragem:'#9aa6a4',casarao:'#b09a98'};
 function andaClima(){
  if(MOLE||!cur)return;const c=cur.clima;
  if(c==='dourada'&&quadro%34===0)faiscas.push({k:'l',x:camX+acaso(0,VW),y:camY-6,vx:acaso(-.7,-.2),vy:.3,g:.004,t:0,max:520,s:acaso(.8,1.3),c:['#a8a04a','#c9a44e','#8f9f4c'][quadro/34%3|0]});
@@ -33,6 +34,8 @@ function andaClima(){
  if(c==='branca'&&quadro%16===0)faiscas.push({k:'p',x:camX+(quadro%32?-8:VW+8),y:camY+acaso(VH*.5,VH),vx:quadro%32?acaso(.9,1.8):-acaso(.2,.6),vy:-.05,g:0,t:0,max:150,s:acaso(5,13),c:'',vento:1});
  if(c==='vazante'&&quadro%30===0)faiscas.push({k:'u',x:camX-6,y:camY+acaso(0,VH*.8),vx:acaso(.5,1.1),vy:acaso(-.1,.1),g:.002,t:0,max:520,s:acaso(.7,1.2),c:'#fff6dc',vento:1});
  if(c==='mata'&&quadro%26===0)faiscas.push({k:'l',x:camX+acaso(0,VW+40),y:camY-6,vx:acaso(-.5,.1),vy:.3,g:.004,t:0,max:560,s:acaso(.9,1.6),c:['#8cc060','#5f9a4a','#c8d870'][quadro/26%3|0]});
+ if((c==='inverno'||c==='subida'&&camY<cur.y*T+12*T)&&quadro%38===0)faiscas.push({k:'l',x:camX+acaso(0,VW+40),y:camY-6,vx:acaso(-.7,-.1),vy:.35,g:.005,t:0,max:480,s:acaso(.8,1.4),c:['#f7c51c','#e87ab0','#8cc060','#f7d85c'][quadro/38%4|0]});
+ {const f=quantoChove();if(f>.2&&quadro%(f>.6?2:4)===0)chuvaNoChao(f)}
  if(c==='noite'&&quadro%22===0)faiscas.push({k:'l',x:camX+VW+6,y:camY+acaso(0,VH*.8),vx:-acaso(.4,1.1),vy:.1,g:.001,t:0,max:460,s:acaso(.4,.8),c:quadro%44?'#4a3a52':'#8a7a92'});
  if((c==='azul'||c==='barragem'||c==='ocre'&&quadro%3===0)&&quadro%54===0||c==='gruta'&&quadro%46===0){const x=camX+acaso(0,VW),j=Math.floor(camY/T)+1,i=Math.floor(x/T);let y=0;for(let k=j;k<j+9;k++)if(bloco(i,k)==='#'&&bloco(i,k+1)==='.'){y=(k+1)*T;break}if(y)faiscas.push({k:'g',x,y:y+4,vx:0,vy:0,g:.12,t:0,max:60,s:1,c:'#bfe3e6'})}
 }
@@ -130,7 +133,7 @@ function aguaViva(g,{x0,x1,y,flui},lx,ly,t){
 }
 
 /* banho de cor: o calango e os bichos pegam a luz de cada lugar */
-const BANHO={dourada:[1,.94,.84],poente:[1,.85,.78],luar:[.68,.78,1],gruta:[.9,.96,.98],forno:[1,.9,.78],aurora:[1,.92,.93],branca:[1,.97,.9],vazante:[1,.95,.82],noite:[.84,.78,.98],mata:[.92,1,.87],ocre:[1,.9,.79],azul:[.76,.95,1],barragem:[.9,.97,.97],casarao:[.98,.88,.92]};
+const BANHO={dourada:[1,.94,.84],poente:[1,.85,.78],luar:[.68,.78,1],gruta:[.9,.96,.98],forno:[1,.9,.78],aurora:[1,.92,.93],branca:[1,.97,.9],vazante:[1,.95,.82],noite:[.84,.78,.98],mata:[.92,1,.87],inverno:[.98,1,.93],subida:[1,.95,.93],encanto:[.72,.94,.9],ocre:[1,.9,.79],azul:[.76,.95,1],barragem:[.9,.97,.97],casarao:[.98,.88,.92]};
 function trocaClima(c){
  if(c===climaAtual)return;climaAtual=c;const k=BANHO[c];corDoBanho=`rgb(${k.map(v=>v*255|0).join()})`;const m=v=>v.map((x,i)=>x*k[i]**2.2),lz={dir:LB.dir,sol:m(LB.sol),ceu:m(LB.ceu),rebote:m(LB.rebote)};
  CAL.caudaT=tabelaTubo(COR_CAUDA,7,lz,.25);BI.caudaOncaT=tabelaTubo(COR_ONCA,7,lz);BI.caudaBoiT=tabelaTubo(COR_RABO_BOI,7,lz);BI.tuboCobraT=tabelaTubo(COR_COBRA,7,lz,.16);BI.tuboCobraT.escamas=true;CAL.tocoT=tabelaTubo(['#b98a50','#c98a6a','#e8a07a'],7,lz);

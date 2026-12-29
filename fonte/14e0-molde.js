@@ -1,15 +1,18 @@
 /* ---------- os chefes novos na tela: cada arquivo 14e pinta as peças de um (só quando ele vai aparecer) e diz como ele se mexe ---------- */
 const PINTA_CHEFE={},SOLTO={},chefePronto=new Map();
-function preparaChefe(id){if(!PINTA_CHEFE[id]||chefePronto.has(id))return false;const antes=new Set(PECAS);ENXUTO=true;try{PINTA_CHEFE[id]()}finally{ENXUTO=false}chefePronto.set(id,[...PECAS].filter(q=>!antes.has(q)));return true}
+function preparaChefe(id){if(!PINTA_CHEFE[id]||chefePronto.has(id))return false;const antes=new Set(PECAS);ENXUTO=true;try{noTamanho(id,PINTA_CHEFE[id])}finally{ENXUTO=false}chefePronto.set(id,[...PECAS].filter(q=>!antes.has(q)));return true}
 /* chefe que ficou longe devolve a memória das peças dele */
 function soltaChefe(id){for(const q of chefePronto.get(id)||[]){PECAS.delete(q);for(const k of['c','k','f','c2','k2','f2','t'])if(q[k])q[k].width=q[k].height=0}chefePronto.delete(id)}
 /* ao entrar numa sala: o que vive nela fica pronto na hora; o das vizinhas, num momento de folga */
 let porVir=[];
+/* quem é grande demais para pintar na hora em que aparece: fica pronto na porta da sala */
+const CUSTOSOS={e1:()=>prontaLenda('papafigo'),e2:()=>preparaGente('moca'),e6:()=>preparaGente('emparedada')};
+const gentesDe=id=>[...new Set(coisas.filter(c=>c.k==='npc'&&c.sala===id&&c.quem!=='bibi'&&(!c.so||c.so())).map(c=>c.quem))];
 const moradores=id=>[...new Set(ondeBichos.filter(b=>b.sala===id&&PINTA_MOB[b.t]).map(b=>b.t))];
 function preparaSala(id){
- for(const t of moradores(id))prontaBicho(t);const c=CHEFE_DA[id];if(c){preparaChefe(c.id);for(const t of c.chama||[])prontaBicho(t)}
+ for(const t of moradores(id))prontaBicho(t);CUSTOSOS[id]?.();const c=CHEFE_DA[id];if(c){preparaChefe(c.id);for(const t of c.chama||[])prontaBicho(t)}
  const perto_=porPerto(id).slice(0,14);for(const k of[...chefePronto.keys()])if(!perto_.includes(CHEFES[k].sala))soltaChefe(k);
- porVir=[];for(const v of perto_.slice(1,7)){for(const t of moradores(v))porVir.push(()=>prontaBicho(t));const d=CHEFE_DA[v];if(d)porVir.push(()=>preparaChefe(d.id))}
+ porVir=gentesDe(id).map(q=>()=>preparaGente(q));for(const v of perto_.slice(1,7)){for(const t of moradores(v))porVir.push(()=>prontaBicho(t));if(CUSTOSOS[v])porVir.push(CUSTOSOS[v]);for(const q of gentesDe(v))porVir.push(()=>preparaGente(q));const d=CHEFE_DA[v];if(d)porVir.push(()=>preparaChefe(d.id))}
 }
 function adianta(){while(porVir.length)if(porVir.shift()())return}
 /* números da pose que vão atrás do alvo sem dar pulo; anda uma vez por quadro do jogo */

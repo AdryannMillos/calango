@@ -52,18 +52,21 @@ const PAGINAS={
  },
  bolsa(f){
   const eu=justa(66,50,5,g=>{calango(g,0,0,1,{pose:poseDe('parado',0,{}),t:20,traje,arma,garras:p.garras,cauda:p.hasTail})},'fig eu'),dados=el('dl','dados'),nome=k=>k==='fosforo'?'Palito de fósforo':VENDAS[k].nome,h=jogado/3600/60|0,mi=(jogado/3600|0)%60;
-  for(const[a,b]of[['Arma',nome(arma)],['Fio do palito',`${p.afio} de 4`],['Vida',`${p.max} palitos`],['Lascas de tição',`${quantos('lasca')} de ${LASCAS+2}`],['Tostões',p.money],['Caudas achadas',`${quantos('cauda')} de ${CAUDAS}`],['Entregues a Vó Jabota',devolvidas.size],['Tempo de sertão',h?`${h} h ${mi} min`:`${mi} min`],['Remexido até agora',quantoFoi()+'%']])junta(dados,junta(el('div'),el('dt','',a),el('dd','',b)));
+  for(const[a,b]of[['Arma',nome(arma)],['Fio do palito',`${p.afio} de 4`],['Vida',`${p.max} palitos`],['Lascas de tição',`${quantos('lasca')} de ${LASCAS+2}`],['Tostões',p.money],['Caudas achadas',`${quantos('cauda')} de ${CAUDAS}`],['Gente que voltou',`${chegados.size+Object.keys(A_PE).filter(voltouAPe).length} de ${CAUDAS+Object.keys(A_PE).length}`],['Tempo de sertão',h?`${h} h ${mi} min`:`${mi} min`],['Remexido até agora',quantoFoi()+'%']])junta(dados,junta(el('div'),el('dt','',a),el('dd','',b)));
   const pod=el('ul','poderes'),lista=[...Object.keys(PODERES).filter(k=>p[k]).map(k=>[k,PODERES[k][0].toUpperCase()+PODERES[k].slice(1),COMO[k]()]),...['carranca1','carranca2','carranca3'].filter(k=>peguei.has(k)).map(k=>[k,{carranca1:'Carranca do Coronel',carranca2:'Carranca da Fulozinha',carranca3:'Carranca do Mamulengo'}[k],'Uma das três que abrem o Olho d’Água.'])];
   for(const[k,n,d]of lista)junta(pod,junta(el('li'),figura(34,34,4,g=>{g.translate(17,17);premioVivo(g,k,0,0,40,1.2)}),junta(el('span','dizeres'),el('b','',n),poeDica(el('small'),d))));
   junta(f,junta(el('div','eu-dados'),eu,dados),lista.length?el('h2','','O que ele carrega'):null,pod);
   if(trapos||cauda&&trapos){const b=el('button','grande',`Soltar uma cauda de pano (tem ${trapos})`);b.type='button';b.disabled=!cauda;b.addEventListener('click',()=>{if(usaTrapo())fechaCaderno()});junta(f,el('h2','','Cauda de pano'),el('p','',cauda?'Ela vai buscar a cauda que ficou para trás, com os tostões e tudo.':'Serve para buscar a sua cauda quando você fugir. Por enquanto, a sua está no lugar.'),b)}
   if(leva)junta(f,el('h2','','No colo'),el('p','','Um pote de mel de uruçu. Vai para Dona Garapa, no Alambique do Engenho, sem apanhar nenhuma vez.'));
-  if(devolvidas.size){const d=el('details','donos'),l=el('ul');d.append(el('summary','','De quem eram as caudas'));for(const id of devolvidas)l.append(el('li','',DONOS[id.slice(6)]||''));d.append(l);f.append(d)}
+  const ape=Object.values(A_PE).filter(d=>voltouAPe(d.q));
+  if(devolvidas.size||ape.length){const d=el('details','donos'),l=el('ul');d.append(el('summary','',`Quem voltou para casa (${chegados.size+ape.length} de ${CAUDAS+Object.keys(A_PE).length})`));for(const o of ape)l.append(junta(el('li'),el('b','',o.n),`, que voltou a pé: ${o.oficio}. Mora aqui: ${SALA[o.sala].nome}.`));for(const id of devolvidas){const o=DONOS[id.slice(6)];l.append(junta(el('li'),el('b','',o.n),`, ${FAMILIAS[o.f][0]}. `+(chegados.has(id)?`Mora aqui: ${SALA[o.sala].nome}.`:'Seu Barrica foi buscar.')))}d.append(l);f.append(d)}
  },
  bichos(f){
   const c=conhecidos(),tot=Object.keys(BICHARIO).length+Object.keys(FERARIO).length,l=el('ul','bichos');junta(f,junta(el('div','topo'),el('h2','','Bichos do sertão'),el('p','',c.length?`${c.length} de ${tot}. A Pintora, na furna, gosta de ouvir sobre eles.`:'Nenhum ainda. Cada bicho que você enfrentar aparece aqui.')));
   for(const k of c){const ch=FERARIO[k],[n,d]=ch?[CHEFES[k].nome,ch]:BICHARIO[k];junta(l,junta(el('li',ch?'fera':''),ch?figura(46,46,3,g=>{g.translate(23,24);g.scale(1.25,1.25);for(const[cr,z]of[[TINTA,2.4],[vencidas.has(k)?CLARO:'#c4392b',0]]){g.fillStyle=g.strokeStyle=cr;PEGADA[k]?.(g,z)}}):figuraBicho(k),junta(el('span','dizeres'),el('b','',n),el('small','',d),el('small','conta',ch?vencidas.has(k)?'Em paz.':'Ainda solto.':`Derrubados: ${matou[k]}`))))}
   f.append(l);
+  // as assombrações do Engenho: só entra a regra que ele já aprendeu
+  const sabe=LENDAS.filter(q=>q.sabe());if(sabe.length||visitadas.has('e1')){const a=el('ul','bichos');junta(f,junta(el('div','topo'),el('h2','','Assombrações'),el('p','',`${sabe.length} de ${LENDAS.length}. Cada uma tem uma regra. Quem voltou para a Vila conta.`)));for(const q of sabe)junta(a,junta(el('li'),junta(el('span','dizeres'),el('b','',q.nome),el('small','',q.regra),el('small','conta',SALA[q.sala].nome))));f.append(a)}
  },
  recados(f){
   junta(f,junta(el('div','rumo'),el('h2','','Para onde agora?'),el('p','',folhas.size||visitadas.size>1?rumo():'Converse com o sapo cordelista, no Terreiro.')));
@@ -86,11 +89,11 @@ const PAGINAS={
 /* o mesmo botão que fica fora do jogo, ao alcance de quem está no controle */
 function telaCheia(){const b=el('button','',$('cheia').textContent);b.type='button';b.addEventListener('click',()=>{$('cheia').click();b.focus({preventScroll:true})});return b}
 const COMO={
- faisca:()=>'Um toque em {faisca} ou em {curar}. Gasta quentura.',garras:()=>'Segure para o lado da parede e vá pulando.',chifre:()=>'A carreira quebra parede rachada.',penas:()=>'Pule outra vez no ar.',cabaca:()=>'Ele boia. {baixo} mergulha, e o pulo sobe.',
- labareda:()=>'{cima} e {curar}. O fogo sobe.',pisada:()=>'No ar, {baixo} e {curar}. Fura assoalho podre.',guizo:()=>'O palito acende num instante: cura na metade do tempo.',candeeiro:()=>'Alumia o breu fechado.',visagem:()=>'A carreira atravessa bicho, golpe e cortina de assombração.',riscada:()=>'Segure o golpe até chiar e solte.'
+ faisca:()=>'{Aperte faisca}. Gasta quentura.',garras:()=>'Segure para o lado da parede e vá pulando.',chifre:()=>'A carreira quebra parede rachada.',penas:()=>'Pule outra vez no ar.',cabaca:()=>'Ele boia. {baixo} mergulha, e o pulo sobe.',
+ labareda:()=>'{cima} e {faisca}. O fogo sobe.',pisada:()=>'No ar, {baixo} e {faisca}. Fura assoalho podre.',guizo:()=>'Chocalha enquanto ele bebe: bicho pequeno não chega perto.',candeeiro:()=>'Alumia o breu fechado.',riscada:()=>'Segure o golpe até chiar e solte.'
 };
-const COMANDOS=()=>TOQUE&&!noControle?[['{conversa}','conversar, ler, deitar'],['{bater} com {cima} ou {baixo}','golpe para cima ou para baixo'],['{curar}','parado, segure para riscar o palito'],['{baixo} e {pular}','descer da prateleira']]
- :[['{lados}','andar'],['{pular}','pular'],['{bater}','bater. Com {cima} ou {baixo}, muda a direção'],['{carreira}','carreira'],['{curar}','parado, segure para curar'],['{faisca}','faísca'],['{conversa}','conversar, ler, deitar'],['{baixo} e {pular}','descer da prateleira'],['{mapa}','mapa'],...(noControle?[['{caderno}','caderno']]:[['{caixa}','caixa de rótulos'],['{caderno}','fechar o caderno']])];
+const COMANDOS=()=>TOQUE&&!noControle?[['{conversa}','conversar, ler, deitar'],['{bater} com {cima} ou {baixo}','golpe para cima ou para baixo'],['{curar}','parado, bebe um gole d’água e se cura'],['{baixo} e {pular}','descer da prateleira']]
+ :[['{lados}','andar'],['{pular}','pular'],['{bater}','bater. Com {cima} ou {baixo}, muda a direção'],['{carreira}','carreira'],['{curar}','parado, bebe um gole d’água e se cura'],['{faisca}','faísca'],['{conversa}','conversar, ler, deitar'],['{baixo} e {pular}','descer da prateleira'],['{mapa}','mapa'],...(noControle?[['{caderno}','caderno']]:[['{caixa}','caixa de rótulos'],['{caderno}','fechar o caderno']])];
 /* retrato de cada bicho para o caderno */
 const figurasBicho={};
 function figuraBicho(k){

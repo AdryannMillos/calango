@@ -176,7 +176,7 @@ const MOB={
    else ronda(e,o.cx,.6);
    const ar=!e.onGround,vx=e.vx;if(e.modo==='salta')mover(e,.4,7);else pisaFirme(e);if(ar&&!e.wall&&!e.onGround)e.vx=vx;if((e.wall||e.beirada)&&e.modo==='anda'&&!o.vale)e.dir*=-1}},
  /* bicho-pau: parece galho seco até ele chegar perto */
- bic:{w:12,h:32,hp:3,n:5,chao:1,modo:'finge',cores:['#8a7058','#c9b48a','#4a3a2a'],anda(e,o){avisa(e,e.modo==='acorda'||e.modo==='arma');e.manso=e.modo==='finge';e.acorda=mistura(e.acorda||0,e.modo==='finge'?0:1,.1);
+ bic:{w:12,h:32,hp:3,n:5,chao:1,modo:'finge',cores:['#8a7058','#c9b48a','#4a3a2a'],apanha(e,kd){e.kx=kd*3;if(e.modo==='finge')vira(e,'acorda')},anda(e,o){avisa(e,e.modo==='acorda'||e.modo==='arma');e.manso=e.modo==='finge';e.acorda=mistura(e.acorda||0,e.modo==='finge'?0:1,.1);
    if(e.modo==='finge'){e.vx=0;if(perto_(o,44,40))vira(e,'acorda');mover(e,.42,7);return}
    if(empurrado(e));else if(e.modo==='acorda'){e.vx=0;encara(e,o.dx);if(e.mt>=24){vira(e,'chicote');som('golpe')}}
    else if(e.modo==='arma'){e.vx=0;encara(e,o.dx);if(e.mt>=26){vira(e,'chicote');som('golpe')}}
@@ -270,7 +270,7 @@ const MOB={
    else{e.vx*=.92;e.vy=e.vy*.92+Math.sin(e.ft*.07)*.03;if(e.mt>=64)vira(e,'some')}
    e.x+=e.vx;e.y+=e.vy;if(e.chamado)e.x=trava(e.x,e.a,e.b-e.w)}},
  /* mamulengo: boneco de pau. Desmonta quando apanha demais e se junta outra vez: bata nele no chão */
- mam:{w:16,h:26,hp:4,n:8,chao:1,peso:3,cores:['#c4392b','#ecb93f','#d8a878'],anda(e,o){avisa(e,e.modo==='arma');e.calmo=e.modo==='caido';
+ mam:{w:16,h:26,hp:4,n:8,chao:1,peso:3,caidoComo:'caido',cores:['#c4392b','#ecb93f','#d8a878'],anda(e,o){avisa(e,e.modo==='arma');e.calmo=e.modo==='caido';
    if(e.modo==='caido'){e.vx=0;e.monta=Math.max(0,(e.mt-90)/30);if(e.mt>=122){e.hp=2.4;e.monta=1;vira(e,'anda');som('madeira')}mover(e,.42,7);return}
    if(empurrado(e));else if(e.modo==='arma'){e.vx=0;encara(e,o.dx);if(e.mt>=26){vira(e,'cacete');som('golpe')}}
    else if(e.modo==='cacete'){e.vx=e.mt<8?e.dir*2.2:0;if(e.mt>=3&&e.mt<=12)e.ferrao={x:e.dir>0?e.x+e.w-4:e.x+4-24,y:e.y,w:24,h:24};if(e.mt>=20)vira(e,'cansa')}
@@ -289,7 +289,7 @@ const MOB={
    else{const d=plana(e,e.ox-e.x,e.oy-e.y,2);encara(e,e.vx);if(d<5)vira(e,'poleiro')}
    if(e.modo==='volta'){e.x+=e.vx;e.y+=e.vy}else mover(e,0,0)}},
  /* ===== Olho d'Água ===== rabicho: cauda perdida e braba. Partida ao meio, vira duas */
- rab:{w:20,h:9,hp:4,n:5,chao:1,cores:['#46d3e6','#8a5a9a','#1f3a52'],peso:2.4,nasce(e){e.k=e.k||1},morre(e){if((e.k||1)>=1)for(const d of[-1,1]){const f={...e,k:.62,w:13,h:7,hp:1.6,n:2,vivo:true,brilho:0,modo:'pula',mt:0,kx:0,dir:d,vx:d*2.2,vy:-3.6,x:e.x+e.w/2-6+d*4,y:e.y-2,onGround:false,ferrao:null};nascendo.push(f)}},
+ rab:{w:20,h:9,hp:4,n:5,chao:1,cores:['#46d3e6','#8a5a9a','#1f3a52'],peso:2.4,nasce(e){e.k=e.k||1},morre(e){if((e.k||1)>=1)for(const d of[-1,1]){const f={...e,ix:e.ix+'/'+d,k:.62,w:13,h:7,hp:1.6,n:2,vivo:true,brilho:0,modo:'pula',mt:0,kx:0,dir:d,vx:d*2.2,vy:-3.6,x:e.x+e.w/2-6+d*4,y:e.y-2,onGround:false,ferrao:null};nascendo.push(f)}},
   anda(e,o){avisa(e,e.modo==='arma');
    if(empurrado(e));else if(e.modo==='arma'){e.vx=0;encara(e,o.dx);if(e.mt>=22){vira(e,'pula');e.vy=-4.6;e.vx=e.dir*trava(Math.abs(o.dx)/22,1.4,3.6);e.onGround=false}}
    else if(e.modo==='pula'){if(e.onGround&&e.mt>4){e.vx=0;vira(e,'cansa')}}

@@ -3,7 +3,7 @@
    do teclado e, com papel na tela, vira setas, escolher e voltar. Os botões são contados pelo lugar em que ficam: 0 embaixo,
    1 à direita, 2 à esquerda, 3 em cima, 4 e 5 ombros, 6 e 7 gatilhos, 8 select, 9 start, 10 e 11 alavancas, 12 a 15 direcional */
 const BOTOES_DE_FABRICA={pular:[0],bater:[2],curar:[1],conversa:[3],carreira:[7,5],faisca:[6,4],mapa:[8],caderno:[9]},
- ACOES=[['pular','Pular'],['bater','Bater'],['curar','Curar'],['carreira','Carreira'],['faisca','Faísca'],['conversa','Conversar'],['mapa','Mapa'],['caderno','Caderno']],
+ ACOES=[['pular','Pular'],['bater','Bater'],['curar','Beber água'],['carreira','Carreira'],['faisca','Faísca'],['conversa','Conversar'],['mapa','Mapa'],['caderno','Caderno']],
  SINAIS=[['pular','j'],['bater','a'],['curar','h'],['carreira','dash'],['faisca','f']],DIRS=['l','r','u','dn'],
  ESCRITO={letras:['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3'],trocadas:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3'],simbolos:['✕','○','□','△','L1','R1','L2','R2','Select','Start','L3','R3']},
  CORES_BOTAO={letras:['#93d65e','#ff9a8a','#86c1ff','#ffd95f'],simbolos:['#a6beff','#ff9c94','#f5b0e0','#8fe0c0']},

@@ -35,8 +35,9 @@ function galo(g,x,y,d){
 function traira(g,x,y,d){g.save();g.translate(x,y);g.scale(d.dir,1);g.rotate(d.a||0);const w=Math.sin(d.t*.8)*.3;desenhaPecas(g,[{p:BI.trCauda,x:-9.4,y:0,a:w},{p:BI.trCorpo,x:0,y:0,a:-w*.18,d:.4}]);g.restore()}
 /* os tesouros, por nome, como aparecem no pedestal e na mão dele */
 function premioVivo(g,id,x,y,t,k=1){
- if(id==='ticao'||id==='escondido')return ticao(g,x,y);
- if(id.startsWith('rot-'))return rotulo(g,id.slice(4),x,y-1,13*k);if(id==='cauda'||id.startsWith('cauda-'))return rabinho(g,x,y+2,id.length*3+(x|0),t,k);if(id.startsWith('carranca'))return void[1,0].forEach(c=>bota(g,BI.carranca[(+id[8]||1)-1],x,y+1,0,.8*k,.8*k,c));
+ if(id==='ticao'||id==='escondido'||id==='sotao')return ticao(g,x,y);
+ if(id==='quartinha')return pintaQuartinha(g,x,y+1,Math.sin(t*.05)*.05,1.05*k);
+ if(id.startsWith('rot-'))return rotulo(g,id.slice(4),x,y-1,13*k);if(id==='cauda'||id.startsWith('cauda-')){const f=(DONOS[id.slice(6)]||DONOS['v8-0']).f;return LAG.solta(g,x+LAG.E[f].L*.46*k,y+1,-.12,f,t,k)}if(id.startsWith('carranca'))return void[1,0].forEach(c=>bota(g,BI.carranca[(+id[8]||1)-1],x,y+1,0,.8*k,.8*k,c));
  {const v=VIVO_NOVO[id.replace(/[-\d].*$/,'')];if(v){if(id==='faisca'||id==='labareda'){g.globalCompositeOperation='lighter';clareia(g,'#ffb04a',x,y-4,18*k,.5+.2*Math.sin(t*.2));g.globalCompositeOperation='source-over'}for(const c of[1,0])bota(g,BI[v[0]],x+v[1],y+v[2]*k,0,.86*k,.86*k,c);return}}
  const l={garras:[{p:BI.garras,x:0,y:0,sx:.8,sy:.8}],chifre:[{p:BI.boChifre,x:-4,y:8,a:.05,sx:.92,sy:.92}],penas:[{p:BI.penas,x:0,y:9,sx:.92,sy:.92}],guizo:[{p:BI.coGuizo,x:0,y:9,a:Math.sin(t*1.5)*(t%90<30?.16:0),sx:1.05,sy:1.05},{p:BI.laco,x:0,y:9.6,sx:.92,sy:.92}]}[id];
  g.save();g.translate(x,y);g.scale(k,k);desenhaPecas(g,l);g.restore();

@@ -5,7 +5,6 @@
    P  portão de arena          V  redemoinho (os dois só fecham durante a luta)
    B  parede rachada (chifre)  a  assoalho podre (pisada de brasa)
    D  porta de candeia (faísca acende e abre)   K  porteira com tramela (abre de um lado só)
-   v  cortina de visagem (só passa na carreira, com o lençol)
    f  parede de mentira (parece pedra e não é)
    C  laje que esfarela        Z  zabumba (joga para o alto)
    As salas não ficam encostadas: cada abertura na borda é uma porta, e a lista LIGA diz em que porta ela dá */
@@ -18,7 +17,7 @@ const salas=[],SALA={};
 /* onde a sala fica de verdade: uma grade folgada, para nenhuma encostar na outra */
 const CELA_L=110,CELA_A=76,COLUNAS=12;
 /* climas a céu aberto: o alto da sala é ar, não pedra */
-const CEU_ABERTO=new Set(['dourada','poente','luar','aurora','branca','vazante','noite','mata']);
+const CEU_ABERTO=new Set(['dourada','poente','luar','aurora','branca','vazante','noite','mata','inverno','subida','encanto']),VERDES=new Set(['mata','inverno','subida','encanto']); // onde é mato de verdade
 function curva(pontos,w){
  const c=new Float32Array(w*T+1);
  for(let i=0;i<=w*T;i++){
@@ -28,13 +27,13 @@ function curva(pontos,w){
  return c;
 }
 /* obstáculos que somem para sempre depois de vencidos: cada retângulo tem um nome, que vai para o progresso */
-const SOME='BaDK',PASSA='.=TBaDKPVvfCZ';
+const SOME='BaDK',PASSA='.=TBaDKPVfCZ';
 /* recheio de uma sala nova, escrito em blocos: "12,8 30,6" são dois lugares. Um lugar x,j quer dizer "em pé na fileira j" */
-const nums=s=>s.trim().split(/\s+/).map(q=>q.split(',').map(Number)),RECHEIO=['ouro','caudas','lascas','agua','raso','vento','pilao','fogo','balsa','velas','cofres','brilhos','cachoeira'];
+const nums=s=>s.trim().split(/\s+/).map(q=>q.split(',').map(Number)),RECHEIO=['ouro','ouro2','caudas','lascas','agua','raso','vento','pilao','fogo','balsa','velas','cofres','brilhos','cachoeira','neblina'];
 const corridas=(g,ch)=>{const o=[];g.forEach((l,j)=>{for(let i=0;i<l.length;i++)if(l[i]===ch){let k=i;while(l[k]===ch)k++;o.push({i,j,n:k-i,t:0,fora:0});i=k}});return o};
 function sala(id,regiao,nome,mx,my,w,h,clima,pontos,monta,extra={}){
  const g=Array.from({length:h},()=>Array(w).fill('.')),obs=[],veus=[],n=salas.length;
- const F=(a,b,c=1,d=1,ch='#',nomeDele)=>{for(let j=b;j<b+d;j++)for(let i=a;i<a+c;i++)if(g[j]&&i>=0&&i<w)g[j][i]=ch;if(SOME.includes(ch))obs.push({k:ch,x:a,y:b,w:c,h:d,id:nomeDele||id+'-'+(obs.length+1)});if(ch==='f'||ch==='v')veus.push({k:ch,x:a,y:b,w:c,h:d,some:0})};
+ const F=(a,b,c=1,d=1,ch='#',nomeDele)=>{for(let j=b;j<b+d;j++)for(let i=a;i<a+c;i++)if(g[j]&&i>=0&&i<w)g[j][i]=ch;if(SOME.includes(ch))obs.push({k:ch,x:a,y:b,w:c,h:d,id:nomeDele||id+'-'+(obs.length+1)});if(ch==='f')veus.push({x:a,y:b,w:c,h:d,some:0})};
  const chao=curva(pontos,w),topo=[];
  F(0,0,w,1);F(0,0,1,h);F(w-1,0,1,h);
  for(let i=0;i<w;i++){let baixo=0;for(let k=i*T;k<=(i+1)*T;k++)baixo=Math.max(baixo,chao[k]);topo[i]=h;for(let j=h-1;j>=0;j--)if(j*T>=baixo-.01){g[j][i]='g';topo[i]=j}}
@@ -44,7 +43,12 @@ function sala(id,regiao,nome,mx,my,w,h,clima,pontos,monta,extra={}){
  const r={id,regiao,nome,mx,my,x:10+n%COLUNAS*CELA_L,y:8+(n/COLUNAS|0)*CELA_A,w,h,clima,g,chao,obs,veus,...extra};
  for(const k of RECHEIO)if(typeof r[k]==='string')r[k]=nums(r[k]);
  r.soltas=corridas(g,'C');r.tambores=corridas(g,'Z');
- r.portas=achaPortas(r);salas.push(r);SALA[id]=r;return r;
+ r.portas=achaPortas(r);beiraNoCeu(r);salas.push(r);SALA[id]=r;return r;
+}
+/* boca de cima em céu aberto ganha beirada de pedra dos dois lados: sem ela, a passagem é só um pedaço de céu e ninguém acha */
+function beiraNoCeu(r){
+ const{g,w}=r;for(const o of Object.values(r.portas))if(o.lado==='c')for(const d of[-1,1]){const b=d<0?o.a-1:o.a+o.n;
+  for(let k=0;k<6;k++){const i=b+d*k;if(i<1||i>w-2||g[0][i]!=='~')break;g[0][i]='#';if(k<3&&[1,2,3,4].every(j=>g[j][i]==='.'))g[1][i]='#'}}
 }
 /* sem dizer a fileira, uma coisa vai para cima do que estiver no chão ali: terra, telhado ou bloco de pedra */
 const alturaDe=(r,x)=>{const i=Math.floor(x);let y=r.chao[Math.min(r.w*T,x*T|0)],j=Math.min(r.h-1,Math.ceil(y/T)-1);if(y>1e5){j=r.h-1;while(j>0&&r.g[j][i]!=='.')j--;return(j+1)*T}if(r.g[j][i]!=='#')return y;while(j>0&&r.g[j][i]==='#')j--;return(j+1)*T};
@@ -141,7 +145,7 @@ sala('r','gruta','Rio escondido',0,64,44,20,'gruta',[[0,14],[14,14],[17,16.8],[2
  F(32,15,3,5);F(36,10,8,10);F(43,6,1,4,'.');
  // a cisterna velha, à esquerda, e o sumidouro no leito do rio: só desce quem boia
  F(0,10,1,4,'.');F(25,17,3,3,'.');
-},{agua:'25,16.6,3,3.4'});
+},{agua:'25,16.6,3,3.4',leito:278,cachoeira:'35.62,10.1,.42,7.5'});
 sala('t','gruta','Toca da cascavel',44,64,44,20,'gruta',[[0,16],[44,16]],F=>{
  F(0,0,44,2);F(0,6,1,4,'.');F(0,10,8,10);F(8,13,2,7);
  F(10,2,3,9);F(35,2,3,9);F(12,11,1,5,'P');F(35,11,1,5,'P');

@@ -254,6 +254,6 @@ function fogareu(luz,E,alto){return pranchaDe(36,alto+16,E,18,alto+4,g=>{for(con
 /* ilumina uma vela, lamparina ou tocha: chama viva */
 function chama(g,x,y,s,t,sem=0,dia=0){
  const b=Math.sin(t*.21+sem*2.1)*.5+Math.sin(t*.37+sem)*.3,h=s*(1+.14*Math.sin(t*.29+sem*3));g.save();g.translate(x,y);g.globalCompositeOperation='lighter';
- const q=g.createRadialGradient(0,-h*.4,0,0,-h*.4,s*2.4);q.addColorStop(0,`rgba(255,170,70,${dia?.2:.5})`);q.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=q;g.fillRect(-s*2.4,-h*.4-s*2.4,s*4.8,s*4.8);g.globalCompositeOperation='source-over';
+ const q=g.createRadialGradient(0,-h*.4,0,0,-h*.4,s*2.4);q.addColorStop(0,`rgba(255,170,70,${dia?.2:.3})`);q.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=q;g.fillRect(-s*2.4,-h*.4-s*2.4,s*4.8,s*4.8);g.globalCompositeOperation='source-over';
  for(const[k,c]of[[1,'#ff8a24'],[.66,'#ffcf4a'],[.34,'#fff6d4']]){g.fillStyle=c;g.beginPath();g.moveTo(b*s*.28*k,-h*k);g.bezierCurveTo(s*.42*k,-h*.42*k,s*.36*k,0,0,0);g.bezierCurveTo(-s*.36*k,0,-s*.42*k,-h*.42*k,b*s*.28*k,-h*k);g.fill()}g.restore();
 }

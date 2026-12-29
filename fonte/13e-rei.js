@@ -11,7 +11,7 @@ function jogaPenas(e,n,vao,desvio){
  plumas(cx,cy,8,1.6);
 }
 inscreve({
- id:'rei',nome:'Carcará-Rei',sala:'n',vida:22,tostoes:16,espera:'poleiro',roteiro:['mira','lado','leque','mira'],
+ id:'rei',nome:'Carcará-Rei',sala:'n',vida:32,tostoes:16,espera:'poleiro',roteiro:['mira','lado','leque','mira'],
  arena:arenaDe('n',15,37,{portas:[232,600],galho:SALA.n.y*T+134,chao:SALA.n.y*T+SALA.n.chao[416],cam:SALA.n.y*T+84}),
  fora:[em('n',176,192),em('n',604,272)],
  dicas:['Quando ele para em cima de você e grita, saia de baixo: o bico finca no chão e ele fica preso.','Quando ele voa para o canto e encolhe as asas, vem rasante: pule por cima.'],

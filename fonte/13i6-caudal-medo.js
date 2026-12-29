@@ -1,11 +1,17 @@
 /* ---------- O Caudal: todas as caudas que o povo largou na retirada, trançadas em volta de um choro só ---------- */
+/* as onze caudas vivas em volta dele, contadas do meio do corpo: o desenho e o golpe usam esta mesma conta */
+function caudasVivas(e){const t=e.ft,v=MOLE?.35:1,ab=suave(0,1,e.abre||0),l=[];for(let j=0;j<11;j++){const a=j/11*TAU+Math.sin(t*.02+j)*.22*v+.2,L=(46+(j%3)*15)*(e.modo==='investe'&&!e.arma?.7:1)*(1+ab*.25),P=[];for(let i=0;i<=9;i++){const u=i/9,b=a+Math.sin(t*.06-u*3.4+j*1.9)*.5*u*v-(e.vx||0)*.03*u;P.push({x:Math.cos(b)*(17+u*L)-(e.vx||0)*u*2,y:Math.sin(b)*(17+u*L)*.92-(e.vy||0)*u*1.6,w:(11-(j%3)*1.4)*(1-u*.86)})}l.push(P)}return l}
 receita({
- id:'caudal',nome:'O Caudal',sala:'w6',vida:118,tostoes:0,roteiro:['bate','chuva','investe'],voa:true,
+ id:'caudal',nome:'O Caudal',sala:'w6',vida:165,tostoes:0,roteiro:['bate','chuva','investe'],voa:true,
  arena:arenaDe('w6',8,47,{portas:[120,760],teto:1}),fora:[em('w6',90),em('w6',776)],repouso:27,chega:90,
  dicas:['A sombra no chão mostra onde a cauda vai cair. Depois do golpe ela descansa, e aí dá para bater nela.','Quando ele se abre, o coração fica à mostra: é lá que dói.'],cores:['#4fb0d8','#8fe0f0','#e8d4a0'],
  nova:v=>({w:46,h:44,x:SALA.w6.x*T+27.5*T-23,y:SALA.w6.y*T+8*T,dir:-1,abre:0,tres:0}),
  corpo:e=>e.modo==='investe'?[{x:e.x+8,y:e.y+8,w:e.w-16,h:e.h-16}]:[],
  caixa:e=>e.abre>.6?{x:e.x+4,y:e.y+4,w:e.w-8,h:e.h-2}:{x:e.x-2,y:e.y-2,w:e.w+4,h:e.h+4},
+ // apanha a trouxa inteira (aberta, também as folhas). A cauda solta responde, mas não sente
+ corpoTodo(e){const cx=e.x+e.w/2,cy=e.y+e.h/2,z=e.tres?1.1:1;return(e.abre>.5?[[56,30],[16,46]]:[[42,25],[29,37]]).map(([a,b])=>({x:cx-a*z,y:cy-b*z,w:a*2*z,h:b*2*z}))},
+ casca(e){const cx=e.x+e.w/2,cy=e.y+e.h/2;return caudasVivas(e).flatMap(P=>P.slice(4).map(q=>({x:cx+q.x-5,y:cy+q.y-5,w:10,h:10})))},
+ somCasca:'tapa',corCasca:['#4fb0d8','#8fe0f0','#b9c46a'],dizCasca:'Cauda solta nem sente. Bata no miolo, de onde elas saem.',
  paira(e,c){vaiPara(e,e.modo==='cansa'?c.cx:ARENA.meio,e.modo==='cansa'?(cur.y+22)*T-30:(cur.y+10)*T,3.4,.1)},
  desperta(e){vaiPara(e,ARENA.meio,(cur.y+10)*T+Math.sin(e.ft*.06)*10,2.2,.08)},
  calma(e){vaiPara(e,ARENA.meio,(cur.y+9)*T+Math.sin(e.ft*.03)*6,1.4,.05);e.abre=mistura(e.abre,1,.03);olhaFinal(e)},
@@ -34,7 +40,7 @@ const lagrima=x=>solta_('lagrima',x-5,(cur.y+2)*T,10,13,q=>{const y1=chaoEm(q.x+
 const ondona=d=>solta_('ondona',d>0?ARENA.x0-10:ARENA.x1-26,(cur.y+22)*T-30,36,30,q=>{q.fere=q.t>16?1:0;if(q.t>16)q.x+=d*3.4;if(q.t%3===0)respinga(q.x+18,q.y+6,1,'#bfeef6');if(q.x>ARENA.x1+6||q.x+q.w<ARENA.x0-6)q.fim=1},{fere:0,d});
 /* ---------- O Medo: a sombra dele mesmo, filhote, com todos os golpes que ele aprendeu. Só aparece para quem devolveu as caudas ---------- */
 receita({
- id:'medo',nome:'O Medo',sala:'w7',vida:104,tostoes:0,roteiro:['golpe','corre','faiscas'],
+ id:'medo',nome:'O Medo',sala:'w7',vida:114,tostoes:0,roteiro:['golpe','corre','faiscas'],
  arena:arenaDe('w7',2,42,{portas:[],teto:2}),fora:[em('w7',60),em('w7',640)],repouso:26,chega:120,
  dicas:['Ele faz o que você faz. Espere o golpe dele e responda.','Quanto maior ele fica, mais devagar ele bate.'],cores:['#2a2030','#5a4a7a','#8fe0f0'],
  nova:v=>({w:12,h:22,x:SALA.w7.x*T+(v?26:24)*T,y:SALA.w7.y*T+19*T-22,dir:-1,k:1}),

@@ -2,8 +2,11 @@
 const LB={dir:norma([.34,-.72,.6]),sol:[1.42,1.28,1.06],ceu:[.5,.54,.64],rebote:[.34,.25,.2]};
 const PECAS=new Set(); // todas as peças prontas, para o banho de cor de cada lugar
 const KP=12; // pontos por unidade nas peças grandes (o jogo usa a versão pela metade)
+/* boneco maior que o calango pinta direto no tamanho em que a tela mostra: em KP, o velho do saco parava o jogo por um segundo */
+const PONTOS_DE={papafigo:4,moca:6,emparedada:5,perna:5,quibungo:5};let PONTOS=KP;
+function noTamanho(q,pinta){const v=PONTOS;PONTOS=PONTOS_DE[q]||KP;try{pinta?.()}finally{PONTOS=v}}
 function peca(w,h,ox,oy,pinta,{bojo=2,relevo=null,brilho=.2,duro=20,tinta=.62,escama=0,grao=.12,luz=LB}={}){
- const E=KP,W=Math.ceil(w*E),H=Math.ceil(h*E),c=tela(W,H),g=pincel(c),prep=q=>{q.scale(E,E);q.translate(ox,oy);q.lineCap=q.lineJoin='round'};
+ const E=PONTOS,W=Math.ceil(w*E),H=Math.ceil(h*E),c=tela(W,H),g=pincel(c),prep=q=>{q.scale(E,E);q.translate(ox,oy);q.lineCap=q.lineJoin='round'};
  prep(g);pinta(g);
  const im=g.getImageData(0,0,W,H),px=im.data,m=new Uint8Array(W*H);for(let k=0;k<m.length;k++)m[k]=px[k*4+3]>120?1:0;
  const d=distancia(m,W,H),r=bojo*E;let A=new Float32Array(W*H);
@@ -20,13 +23,13 @@ function peca(w,h,ox,oy,pinta,{bojo=2,relevo=null,brilho=.2,duro=20,tinta=.62,es
   px[p]=paraTela((LIN[px[p]]*(sl*s[0]+up*u[0]+dn*b[0])+sp)*ao);px[p+1]=paraTela((LIN[px[p+1]]*(sl*s[1]+up*u[1]+dn*b[1])+sp*.95)*ao);px[p+2]=paraTela((LIN[px[p+2]]*(sl*s[2]+up*u[2]+dn*b[2])+sp*.85)*ao);
  }
  g.putImageData(im,0,0);
- return fecha({c,x:ox,y:oy,w:W/E,h:H/E},tinta);
+ return fecha({c,x:ox,y:oy,w:W/E,h:H/E},tinta,E);
 }
 /* gera o contorno de nanquim e as versões menores */
-function fecha(p,tinta=.62){
- const borda=e=>{const k=tela(p.c.width,p.c.height),g=k.getContext('2d');for(let i=0;i<20;i++){const a=i/20*TAU;g.drawImage(p.c,Math.cos(a)*e*KP,Math.sin(a)*e*KP)}g.globalCompositeOperation='source-in';g.fillStyle='#1b0f10';g.fillRect(0,0,k.width,k.height);return k};
+function fecha(p,tinta=.62,K=KP){
+ const borda=e=>{const k=tela(p.c.width,p.c.height),g=k.getContext('2d');for(let i=0;i<20;i++){const a=i/20*TAU;g.drawImage(p.c,Math.cos(a)*e*K,Math.sin(a)*e*K)}g.globalCompositeOperation='source-in';g.fillStyle='#1b0f10';g.fillRect(0,0,k.width,k.height);return k};
  const metade=c=>{const m=tela(c.width/2,c.height/2);pincel(m).drawImage(c,0,0,m.width,m.height);return m};
- p.k=borda(tinta);p.f=borda(tinta*.55);p.c2=metade(p.c);p.k2=metade(p.k);p.f2=metade(p.f);
+ p.k=borda(tinta);p.f=borda(tinta*.55);if(K<KP){p.c2=p.c;p.k2=p.k;p.f2=p.f;PECAS.add(p);return p}p.c2=metade(p.c);p.k2=metade(p.k);p.f2=metade(p.f);
  if(ENXUTO){for(const k of['c','k','f']){const c=p[k];p[k]=p[k+'2']=E<3?metade(p[k+'2']):p[k+'2'];c.width=c.height=0}}
  PECAS.add(p);return p;
 }

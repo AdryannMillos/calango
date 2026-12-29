@@ -1,6 +1,6 @@
 /* ---------- Bibiana, a calanga que ficou: baladeira, pulo e pé ligeiro. Não é inimiga: quer saber se ele não vai fugir de novo ---------- */
 receita({
- id:'bibi',nome:'Bibiana',sala:'k10',vida:58,tostoes:24,roteiro:['tiro','chute','tripla'],
+ id:'bibi',nome:'Bibiana',sala:'k10',vida:81,tostoes:24,roteiro:['tiro','chute','tripla'],
  arena:arenaDe('k10',14,37,{portas:[216,600],teto:1}),fora:[em('k10',176),em('k10',622)],premio:['riscada',25,17],repouso:31,
  dicas:['A pedra da baladeira volta se você bater nela na hora certa.','Quando Bibiana cruza os braços, não bata: ela está esperando o golpe.'],cores:['#e8a07a','#4fb0c8','#f1e2c0'],
  dizDuro:'Ela aparou. Espere ela baixar a guarda.',
@@ -27,7 +27,7 @@ receita({
 });
 /* ---------- Coronel Teiú: terno branco, bengala, garrucha e muito rabo. Foi ele que mandou fechar a água ---------- */
 receita({
- id:'coronel',nome:'Coronel Teiú',sala:'u7',vida:80,tostoes:40,roteiro:['bengala','garrucha','rabo'],chama:['rat'],
+ id:'coronel',nome:'Coronel Teiú',sala:'u7',vida:112,tostoes:40,roteiro:['bengala','garrucha','rabo'],chama:['rat'],
  arena:arenaDe('u7',9,40,{portas:[136,648],teto:2}),fora:[em('u7',90),em('u7',680)],premio:['carranca1',24,19],repouso:33,chega:60,
  dicas:['A linha da garrucha para de mexer um instante antes do tiro. É aí que se sai da frente.','Quando ele gira, o rabo varre o chão dos dois lados: pule.'],cores:['#f4ead4','#3c5a44','#c9a02c'],
  nova:v=>({w:24,h:44,x:SALA.u7.x*T+(v?33:30)*T-12,y:SALA.u7.y*T+19*T-44,dir:-1}),

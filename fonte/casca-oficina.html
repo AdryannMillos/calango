@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calango — protótipo</title>
-<meta name="claude:search" content="Protótipo 8 de um metroidvania souls-like 2D: um calango nordestino de armadura de caixa de fósforo e palito na mão procura a água que sumiu do sertão. São nove regiões com 98 salas e cantos secretos, 36 tipos de bicho, 16 chefes, mapa vendido em pedaços por um sapo cordelista, música própria em cada região e em cada chefe, abertura em cordel e dois finais. Quando perde, ele foge e deixa a cauda com o dinheiro para trás. Joga com teclado, toque ou controle de videogame. A página tem atalhos, músicas para ouvir, ateliê e álbum de bichos.">
+<meta name="claude:search" content="Protótipo 11 de um metroidvania souls-like 2D: um calango nordestino de armadura de caixa de fósforo e palito na mão procura a água que sumiu do sertão. São nove regiões com 99 salas e cantos secretos, 37 tipos de bicho, 18 chefes, mapa vendido em pedaços por um sapo cordelista, música própria em cada região e em cada chefe, abertura em cordel e dois finais. Quando perde, ele foge e deixa a cauda com o dinheiro para trás. Joga com teclado, toque ou controle de videogame. A página tem atalhos, músicas para ouvir, ateliê e álbum de bichos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Work+Sans:wght@400;600;800&display=swap" rel="stylesheet">
@@ -37,6 +37,13 @@ main{padding:22px 0 56px}
 #vida{gap:clamp(1px,.35cqw,5px)}
 #vida i{height:clamp(26px,5cqw,68px);aspect-ratio:12/40;background:var(--i-palito) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 #vida i.gasto{background-image:var(--i-gasto);opacity:.8}
+#vida i.nova{filter:drop-shadow(0 0 6px #7fd8f4) brightness(1.3)}
+#goles{display:flex;align-items:center;gap:clamp(1px,.3cqw,5px);margin-left:.35em}
+#goles b{height:clamp(21px,3.3cqw,45px);aspect-ratio:18/22;margin-right:.1em;background:var(--i-quartinha) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+#goles i{height:clamp(13px,1.9cqw,26px);aspect-ratio:12/15;background:var(--i-gota) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+#goles i.gasto{background-image:var(--i-gotaSeca);opacity:.85}
+#goles.falta{animation:falta .15s 4 alternate}
+@keyframes falta{to{transform:translateX(.25em);filter:brightness(1.5)}}
 #quentura{gap:clamp(1px,.25cqw,4px);padding:clamp(2px,.35cqw,5px);background:#4a2a22;border:1px solid var(--tinta);border-radius:3px}
 #quentura i{width:clamp(6px,1cqw,14px);height:clamp(7px,1cqw,14px);border-radius:2px;background:#2a1612}
 #quentura i.on{background:radial-gradient(circle at 50% 40%,#fff1c0,#ffb03a 45%,#e2561c)}
@@ -200,6 +207,15 @@ kbd.bt:has(>.forma){vertical-align:-.14em}
 .vira-pagina{right:18px;bottom:12px}
 }
 @media (pointer:coarse) and (orientation:portrait){#folheto{position:fixed}}
+/* a viagem de caminhão: gravura comprida em cima, a quadra embaixo, no papel da região de chegada */
+#viagem{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:minmax(0,1fr) auto;color:#1d1412;cursor:pointer;opacity:0;transition:opacity .28s}
+#viagem.on{opacity:1}
+#viagem[hidden]{display:none}
+#estrada{display:block;width:100%;height:100%;min-height:0}
+#quadra{margin:0;padding:0 2cqw 1.7cqw;display:grid;grid-template-rows:auto auto;grid-auto-flow:column;justify-content:center;gap:0 4.6cqw;font:400 2.7cqw/1.42 var(--titulo)}
+#quadra span{white-space:nowrap;animation:verso .5s both;animation-delay:calc(.15s + var(--n)*.26s)}
+@keyframes verso{from{opacity:0;transform:translateY(.3em)}}
+@container (max-width:620px){#quadra{grid-template-rows:none;grid-auto-flow:row;padding-bottom:2cqw;font-size:max(13px,3.5cqw)}}
 #carrega{--p:0%;position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:18px;background:#0d0808;text-align:center}
 #carrega.on{display:grid}
 #carrega p{margin:0;font-weight:600;color:var(--palha)}
@@ -298,25 +314,26 @@ a{color:#7fdcec}
 @media (max-width:760px){.bancada{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){#jogo{margin-inline:-16px;border-inline-width:0;border-radius:0}}
 /*[/oficina]*/
-@media (prefers-reduced-motion:reduce){#msg,#chefe i,#estrofe span{transition:none}.palito::after,#livreto.vira #gravura{animation:none}}
+@media (prefers-reduced-motion:reduce){#msg,#chefe i,#estrofe span{transition:none}.palito::after,#livreto.vira #gravura,#quadra span{animation:none}}
 </style>
 </head>
 <body>
 <header><div class="meio">
 <h1>Calango</h1>
-<p>Protótipo 8: nove regiões, 98 lugares, dezesseis chefes, uma abertura em cordel e dois finais. Joga com teclado, toque ou controle.</p>
+<p>Protótipo 11: nove regiões, 99 lugares, dezoito chefes, uma abertura em cordel e dois finais. Joga com teclado, toque ou controle.</p>
 </div></header>
 <div class="lixa"></div>
 <main><div class="meio">
 <div id="jogo">
 <!--[quadro]--><div id="quadro">
 <canvas id="c" width="1200" height="675" tabindex="0" aria-label="Jogo do calango. As teclas estão listadas logo abaixo."></canvas>
-<div id="hud"><div class="esq"><div class="linha"><div id="vida"></div></div><div id="quentura"></div><span class="ficha"><i style="background-image:var(--i-tostao)"></i><span id="tostoes">0</span></span><span id="colo" hidden>pote de mel</span></div><span class="ficha" id="rabo" hidden><i></i><span id="rabotxt"></span></span></div>
+<div id="hud"><div class="esq"><div class="linha"><div id="vida"></div><div id="goles" hidden></div></div><div id="quentura"></div><span class="ficha"><i style="background-image:var(--i-tostao)"></i><span id="tostoes">0</span></span><span id="colo" hidden>pote de mel</span></div><span class="ficha" id="rabo" hidden><i></i><span id="rabotxt"></span></span></div>
 <div id="msg" role="status"></div>
 <div id="chefe" aria-hidden="true"><b id="nomechefe"></b><span><i></i><i></i></span></div>
 <div id="hint"></div>
 <div id="fala"><canvas id="rosto" width="300" height="300"></canvas><div><strong id="quem"></strong><p id="texto" aria-hidden="true"></p><span id="lido" class="so-leitor" aria-live="polite"></span><small id="segue">↑ ou clique para continuar</small></div><div id="opcoes" role="group" aria-label="Escolhas" hidden></div></div>
 <div id="abre" hidden><!--{nome}--><button id="jogar">Jogar</button><button id="denovo" hidden>Começar de novo</button></div>
+<div id="viagem" hidden><canvas id="estrada" width="640" height="300" aria-hidden="true"></canvas><p id="quadra" aria-hidden="true"></p><span id="viagem-lida" class="so-leitor" aria-live="polite"></span></div>
 <div id="carrega" class="on"><div class="palito"></div><p>Pintando o sertão…</p></div>
 <span id="resumo" class="so-leitor"></span>
 </div><!--[/quadro]-->
@@ -328,7 +345,7 @@ a{color:#7fdcec}
 <button data-k="l" aria-label="Esquerda">◀</button><button data-k="dn" aria-label="Baixo">▼</button><button data-k="r" aria-label="Direita">▶</button>
 </div>
 <div class="act">
-<button data-k="f" class="so-faisca">Faísca</button><button data-k="h">Curar</button><button data-k="dash">Carreira</button>
+<button data-k="f" class="so-faisca">Faísca</button><button data-k="h">Beber</button><button data-k="dash">Carreira</button>
 <button data-k="a" class="dois">Bater</button><button data-k="j" class="dois">Pular</button>
 </div>
 </div><!--[/pad]-->
@@ -340,7 +357,7 @@ a{color:#7fdcec}
 <li><kbd>Espaço</kbd> pular</li>
 <li><kbd>X</kbd> bater (com <kbd>↑</kbd> ou <kbd>↓</kbd> muda a direção)</li>
 <li><kbd>C</kbd> carreira</li>
-<li>parado, segure <kbd>V</kbd> curar</li>
+<li>parado, <kbd>V</kbd> beber água e se curar</li>
 <li><kbd>↑</kbd> conversar, ler, deitar</li>
 <li><kbd>↓</kbd> + <kbd>Espaço</kbd> descer da prateleira</li>
 <li>com as garras, segure para o lado da parede e vá pulando</li>
@@ -350,7 +367,7 @@ a{color:#7fdcec}
 <ul class="teclas toque">
 <li><kbd>▲</kbd> conversar, ler, deitar</li>
 <li><kbd>Bater</kbd> com <kbd>▲</kbd> ou <kbd>▼</kbd> muda a direção</li>
-<li>parado, segure <kbd>Curar</kbd></li>
+<li>parado, <kbd>Beber</kbd> um gole d’água cura</li>
 <li><kbd>▼</kbd> + <kbd>Pular</kbd> descer da prateleira</li>
 <li>com as garras, segure para o lado da parede e vá pulando</li>
 </ul>
@@ -364,7 +381,11 @@ a{color:#7fdcec}
 <h3 id="at-regiao">Andar numa região, já com todos os poderes</h3>
 <div class="botoes atalhos" role="group" aria-labelledby="at-regiao"><button type="button" data-vai="s">Vila de Barro</button><button type="button" data-vai="a4">Serra do Lajedo</button><button type="button" data-vai="g">Gruta do Chocalho</button><button type="button" data-vai="c">Furna das Pinturas</button><button type="button" data-vai="k3">Caatinga Branca</button><button type="button" data-vai="u2">Açude do Coronel</button><button type="button" data-vai="e2">Engenho Mal-Assombrado</button><button type="button" data-vai="b3">Brejo da Fulozinha</button><button type="button" data-vai="w1">Olho d’Água</button></div>
 <h3 id="at-chefe">Enfrentar um chefe, com a força que você teria nessa altura</h3>
-<div class="botoes atalhos" role="group" aria-labelledby="at-chefe"><button type="button" data-chefe="ursa">La Ursa</button><button type="button" data-chefe="boi">Boi de Barro</button><button type="button" data-chefe="tatu">Zé Bolão</button><button type="button" data-chefe="rei">Carcará-Rei</button><button type="button" data-chefe="aranha">Caranguejeira</button><button type="button" data-chefe="cobra">Dona Cascavel</button><button type="button" data-chefe="onca">Onça-Pintada</button><button type="button" data-chefe="cabra">Cabriola</button><button type="button" data-chefe="bibi">Bibiana</button><button type="button" data-chefe="coronel">Coronel Teiú</button><button type="button" data-chefe="boitata">Boitatá</button><button type="button" data-chefe="rasga">Rasga-Mortalha</button><button type="button" data-chefe="mamu">Mestre Mamulengo</button><button type="button" data-chefe="fulo">Comadre Fulozinha</button><button type="button" data-chefe="caudal">O Caudal</button><button type="button" data-chefe="medo">O Medo</button></div>
+<div class="botoes atalhos" role="group" aria-labelledby="at-chefe"><button type="button" data-chefe="ursa">La Ursa</button><button type="button" data-chefe="boi">Boi de Barro</button><button type="button" data-chefe="tatu">Zé Bolão</button><button type="button" data-chefe="rei">Carcará-Rei</button><button type="button" data-chefe="aranha">Caranguejeira</button><button type="button" data-chefe="cobra">Dona Cascavel</button><button type="button" data-chefe="onca">Onça-Pintada</button><button type="button" data-chefe="cabra">Cabriola</button><button type="button" data-chefe="bibi">Bibiana</button><button type="button" data-chefe="coronel">Coronel Teiú</button><button type="button" data-chefe="boitata">Boitatá</button><button type="button" data-chefe="perna">Perna Cabeluda</button><button type="button" data-chefe="quibungo">Quibungo</button><button type="button" data-chefe="rasga">Rasga-Mortalha</button><button type="button" data-chefe="mamu">Mestre Mamulengo</button><button type="button" data-chefe="fulo">Comadre Fulozinha</button><button type="button" data-chefe="caudal">O Caudal</button><button type="button" data-chefe="medo">O Medo</button></div>
+<h3 id="at-visita">Visitar uma assombração do Engenho (a Perna, o Quibungo e a Rasga-Mortalha são chefes, logo acima)</h3>
+<div class="botoes atalhos" role="group" aria-labelledby="at-visita"><button type="button" data-visita="papafigo">Papa-Figo</button><button type="button" data-visita="moca">Num-se-pode</button><button type="button" data-visita="emparedada">Emparedada</button><button type="button" data-visita="cor">Cobra de ouro</button><button type="button" data-visita="botija">Botija</button></div>
+<h3 id="at-vila">Ver a Vila com todo mundo de volta</h3>
+<div class="botoes atalhos" role="group" aria-labelledby="at-vila"><button type="button" data-visita="vila">Vila cheia</button></div>
 <h3 id="at-filme">Ver os folhetos (os finais entregam a história)</h3>
 <div class="botoes atalhos" role="group" aria-labelledby="at-filme"><button type="button" data-filme="abertura">Abertura</button><button type="button" data-filme="final1">Final</button><button type="button" data-filme="final2">Final completo</button></div>
 </section>
@@ -376,7 +397,7 @@ a{color:#7fdcec}
 <h3 id="mu-regiao">Regiões</h3>
 <div class="botoes atalhos" role="group" aria-labelledby="mu-regiao"><button type="button" data-tema="vila" aria-pressed="false">Vila de Barro</button><button type="button" data-tema="serra" aria-pressed="false">Serra do Lajedo</button><button type="button" data-tema="gruta" aria-pressed="false">Gruta do Chocalho</button><button type="button" data-tema="furna" aria-pressed="false">Furna das Pinturas</button><button type="button" data-tema="caatinga" aria-pressed="false">Caatinga Branca</button><button type="button" data-tema="acude" aria-pressed="false">Açude do Coronel</button><button type="button" data-tema="engenho" aria-pressed="false">Engenho Mal-Assombrado</button><button type="button" data-tema="brejo" aria-pressed="false">Brejo da Fulozinha</button><button type="button" data-tema="olho" aria-pressed="false">Olho d’Água</button></div>
 <h3 id="mu-chefe">Chefes</h3>
-<div class="botoes atalhos" role="group" aria-labelledby="mu-chefe"><button type="button" data-tema="ursa" aria-pressed="false">La Ursa</button><button type="button" data-tema="boi" aria-pressed="false">Boi de Barro</button><button type="button" data-tema="tatu" aria-pressed="false">Zé Bolão</button><button type="button" data-tema="rei" aria-pressed="false">Carcará-Rei</button><button type="button" data-tema="aranha" aria-pressed="false">Caranguejeira</button><button type="button" data-tema="cobra" aria-pressed="false">Dona Cascavel</button><button type="button" data-tema="onca" aria-pressed="false">Onça-Pintada</button><button type="button" data-tema="cabra" aria-pressed="false">Cabriola</button><button type="button" data-tema="bibi" aria-pressed="false">Bibiana</button><button type="button" data-tema="coronel" aria-pressed="false">Coronel Teiú</button><button type="button" data-tema="boitata" aria-pressed="false">Boitatá</button><button type="button" data-tema="rasga" aria-pressed="false">Rasga-Mortalha</button><button type="button" data-tema="mamu" aria-pressed="false">Mestre Mamulengo</button><button type="button" data-tema="fulo" aria-pressed="false">Comadre Fulozinha</button><button type="button" data-tema="caudal" aria-pressed="false">O Caudal</button><button type="button" data-tema="medo" aria-pressed="false">O Medo</button></div>
+<div class="botoes atalhos" role="group" aria-labelledby="mu-chefe"><button type="button" data-tema="ursa" aria-pressed="false">La Ursa</button><button type="button" data-tema="boi" aria-pressed="false">Boi de Barro</button><button type="button" data-tema="tatu" aria-pressed="false">Zé Bolão</button><button type="button" data-tema="rei" aria-pressed="false">Carcará-Rei</button><button type="button" data-tema="aranha" aria-pressed="false">Caranguejeira</button><button type="button" data-tema="cobra" aria-pressed="false">Dona Cascavel</button><button type="button" data-tema="onca" aria-pressed="false">Onça-Pintada</button><button type="button" data-tema="cabra" aria-pressed="false">Cabriola</button><button type="button" data-tema="bibi" aria-pressed="false">Bibiana</button><button type="button" data-tema="coronel" aria-pressed="false">Coronel Teiú</button><button type="button" data-tema="boitata" aria-pressed="false">Boitatá</button><button type="button" data-tema="perna" aria-pressed="false">Perna Cabeluda</button><button type="button" data-tema="quibungo" aria-pressed="false">Quibungo</button><button type="button" data-tema="rasga" aria-pressed="false">Rasga-Mortalha</button><button type="button" data-tema="mamu" aria-pressed="false">Mestre Mamulengo</button><button type="button" data-tema="fulo" aria-pressed="false">Comadre Fulozinha</button><button type="button" data-tema="caudal" aria-pressed="false">O Caudal</button><button type="button" data-tema="medo" aria-pressed="false">O Medo</button></div>
 <h3 id="mu-resto">Capa, folhetos e gente</h3>
 <div class="botoes atalhos" role="group" aria-labelledby="mu-resto"><button type="button" data-tema="titulo" aria-pressed="false">Capa</button><button type="button" data-tema="abertura" aria-pressed="false">Abertura</button><button type="button" data-tema="final1" aria-pressed="false">Final</button><button type="button" data-tema="final2" aria-pressed="false">Final completo</button><button type="button" data-tema="cantoria" aria-pressed="false">Viola do Zé Cururu</button><button type="button" data-tema="folia" aria-pressed="false">Folia da La Ursa</button></div>
 </section>
@@ -411,7 +432,7 @@ a{color:#7fdcec}
 
 <section class="oficina">
 <h2>Mapa</h2>
-<p>Nove regiões, 98 lugares, cada um com o seu nome. No jogo, o mapa é vendido em pedaços pelo Zé Cururu, um por região, e só ganha as salas por onde você passou.</p>
+<p>Nove regiões, 99 lugares, cada um com o seu nome. No jogo, o mapa é vendido em pedaços pelo Zé Cururu, um por região, e só ganha as salas por onde você passou.</p>
 <details id="veja"><summary>Mostrar o mapa inteiro (entrega os lugares secretos)</summary><div class="rolo" tabindex="0" role="group" aria-label="Mapa inteiro, role para os lados"><canvas id="inteiro" width="2400" height="900" role="img" aria-label="Mapa inteiro em xilogravura: Brejo da Fulozinha, Serra do Lajedo, Vila de Barro, Caatinga Branca, Engenho Mal-Assombrado, Açude do Coronel, Gruta do Chocalho, Furna das Pinturas e Olho d’Água, com todas as salas ligadas."></canvas></div></details>
 </section>
 

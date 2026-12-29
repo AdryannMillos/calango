@@ -9,7 +9,7 @@ function escolheGolpe(e,dx,alto){
  const k=ls[Math.random()*ls.length|0];e.rep=k===e.ult?e.rep+1:1;e.ult=k;e.n++;return k;
 }
 inscreve({
- id:'onca',nome:'Onça-Pintada',sala:'p',vida:30,tostoes:20,espera:'parede',roteiro:['agacha','raspa','ergue'],
+ id:'onca',nome:'Onça-Pintada',sala:'p',vida:34,tostoes:20,espera:'parede',roteiro:['agacha','raspa','ergue'],
  arena:arenaDe('p',15,37,{parede:SALA.p.y*T+198,portas:[232,600]}), // "parede": altura das patas dela quando está pintada
  fora:[em('p',150),em('c',18)],
  dicas:['Quando ela risca o chão com a pata, pule: ela bate a cara na parede e fica zonza.','Quando ela se agacha, vem bote: corra por baixo dela.'],

@@ -98,11 +98,11 @@ Object.assign(MONTA,{
   const ch=x=>r.chao[x|0];
   A.push(g=>{const q=g.createLinearGradient(0,196,0,300);q.addColorStop(0,'rgba(70,180,176,0)');q.addColorStop(.62,'rgba(70,180,176,.3)');q.addColorStop(1,'rgba(30,90,96,.5)');g.fillStyle=q;g.fillRect(224,196,360,104);
    paineis(g,[[120,150,60,.22]]);const z=pinturaRupestre(4,.7,E);naPedra(g,z,112,156,.16,1)});
-  D.push(g=>{por(g,placa(luz,E,1),52,ch(52)+2);for(const x of[22,200])por(g,lamparina(13,luz,E),x,ch(x)+2);
+  D.push(g=>{por(g,placa(luz,E,1),52,ch(52)+2);por(g,placa(luz,E,'b'),384,225.6);for(const x of[22,200])por(g,lamparina(13,luz,E),x,ch(x)+2);
    contato(g,140,ch(140)+2,60,4,.5);// uma canoa virada, para quem tem medo de molhar o pé
    por(g,canoa(74,luz,E),142,ch(142)+2);
    for(const[x,y,n]of[[204,33,2],[120,81,1],[230,129,3],[118,177,2],[34,ch(34)+2,4],[300,209,1],[400,225,2],[470,241,1],[522,241,5],[640,161,3],[676,161,4],[600,161,1]])por(g,samambaia(8+n*.9,n,luz,E),x,y+1);
-   por(g,limoNaPedra(118,luz,E,3),576,160)});
+   por(g,limoNaPedra(126,luz,E,3),576,160)});
   k.chamas=[[22,ch(22)-10.4,3.2],[200,ch(200)-10.4,3.2,2]];
   k.aguas=[{x0:262,x1:512,y:262,flui:1},{x0:560,x1:577,y:262,flui:1}];
   k.feixes=[{x:192,y:-16,a:Math.PI/2-.04,l:250,w:40,f:.5},{x:470,y:100,a:Math.PI/2+.1,l:190,w:60,f:.5,cor:[150,236,226]}];

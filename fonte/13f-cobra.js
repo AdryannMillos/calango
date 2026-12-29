@@ -17,19 +17,33 @@ function rumoDoBote(e,u){
  const q=TOCAS[e.toca],x0=q.x,y0=q.p?q.y:q.y-4,x2=e.ax,y2=e.ay,x1=q.p?mistura(x0,x2,.55):mistura(x0,x2,.3),y1=q.p?y0-14:y0-84,v=1-u;
  return[v*v*x0+2*v*u*x1+u*u*x2,v*v*y0+2*v*u*y1+u*u*y2];
 }
+/* a dobra do pescoço quando ela está esticada: o desenho e o corpo que apanha usam esta mesma conta */
+function dobraDaCobra(e){
+ const q=TOCAS[e.toca],x1=mistura(q.x,e.ax,q.p?.55:.3),y1=q.p?q.y-14:q.y-88;
+ if(e.modo==='bote'){const u0=trava(e.mt/13,0,1),u=u0*u0*(3-2*u0)*.4+u0*.6;return[mistura(q.x,x1,u),mistura(q.p?q.y:q.y-4,y1,u)]}
+ const k=suave(0,16,e.mt);return[mistura(x1,mistura(q.x,e.ax,.5),k),mistura(y1,q.p?q.y+16:q.y-34,k)];
+}
 inscreve({
- id:'cobra',nome:'Dona Cascavel',sala:'t',vida:28,tostoes:18,espera:'toca',roteiro:['bote','bote','cuspe','bote'],
+ id:'cobra',nome:'Dona Cascavel',sala:'t',vida:42,tostoes:18,espera:'toca',roteiro:['bote','bote','cuspe','bote'],
  arena:arenaDe('t',13,35,{portas:[200,568]}),
  fora:[em('t',96,160),em('t',606)],
  dicas:['O guizo treme no buraco de onde ela vai sair: saia de cima. Depois do bote ela fica esticada, e aí é a sua vez.','Ela cospe em três pontos, e a poça queima por um tempo. Pare no espaço entre elas.'],
  quieta:new Set(['toca','calma','cai','volta','vence']),
  mansa:new Set(['desperta','urra','desce','some','treme','estirada','cuspe']),
- longe:new Set(['toca','calma','desperta','desce','some','treme','mirou','bote','cai','volta','vence']),
+ longe:new Set(['toca','calma','desperta','some','treme','cai','volta','vence']), // fora do chão, apanha
+ // o guizo que sai do buraco responde, mas não sente
+ casca(e){if(!['toca','desperta','treme'].includes(e.modo))return[];const q=TOCAS[e.toca];return[{x:q.x+q.p*13-9,y:q.y-(q.p?9:17),w:18,h:18}]},dizCasca:'Aí é só o guizo: ela ainda está debaixo do chão.',
  duro:new Set(['ergue']),dizDuro:'Subindo, ela estufa o papo e a escama fica dura. Bata quando ela cuspir ou depois do bote.',
  nova:v=>({w:26,h:20,x:(v?em('t',322).x:ARENA.meio)-13,y:SALA.t.y*T+236,dir:-1,toca:1,falsa:-1,sai:0,altura:0,ax:0,ay:0}),
  perto:px=>Math.abs(px-ARENA.meio)<104&&p.y+p.h>SALA.t.y*T+190,
  lasca:(x,y,n,v)=>{respinga(x,y,n>20?14:4,'#b9c46a');cascas(x,y,n>>1,v)},
- // esticada: a cabeça e um pedaço do pescoço. De pé: a coluna inteira
+ // cabeça e pescoço: esticada, segue a curva dela; de pé, a coluna inteira
+ corpoTodo(e){
+  if(['toca','desperta','some','treme'].includes(e.modo))return[];const q=TOCAS[e.toca],hx=e.x+13,hy=e.y+10,l=[{x:hx-(e.dir>0?15:23),y:hy-13,w:38,h:27}];
+  if(['estirada','bote','mirou','desce'].includes(e.modo)){const[px,py]=e.modo==='bote'||e.modo==='estirada'?dobraDaCobra(e):[(q.x+hx)/2,(q.y+hy)/2-8];for(const u of[.1,.22,.34,.46,.58,.7,.82]){const v=1-u,x=v*v*q.x+2*v*u*px+u*u*hx,y=v*v*q.y+2*v*u*py+u*u*hy;if(q.p||y<q.y)l.push({x:x-10,y:y-10,w:20,h:20})}}
+  else if(q.y>e.y+4)l.push({x:q.x-15,y:e.y+4,w:30,h:q.y-e.y-4});
+  return l},
+ // o miolo: esticada, a cabeça e um pedaço do pescoço. De pé, a coluna
  caixa(e){const q=TOCAS[e.toca];if(e.modo==='estirada'||e.modo==='bote'){const x=e.x+13,a=Math.min(x-17,x+(q.x-x)*.42),b=Math.max(x+17,x+(q.x-x)*.42);return{x:a,y:e.y-6,w:b-a,h:28}}return{x:q.x-17,y:e.y-6,w:34,h:q.y-e.y+6}},
  // o bote, e a cabeçada em quem ficou em cima do buraco na hora em que ela sai
  perigo(e){if(e.modo==='bote')return[{x:e.x+1,y:e.y,w:24,h:20}];if(e.modo!=='mirou'&&e.modo!=='ergue'||e.mt>6)return[];const q=TOCAS[e.toca];return[q.p?{x:q.p>0?q.x:q.x-30,y:q.y-13,w:30,h:26}:{x:q.x-20,y:q.y-30,w:40,h:30}]},

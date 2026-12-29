@@ -1,4 +1,4 @@
-/* ===== O Caudal: centenas de caudas trançadas numa coisa só, com dois olhos d'água e um coração que ele conhece ===== */
+/* ===== O Caudal: centenas de caudas trançadas numa coisa só, com dois olhos d'água e, no meio, o nó que segura tudo ===== */
 const CORES_DAS_CAUDAS=[['#1f9fd6','#2fc0c8','#1c5a9a'],['#a8492e','#d98a4a','#6a2416'],['#6f8a3c','#b8c46a','#3c5224'],['#8a6a4a','#d0b088','#4e3826'],['#3f7f8a','#8fd0c8','#1e4a58'],['#8a4a7a','#d08ab0','#4a2244'],['#c98a2a','#f0cc6a','#7a4a14']];
 PINTA_CHEFE.caudal=()=>{
  // um rabo pintado numa curva, com anéis e ponta fina
@@ -16,9 +16,9 @@ telaDe('caudal',{semSombra:()=>false,sombra:96,ate:260,raio:96,meio:22,claro:170
  pinta(g,e,cx,pe){
   const n=e.modo,k=e.arma||0,t=e.ft,v=MOLE?.35:1,cy=pe-e.h/2,ab=suave(0,1,e.abre||0),re=1+Math.sin(t*.05)*.025*v,tr=k>.4?Math.sin(t*1.3)*1.2*v:0,cai=n==='cai'||n==='calma',z=e.tres?1.1:1;
   // caudas vivas em volta, como raízes na correnteza
-  g.save();g.translate(cx+tr,cy);for(const f of[0,1])for(let j=0;j<11;j++){const a=j/11*TAU+Math.sin(t*.02+j)*.22*v+.2,L=(46+(j%3)*15)*(n==='investe'&&!k?.7:1)*(1+ab*.25),P=[];for(let i=0;i<=9;i++){const u=i/9,b=a+Math.sin(t*.06-u*3.4+j*1.9)*.5*u*v-(e.vx||0)*.03*u;P.push({x:Math.cos(b)*(17+u*L)-(e.vx||0)*u*2,y:Math.sin(b)*(17+u*L)*.92-(e.vy||0)*u*1.6,w:(11-(j%3)*1.4)*(1-u*.86)})}tuboVivo(g,f,P,BI.cdTubos[j%7])}
+  g.save();g.translate(cx+tr,cy);const vivas=caudasVivas(e);for(const f of[0,1])vivas.forEach((P,j)=>tuboVivo(g,f,P,BI.cdTubos[j%7]));
   // o coração aparece quando as folhas se abrem
-  if(ab>.02){g.fillStyle='#120c18';g.beginPath();g.ellipse(0,0,30*z,28*z,0,0,TAU);g.fill();g.globalCompositeOperation='lighter';clareia(g,'#5fdcff',0,2,44+Math.sin(t*.12)*4,.75*ab);clareia(g,'#eafcff',0,2,18,.6*ab);g.globalCompositeOperation='source-over';coracaoDeCauda(g,0,3,t,1.5)}
+  if(ab>.02){g.fillStyle='#120c18';g.beginPath();g.ellipse(0,0,30*z,28*z,0,0,TAU);g.fill();g.globalCompositeOperation='lighter';clareia(g,'#5fdcff',0,2,44+Math.sin(t*.12)*4,.75*ab);clareia(g,'#eafcff',0,2,18,.6*ab);g.globalCompositeOperation='source-over';LAG.no(g,0,2,t,1.12)}
   const l=[];if(ab<.98)l.push({p:BI.cdNo,x:0,y:0,sx:re*z*(1-ab*.9),sy:(2-re)*z*(1-ab*.6),a:Math.sin(t*.03)*.04*v});
   desenhaPecas(g,l);
   if(ab>.02){const q=[];for(let i=0;i<6;i++){const s=i%2?1:-1,j=i>>1,a=s*(mistura(.1,[1.9,1.35,.75][j],ab)+Math.sin(t*.05+i)*.05*v);q.push({p:BI['cdPet'+j],x:s*mistura(4,20,ab),y:mistura(20,16,ab),a,sx:s*.95*(.3+.7*ab),sy:.95,d:.4})}desenhaPecas(g,q)}
@@ -29,8 +29,6 @@ telaDe('caudal',{semSombra:()=>false,sombra:96,ate:260,raio:96,meio:22,claro:170
   return{olho:[cx+12,cy-4],boca:[cx,cy+10],topo:[cx,cy-46],sinal:[cx,cy-34]}
  },brilho(g,e){const cx=e.x+e.w/2,cy=e.y+e.h/2,a=e.abre||0;if(a>.2)clareia(g,'#6fe4ff',cx,cy,70,.6*a);else for(const s of[-1,1])clareia(g,'#5fd0f0',cx+s*12,cy-2,16,.5)}
 });
-/* a primeira cauda dele: enroladinha, azul, acesa por dentro */
-function coracaoDeCauda(g,x,y,t,z=1){const bate=1+Math.max(0,Math.sin(t*.16))*.12*(MOLE?.3:1),P=[];for(let i=0;i<=15;i++){const u=i/15,a=-.6+u*5.2,r=(9.4-u*7)*z*bate;P.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,w:(5.4*(1-u*.74))*z})}const tb=CAL.caudaT||CAL.cauda;tuboVivo(g,0,P,tb);tuboVivo(g,1,P,tb)}
 SOLTO.caudona=(g,q,x,y,t)=>{const cx=x+q.w/2,b=y+q.h;if(q.t<q.n){const k=q.t/q.n;alvoNoChao(g,cx,b,8+14*k,.4+.6*k);if(!MOLE){g.globalAlpha=.2+.4*k;g.fillStyle='#0c1826';g.beginPath();g.ellipse(cx,cur.y*T+14,18+8*k,6,0,0,TAU);g.fill();g.globalAlpha=1}return}
  const d=Math.min(1,(q.t-q.n+1)/5),s=suave(q.n+24,q.n+44,q.t),Y=mistura(cur.y*T-20,b,d*(1-s));const P=[],top=cur.y*T-24,w=q.t<q.n+14&&!MOLE?Math.sin(q.t*2)*1.2:0;for(let i=0;i<=15;i++){const u=i/15;P.push({x:cx+w*u+Math.sin(u*5+q.x)*(3-u*3),y:mistura(top,Y,u),w:32*(1-u*.62)})}if(Y<top+20)return;const tb=BI.cdTubos[(q.x*7|0)%7];tuboVivo(g,0,P,tb);tuboVivo(g,1,P,tb)};
 SOLTO.varrida=(g,q,x,y,t)=>{const d=q.d,b=y+q.h;if(q.t<=20){const X=d>0?ARENA.x0:ARENA.x1;g.globalAlpha=.4+.5*q.t/20;g.fillStyle='#ff6a3a';for(let i=0;i<3;i++){g.beginPath();g.moveTo(X+d*(12+i*12),b-16);g.lineTo(X+d*(21+i*12),b-10);g.lineTo(X+d*(12+i*12),b-4);g.fill()}g.globalAlpha=1}const P=[],n=16,ponta=d>0?x+q.w:x;for(let i=0;i<=n;i++){const u=i/n;P.push({x:ponta-d*u*230,y:b-9+Math.sin(t*.3-u*7)*(MOLE?0:3)*(1-u*.4)-u*3,w:3+u*17})}const l=P.reverse();tuboVivo(g,0,l,BI.cdTubos[0]);tuboVivo(g,1,l,BI.cdTubos[0])};

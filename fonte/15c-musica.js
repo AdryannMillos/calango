@@ -5,7 +5,7 @@ const CALADAS=new Set('p3 q2 w5 b10 z8 z11'.split(' ')),FESTA=new Set(['f','v1']
 const FORCA_DA_SALA=Object.fromEntries(salas.map(r=>[r.id,FESTA.has(r.id)||!r.segredo&&!r.rede&&ondeBichos.filter(b=>b.sala===r.id).length>2?2:1]));
 /* o som do lugar: primeiro o da sala, depois o da luz dela, por fim o da região */
 const SOA_SALA={e4:['fogo',.55],v3:['fogo',.3],o:['fogo',.34],c:['gruta',.5],b6:['agua',.8],b8:['noite',.55],g5:['agua',.7],r:['agua',.6],k10:['noite',.4],u10:['noite',.6],z4:['gruta',.3],z8:['gruta',.5]},
- SOA_LUZ={noite:['noite',.5],luar:['noite',.38],forno:['fogo',.2],mata:['mata',.6],azul:['fundo',.55],gruta:['gruta',.45],barragem:['agua',.4],casarao:['sobrado',.5]},
+ SOA_LUZ={noite:['noite',.5],luar:['noite',.38],forno:['fogo',.2],mata:['mata',.6],encanto:['noite',.5],azul:['fundo',.55],gruta:['gruta',.45],barragem:['agua',.4],casarao:['sobrado',.5]},
  SOA_TERRA={vila:['vento',.3],serra:['serra',.5],gruta:['gruta',.5],furna:['gruta',.3],caatinga:['vento',.5],acude:['agua',.4],engenho:['sobrado',.4],brejo:['mata',.6],olho:['fundo',.6]},
  ECOA={vila:.05,serra:.14,gruta:.5,furna:.42,caatinga:.08,acude:.16,engenho:.24,brejo:.14,olho:.6};
 let disco=null; // música pedida na vitrola da oficina
@@ -16,6 +16,7 @@ function musicaDaHora(){
  if(estado==='titulo')return{id:'titulo',nivel:2};
  if(estado==='foge')return{cala:.5};
  if(folia)return folia.fim?{cala:1.2}:{id:'folia',nivel:2,ja:1};
+ if(pedida&&cur.regiao==='vila'&&!lutando()&&!CHEFE_DA[cur.id])return{id:pedida,nivel:2};
  const d=CHEFE_DA[cur.id];
  if(d&&fera){if(lutando())return{id:d.id,nivel:fera.dois?3:2,ja:1};if(!emPaz(d.id))return{cala:vencidas.has(d.id)?2.4:1.4}}
  if(CALADAS.has(cur.id))return{cala:3};
@@ -44,7 +45,7 @@ function andaMusica(){
  const q=ouveSapo();
  if(q){if(V.id!=='cantoria')V.toca('cantoria',2,1.2);V.poeVol(q.v*(estado==='fala'?.4:1));V.poePan(q.pan)}else if(V.id)V.para(1.4);
  M.poeVol((q?1-Math.min(.9,q.v*1.9):1)*(pausado?.5:estado==='fala'?.75:1));
- const s=m.lugar!==undefined?m.lugar:choveAgora()?['chuva',.45]:SOA_SALA[cur.id]||SOA_LUZ[cur.clima]||SOA_TERRA[cur.regiao];BANDA.lugar(s?s[0]:null,s?s[1]*(lutando()?.5:1)*(pausado?.4:1):0);
+ const s=m.lugar!==undefined?m.lugar:quantoChove()>.12?['chuva',.12+.33*quantoChove()]:SOA_SALA[cur.id]||SOA_LUZ[cur.clima]||SOA_TERRA[cur.regiao];BANDA.lugar(s?s[0]:null,s?s[1]*(lutando()?.5:1)*(pausado?.4:1):0);
  const e=m.eco??ECOA[cur.regiao]??.1;if(e!==ecoAntes)BANDA.eco(ecoAntes=e);
  const a=pausado||p.knock>0&&p.inv>52;if(a!==abafado)BANDA.abafa(abafado=a);
 }

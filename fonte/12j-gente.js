@@ -67,7 +67,7 @@ PINTA_GENTE.tonho=()=>{const p='#c8a078',q='#86603e';
  BI.toChap=peca(34,18,17,13,g=>{enche(g,'M-14 1C-8-2.6 8-2.6 14 1C12 3.4-12 3.4-14 1Z',grad(g,0,-2,0,3,'#f0d890','#c49a4a'));enche(g,'M-7-.6C-8-8-4-10.6 0-10.6C4-10.6 8-8 7-.6Z',grad(g,0,-10,0,0,'#f4e0a0','#c89c4c'));risca(g,'M-7-2.4C-2-1 2-1 7-2.4','#c4392b',1.6)},{bojo:2.4,brilho:.2});
  BI.toB=pataDe(p,q,6,1.3);BI.toP=peca(14,9,5,6,g=>enche(g,'M-4-3C-5 1-4 1.6 0 1.6L6.6 1.6C8-.6 4-3.6 0-4Z',grad(g,0,-4,0,1,p,q)),{bojo:1.8});
  BI.toMenino=peca(20,14,10,12,g=>{},{})};
-TRACO_GENTE.tonho=(l,t,f,g,o={})=>{const bravo=o.vez===4,b=Math.sin(t*(bravo?.05:.09)),tr=bravo||MOLE?0:Math.sin(t*1.1)*.35,h=bravo?-4:0;l.push(fioVivo(curvaDe([-10,-4],[-17,-3],[-20,-1],6),u=>2.6*(1-u*.8),'#a8805a','#d8b48c'),{p:BI.toP,x:-5,y:-1},{p:BI.toC,x:tr,y:-2+h*.3,sy:bravo?1.16:1},{p:BI.toP,x:5,y:-1},{p:BI.toCab,x:6+tr,y:-15+h+b*.3,a:bravo?-.06:.1,d:.4},{p:BI.toChap,x:6+tr,y:-20.4+h+b*.3,a:.06,d:.4});if(bravo){braco_(l,BI.toB,2,-14,-2,-6,5,5,-1,{d:.4});braco_(l,BI.toB,6,-14,14,-15+(f?Math.sin(t*.13)*3:0),5,5,1,{d:.4})}else{braco_(l,BI.toB,2,-11,-1+tr,-21,6,6,-1,{d:.4});braco_(l,BI.toB,7,-10,15+tr,-20,6,6,1,{d:.4})}};
+TRACO_GENTE.tonho=(l,t,f,g,o={})=>{const bravo=o.vez>=4,b=Math.sin(t*(bravo?.05:.09)),tr=bravo||MOLE?0:Math.sin(t*1.1)*.35,h=bravo?-4:0;l.push(fioVivo(curvaDe([-10,-4],[-17,-3],[-20,-1],6),u=>2.6*(1-u*.8),'#a8805a','#d8b48c'),{p:BI.toP,x:-5,y:-1},{p:BI.toC,x:tr,y:-2+h*.3,sy:bravo?1.16:1},{p:BI.toP,x:5,y:-1},{p:BI.toCab,x:6+tr,y:-15+h+b*.3,a:bravo?-.06:.1,d:.4},{p:BI.toChap,x:6+tr,y:-20.4+h+b*.3,a:.06,d:.4});if(bravo){braco_(l,BI.toB,2,-14,-2,-6,5,5,-1,{d:.4});braco_(l,BI.toB,6,-14,14,-15+(f?Math.sin(t*.13)*3:0),5,5,1,{d:.4})}else{braco_(l,BI.toB,2,-11,-1+tr,-21,6,6,-1,{d:.4});braco_(l,BI.toB,7,-10,15+tr,-20,6,6,1,{d:.4})}};
 FOCO.tonho=[7,-17,1.2];
 /* ===== Zeca Chocalho: grilo de ganzá ===== */
 PINTA_GENTE.zeca=()=>{const p='#8aa83c',q='#4a6420';
@@ -147,12 +147,13 @@ PINTA_GENTE.cururu=()=>{BI.cuViola=peca(24,46,12,40,g=>{enche(g,'M-6 3C-9 0-9-5-
 PINTA_GENTE.sineta=()=>{BI.siPau=peca(30,52,10,48,g=>{enche(g,'M-2.6 2L-1.8-40L1.8-40L2.6 2Z',grad(g,-2,0,2,0,'#a87a4a','#6a4424'));risca(g,'M0-38L15-38','#8a5a32',2.6);risca(g,'M1-30L9-37','#6a4424',1.6);enche(g,'M-7-28L9-29L11-25L9-21L-7-20Z',grad(g,0,-28,0,-20,'#e0b878','#b88848'));risca(g,'M-4-24.4L6-25','#4a2412',1);risca(g,'M6-25L3.6-27M6-25L3.8-22.8','#4a2412',1)},{bojo:1.8,brilho:.2,grao:.4});for(const[k,a,b]of[['siSino','#ffe08a','#b8862a'],['siVelho','#b8643a','#5a3422']])BI[k]=peca(16,18,8,4,g=>{risca(g,'M0-3L0 1',TINTA_,1);enche(g,'M-2 0C-4 3-4 7-6 10L6 10C4 7 4 3 2 0Z',grad(g,-5,0,5,0,a,b));vv(g,0,11,1.6,1.6,'#3a2414')},{bojo:2,brilho:.6})};
 const gentePronta=new Set();
 /* pinta alguém só na primeira vez que ele vai aparecer */
-function preparaGente(q){if(gentePronta.has(q))return;gentePronta.add(q);const v=ENXUTO;ENXUTO=false;if(q==='barqueiro'&&!BI.toChap)preparaGente('tonho');PINTA_GENTE[q]?.();ENXUTO=v}
+function preparaGente(q){if(gentePronta.has(q))return false;gentePronta.add(q);const v=ENXUTO;ENXUTO=false;if(q==='barqueiro'&&!BI.toChap)preparaGente('tonho');noTamanho(q,PINTA_GENTE[q]);ENXUTO=v;return!!PINTA_GENTE[q]}
 /* alguém em pé no mundo, virado para o calango */
 function desenhaGente(g,c,t){
- const q=c.quem,fala=estado==='fala'&&conv&&conv.rosto===q&&Math.abs(c.x-p.x-5)<60,fixo={traca:1,ferrugem:1,bilro:1,barqueiro:1,alambiqueira:1,barrica:1}[q];
+ if(c.quem==='moca'&&lenda.cresce>.02)return; // cresceu: está lá atrás, tapando a lua
+ const q=c.quem,fala=estado==='fala'&&conv&&conv.rosto===q&&Math.abs(c.x-p.x-5)<60,fixo={traca:1,ferrugem:1,bilro:1,barqueiro:1,alambiqueira:1,barrica:1,tucum:-1}[q];
  preparaGente(q);if(q==='bibi')return bibiEmPaz(g,c,t);
- const d=fixo?1:p.x+5<c.x?-1:1;c.vira=mistura(c.vira||d,d,.2);const s=Math.abs(c.vira)<.2?.2*Math.sign(c.vira||1):c.vira;
+ const d=q==='moca'?feitos.has('lampiao')?1:-1:fixo||(p.x+5<c.x?-1:1);c.vira=mistura(c.vira||d,d,.2);const s=Math.abs(c.vira)<.2?.2*Math.sign(c.vira||1):c.vira;
  if(q==='cururu'){for(const[dx,a]of[[-34,.2],[-23,-.3],[27,.4],[41,-.1],[55,.7]]){const y=chaoEm(c.x+dx,c.y-20);if(Math.abs(y-c.y)<9&&!cofres.some(q=>q.sala===c.sala&&Math.abs(q.x-c.x-dx)<16&&Math.abs(q.y-c.y)<20))for(const k of[1,0])bota(g,BI.cuFolha,c.x+dx,Math.min(y,c.y+4)-1.4,a,1,.8,k)}for(const k of[1,0])bota(g,BI.cuViola,c.x-17,c.y,-.24,1,1,k);g.save();g.translate(c.x,0);g.scale(s,1);sapo(g,0,c.y+1,{t,fala});g.restore();return}
  const l=[];g.save();g.translate(c.x,c.y+.6);g.scale(s,1);TRACO_GENTE[q]?.(l,t,fala,g,c);desenhaPecas(g,l);g.restore();
  for(const[cor,x,y,r,a]of TRACO_GENTE[q]?.luz||[]){g.globalCompositeOperation='lighter';clareia(g,cor,c.x+x*s,c.y+y,r+(MOLE?0:Math.sin(t*.09)*2),a);g.globalCompositeOperation='source-over'}

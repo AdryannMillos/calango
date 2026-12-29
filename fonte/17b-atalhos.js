@@ -1,14 +1,14 @@
 /* ---------- atalhos da oficina: passear pelo sertão, enfrentar qualquer chefe, rever os folhetos, ouvir as músicas e folhear o álbum.
    É tudo passeio: a partida de verdade fica guardada à parte (treino, em 18-inicio.js) e volta inteira num botão ---------- */
 /* a ordem da história: chefe, vida e fio do palito que ele já teria, e os poderes que chegaram desde o chefe anterior */
-const TRILHO=[['ursa',5,0,''],['boi',5,0,'faisca'],['tatu',6,0,'garras chifre'],['rei',6,0,''],['aranha',6,0,'penas'],['cobra',6,1,''],['onca',6,1,'guizo pisada'],['cabra',7,1,'cabaca candeeiro'],['bibi',7,1,'labareda'],['coronel',7,1,'riscada'],['boitata',7,1,''],['rasga',8,2,''],['mamu',8,2,'visagem'],['fulo',8,2,''],['caudal',8,3,''],['medo',8,3,'']];
+const TRILHO=[['ursa',5,0,''],['boi',5,0,'faisca'],['tatu',6,0,'garras chifre'],['rei',6,0,''],['aranha',6,0,'penas'],['cobra',6,1,''],['onca',6,1,'guizo pisada'],['cabra',7,1,'cabaca candeeiro'],['bibi',7,1,'labareda'],['coronel',7,1,'riscada'],['boitata',7,1,''],['perna',8,1,''],['quibungo',8,1,''],['rasga',8,2,''],['mamu',8,2,''],['fulo',8,2,''],['caudal',8,3,''],['medo',8,3,'']];
 const CORPO=Object.fromEntries(TRILHO.map(([id,vida,fio],i)=>[id,{vida,fio,ganhos:TRILHO.slice(0,i+1).flatMap(q=>q[3].split(' ').filter(Boolean))}]));
 /* em que porta ele chega: a de fora da arena, virado para dentro */
-const PORTA={...Object.fromEntries(TRILHO.map(([id])=>{const d=CHEFES[id],f=d.fora[0];return[id,{...f,lado:f.x<d.arena.meio?1:-1}]})),boi:{...em('o',566),lado:-1},cobra:{...em('t',150,208),lado:1},onca:{...em('c',18),lado:-1},medo:{...em('w7',80),lado:1}};
+const PORTA={...Object.fromEntries(TRILHO.map(([id])=>{const d=CHEFES[id],f=d.fora[0];return[id,{...f,lado:f.x<d.arena.meio?1:-1}]})),boi:{...em('o',566),lado:-1},cobra:{...em('t',150,208),lado:1},onca:{...em('c',18),lado:-1},medo:{...em('w7',80),lado:1},perna:{...CHEFES.perna.fora[0],lado:1}};
 const redePerto=sala=>{const l=porPerto(sala);return redes.map((r,i)=>[l.indexOf(r.nome),i]).filter(q=>q[0]>=0).sort((a,b)=>a[0]-b[0])[0]?.[1]??0};
 function veste({vida,fio,ganhos}){
  for(const k of ganhos)p[k]=true;if(ganhos.includes('garras'))peguei.add('garras');
- Object.assign(p,{max:Math.max(p.max,vida),afio:Math.max(p.afio,fio),q:6,rest:false,vx:0,vy:0,atk:0,dashT:0,healT:0,knock:0,inv:0});p.hp=p.max;
+ Object.assign(p,{max:Math.max(p.max,vida),afio:Math.max(p.afio,fio),q:6,rest:false,vx:0,vy:0,atk:0,dashT:0,knock:0,inv:0});p.hp=p.max;peguei.add('quartinha');encheQuartinha();
 }
 /* espera a hora certa (capa aberta, nenhuma cena no meio) e só então faz. mexe: vai mudar o mundo, então guarda a partida antes */
 let vaiT=0;
@@ -20,7 +20,7 @@ function quandoDer(f,mexe=true,esperando=false){
  if(filme)fechaFolheto();if(pausado)fechaCaderno();
  while(estado==='fala'){if(conv.escolhe)escolhe(conv.opcoes.length-1);else avancaFala()}
  if(estado!=='jogo')return depois();
- if(mexe&&!treino){guardaJogo();treino=progresso()}if(mexe)folia=null;
+ if(mexe&&!treino){if(leJogo())guardaJogo();treino=progresso()} /* quem nunca jogou não ganha uma partida vazia só por passear */if(mexe)folia=null;
  limpaToques();f();$('treino').hidden=!treino;
  cv.focus({preventScroll:true});
 }
@@ -32,6 +32,20 @@ function vaiPro(id){quandoDer(()=>{
 function passeia(sala){quandoDer(()=>{
  veste({vida:8,fio:2,ganhos:Object.keys(PODERES)});for(const i of[1,2,3])peguei.add('carranca'+i);
  acordaNa(sala,SALA[sala].nome+', '+REGIOES[SALA[sala].regiao].nome+'. Ande para qualquer lado.',360);
+})}
+/* as assombrações que não são chefe, cada uma no ponto em que a regra dela vale, e a Vila com todo mundo de volta */
+const VISITAS={
+ papafigo:{s:'e1',x:20,f:1,limpa:['papafigo'],diz:'Canavial. Espere o chão tremer. Aí pare, segure {baixo} e não se mexa.'},
+ moca:{s:'e2',x:11.6,f:1,limpa:['lampiao','negou'],diz:'Bagaceira. A moça do lampião está logo à direita.'},
+ emparedada:{s:'e6',x:14,y:21,f:-1,limpa:['emparedada'],diz:'Sobrado. Suba para a esquerda, seguindo o gemido, e bata onde ele for mais forte.'},
+ cor:{s:'e5',x:12,f:1,limpa:[],diz:'Casa de Purgar. Tem uma corrente de ouro no chão, à direita. Bata antes de pegar.'},
+ botija:{s:'e9',limpa:['sonho','botija'],diz:'Alambique. Durma, sonhe, e vá direto para a cruz do Canavial. Não pare para conversar.'}
+};
+function visita(id){quandoDer(()=>{
+ veste({vida:8,fio:2,ganhos:Object.keys(PODERES)});for(const i of[1,2,3])peguei.add('carranca'+i);
+ if(id==='vila'){for(const q of premios)if(q.tipo==='cauda'){peguei.add(q.id);devolvidas.add(q.id);chegados.add(q.id)}for(const q in A_PE)feitos.add('pe-'+q);return acordaNa('s','Vila de Barro, com todo mundo de volta. A Rua do Meio fica para a direita.',420)}
+ const v=VISITAS[id],r=SALA[v.s];for(const f of v.limpa)feitos.delete(f);if(id==='botija')return acordaNa(v.s,v.diz,480);
+ cp=redePerto(v.s);p.face=v.f;p.x=(r.x+v.x)*T-p.w/2;p.y=r.y*T+(v.y?v.y*T:r.chao[v.x*T|0])-p.h;p.safe={x:p.x,y:p.y};entraSala(r);msg(v.diz,480);
 })}
 const passaFolheto=id=>quandoDer(()=>reveFolheto(id),false);
 function voltaPartida(){quandoDer(()=>{
@@ -52,6 +66,7 @@ function modelo(id,modo='calma'){
  const d=CHEFES[id],a0=ARENA;ARENA=d.arena;let n;try{n=d.nova(false)}finally{ARENA=a0}
  const e={def:d,id,vx:0,vy:0,hp:d.vida,max:d.vida,mt:30,ft:30,fase:.8,plana:0,brilho:0,onGround:true,wall:0,desce:99,arma:0,cena:false,entrada:false,...n,modo,dir:1},X=e.x+e.w/2,Y=e.y+e.h;
  if(id==='boitata'){e.rumo=0;e.pts=Array.from({length:84},(_,i)=>({x:X-i*1.15,y:Y-13+Math.sin(i*.105)*(6+i*.2)}))}
+ if(id==='perna'){e.alto=false;e.plana=0}
  if(id==='mamu'){e.x-=34;e.o={x:X+34,y:Y-17};e.cara={x:X,y:Y-74,q:0}}
  return e;
 }
@@ -73,6 +88,6 @@ async function montaAlbum(){
  }
  preparaSala(cur.id); // devolve a memória dos chefes que só vieram para a foto
 }
-for(const[k,f]of[['chefe',vaiPro],['vai',passeia],['filme',passaFolheto],['tema',vitrola]])for(const b of document.querySelectorAll(`[data-${k}]`))b.addEventListener('click',()=>f(b.dataset[k]));
+for(const[k,f]of[['chefe',vaiPro],['vai',passeia],['visita',visita],['filme',passaFolheto],['tema',vitrola]])for(const b of document.querySelectorAll(`[data-${k}]`))b.addEventListener('click',()=>f(b.dataset[k]));
 $('volta').addEventListener('click',voltaPartida);
 $('album-abre').addEventListener('toggle',()=>{if($('album-abre').open)montaAlbum()});

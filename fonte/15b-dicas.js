@@ -2,7 +2,7 @@
 /* nos textos do jogo, {pular} vira a etiqueta do botão e {aperte pular} vira a ordem inteira, do jeito de quem está jogando agora */
 let noControle=false,msgCru='',dicaAgora=''; // noControle: a pessoa está jogando com um controle de videogame
 const NO_TECLADO={cima:'↑',baixo:'↓',lados:'← →',pular:'Espaço',bater:'X',curar:'V',carreira:'C',faisca:'F',conversa:'↑',mapa:'M',caixa:'I',caderno:'Esc'},
- NO_TOQUE={cima:'▲',baixo:'▼',lados:'◀ ▶',pular:'Pular',bater:'Bater',curar:'Curar',carreira:'Carreira',faisca:'Faísca',conversa:'▲',mapa:'Mapa',caixa:'Mapa',caderno:'Mapa'};
+ NO_TOQUE={cima:'▲',baixo:'▼',lados:'◀ ▶',pular:'Pular',bater:'Bater',curar:'Beber',carreira:'Carreira',faisca:'Faísca',conversa:'▲',mapa:'Mapa',caixa:'Mapa',caderno:'Mapa'};
 /* no controle, além dos comandos, valem {ok}, {volta} e {#4}, que é o botão daquele lugar */
 function etiquetaDe(a){
  if(!noControle)return{t:(TOQUE?NO_TOQUE:NO_TECLADO)[a]??a};
@@ -39,4 +39,4 @@ function refazDicas(){
  if(pausado)refazFolha();
 }
 const poeSegue=()=>poeDica($('segue'),noControle?'{ok} para continuar':TOQUE?'Toque para continuar':'{conversa} ou clique para continuar');
-const LEGENDA_CONTROLE=['{lados} andar','{pular} pular','{bater} bater (com {cima} ou {baixo} muda a direção)','{carreira} carreira','parado, segure {curar} curar','{conversa} conversar, ler, deitar','{baixo} + {pular} descer da prateleira','com as garras, segure para o lado da parede e vá pulando','{mapa} mapa','{caderno} caderno'];
+const LEGENDA_CONTROLE=['{lados} andar','{pular} pular','{bater} bater (com {cima} ou {baixo} muda a direção)','{carreira} carreira','parado, {curar} beber água e se curar','{conversa} conversar, ler, deitar','{baixo} + {pular} descer da prateleira','com as garras, segure para o lado da parede e vá pulando','{mapa} mapa','{caderno} caderno'];

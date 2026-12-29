@@ -1,6 +1,6 @@
 /* ---------- La Ursa, no Beco do Carnaval: pede dinheiro e, se não dão, ela pega ---------- */
 receita({
- id:'ursa',nome:'La Ursa',sala:'v7',vida:26,tostoes:10,roteiro:['danca','pandeiro','patada'],
+ id:'ursa',nome:'La Ursa',sala:'v7',vida:36,tostoes:10,roteiro:['danca','pandeiro','patada'],
  arena:arenaDe('v7',10,37,{portas:[152,600]}),fora:[em('v7',100),em('v7',624)],premio:['rot-arrasta',20,15],repouso:29,
  dicas:['Quando ela ergue o pandeiro, ele vai e volta: pule nas duas vezes, ou bata nele.','Ela pula alto na dança. Passe por baixo.'],cores:['#f0b83c','#d3402e','#3f8f5a','#f7ead0'],
  nova:v=>({w:32,h:40,x:SALA.v7.x*T+(v?29:26)*T-16,y:SALA.v7.y*T+15*T-40,dir:-1,bolso:0}),
@@ -27,7 +27,7 @@ receita({
 });
 /* ---------- Zé Bolão, no Rodeio: tatu-bola do tamanho de um barril. Fechado, nem adianta bater ---------- */
 receita({
- id:'tatu',nome:'Zé Bolão',sala:'a3',vida:24,tostoes:16,roteiro:['rola','salto','rola'],
+ id:'tatu',nome:'Zé Bolão',sala:'a3',vida:31,tostoes:16,roteiro:['rola','salto','rola'],
  arena:arenaDe('a3',4,34,{portas:[56,552]}),fora:[em('a3',586),em('a3',586)],premio:['rot-mandacaru',19,15],repouso:22,chega:60,
  dicas:['Fechado, o casco dele não sente nada. Suba num toco, deixe ele bater e, quando ele ficar tonto, bata.','Com raiva, ele aprende a pular os tocos. Aí é você que tem de pular por cima dele.','Quando ele pula, o anel no chão mostra onde vai cair.'],cores:['#c9a06a','#8a6a44','#f0dcb4'],
  dizDuro:'Com o casco fechado não adianta. Espere ele abrir.',

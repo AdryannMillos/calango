@@ -3,7 +3,7 @@ Object.assign(CEU,{
  branca:{alto:[.24,.42,.7],meio:[.78,.86,.88],baixo:[1.5,1.36,1.06],luzCor:[2.3,2.05,1.6],lx:.64,ly:.2,nuvem:[1.9,1.84,1.74],sombra:[.62,.66,.74],cob:.57,disco:8},
  vazante:{alto:[.05,.17,.25],meio:[.3,.48,.46],baixo:[1.3,.98,.48],luzCor:[2.5,1.6,.66],lx:.3,ly:.62,nuvem:[1.35,1.1,.76],sombra:[.18,.29,.33],cob:.5,disco:10},
  noite:{alto:[.022,.01,.055],meio:[.12,.05,.18],baixo:[.5,.2,.3],luzCor:[.62,.42,.34],lx:.3,ly:.3,nuvem:[.46,.27,.44],sombra:[.05,.02,.085],cob:.52,disco:0,estrelas:1,raio:27,lua:[250,226,178]},
- mata:{alto:[.07,.17,.12],meio:[.2,.38,.24],baixo:[.46,.66,.4],luzCor:[1.0,1.35,.72],lx:.6,ly:.16,nuvem:[.6,.8,.54],sombra:[.16,.3,.2],cob:.44,disco:0}
+ mata:{alto:[.07,.17,.12],meio:[.2,.38,.24],baixo:[.46,.66,.4],luzCor:[1.0,1.35,.72],lx:.6,ly:.16,nuvem:[.6,.8,.54],sombra:[.16,.3,.2],cob:.44,disco:.1}
 });
 Object.assign(ARES,{branca:[[.9,.9,.84],[1.0,.9,.7]],vazante:[[.44,.56,.5],[.72,.62,.36]],noite:[[.14,.065,.18],[.1,.04,.11]],mata:[[.26,.44,.3],[.12,.25,.16]],ocre:[[.07,.036,.02],[.07,.036,.02]],azul:[[.008,.045,.07],[.01,.055,.085]],barragem:[[.02,.038,.045],[.02,.038,.045]],casarao:[[.05,.03,.05],[.05,.03,.05]]});
 const deAr=c=>[paraTela(c[0]),paraTela(c[1]),paraTela(c[2])];
@@ -26,8 +26,11 @@ function troncoMata(g,x,h,l,c,claro,sem,cipo){const r=sorte(sem*53+3),b=h+4,q=g.
  g.strokeStyle=c;g.lineWidth=.7;for(let i=0;i<4;i++){const u=x+(r()-.5)*l*.6;g.beginPath();g.moveTo(u,0);g.bezierCurveTo(u+3,h*.3,u-3,h*.6,u+(r()-.5)*l,b);g.stroke()}
  if(cipo){g.strokeStyle=cipo;for(let i=0;i<3;i++){const u=x+(r()-.5)*l*3.4,d=30+r()*70;g.lineWidth=.8+r();g.beginPath();g.moveTo(u,-4);g.quadraticCurveTo(u+(r()-.5)*30,h*.3+d,u+(r()-.5)*50,h*(.2+r()*.3));g.stroke()}}}
 /* copa de árvore: tufos de folhinha, do escuro (atrás) para o claro (na ponta) */
-function folhagem(g,w,h,passo,cs,r){for(let x=-10;x<w+10;x+=passo*(.5+r()*.7)){const q=passo*(.8+r()*.9),y=h*(r()**1.4)-q*.3,n=Math.min(90,16+q*2.4|0);for(let i=0;i<n;i++){const u=i/n,a=r()*TAU,d=q*Math.sqrt(r()),s=1.5+q*.085*(1+r());g.fillStyle=cs[Math.min(cs.length-1,u*cs.length+r()*.8|0)];g.beginPath();g.ellipse(x+Math.cos(a)*d,y+Math.sin(a)*d*.62-u*q*.22,s*1.5,s*.62,a,0,TAU);g.fill()}}
- g.fillStyle=cs[0];g.fillRect(0,-2,w,h*.18)}
+function folhagem(g,w,h,passo,cs,r){g.fillStyle=cs[0];g.fillRect(0,-2,w,h*.18);
+ const tufo=(x,y,q,n,k)=>{for(let i=0;i<n;i++){const u=i/n*k,a=r()*TAU,d=q*Math.sqrt(r()),s=1.5+q*.085*(1+r());g.fillStyle=cs[Math.min(cs.length-1,u*cs.length+r()*.8|0)];g.beginPath();g.ellipse(x+Math.cos(a)*d,y+Math.sin(a)*d*.62-u*q*.22,s*1.5,s*.62,a,0,TAU);g.fill()}};
+ // forro de folha escura, para o alto não ficar chapado
+ for(let y=0;y<h*.2;y+=passo*.7)for(let x=-10+r()*passo;x<w+10;x+=passo*1.1)tufo(x+(r()-.5)*passo,y+(r()-.5)*passo*.5,passo*(.7+r()*.5),16,.5);
+ for(let x=-10;x<w+10;x+=passo*(.5+r()*.7)){const q=passo*(.8+r()*.9),y=h*(r()**1.4)-q*.3,n=Math.min(90,16+q*2.4|0);tufo(x,y,q,n,1)}}
 /* os fundos que são só céu e coisa ao longe. "med" dá o tamanho de cada camada, "junta" guarda */
 const FUNDO={
  async branca({sala,E,luz,junta,med}){

@@ -7,7 +7,7 @@ const LIVRO={
  final2:{nome:'Inverno bom',tema:{id:'final2',lugar:null,eco:.14},quadros:[...QUADRO_.INVERNO,{desfile:1,dur:Math.ceil((QUADRO_.DESFILE.length*176+470)/1.15)},{resumo:'final2',dur:0}]}
 };
 /* o que se ouve em cada quadro: [quando, som], e o som do lugar */
-const OUVE={abertura:[[[.02,'agua']],[[.6,'estala']],[[.45,'foge'],[.47,'caudinha']],[[.88,'portao']],[[.46,'caudinha']],[[.09,'batida'],[.16,'pouso'],[.205,'golpe'],[.215,'pegaFogo']]],final1:[[[.12,'rasga'],[.3,'trovao'],[.62,'trovao']],[[.72,'caudinha']],[[.4,'caudinha']]],final2:[[[.12,'caudinha'],[.5,'trovao']],[[.03,'agua'],[.58,'letra']],[[.16,'caudinha'],[.42,'caudinha'],[.68,'caudinha']],[[.05,'rede']]]},
+const OUVE={abertura:[[[.02,'agua']],[[.6,'estala']],[[.45,'foge'],[.47,'caudinha']],[[.05,'agua'],[.3,'buzina'],[.62,'foge']],[[.3,'riscada'],[.62,'caudinha']],[[.09,'batida'],[.16,'pouso'],[.205,'golpe'],[.215,'pegaFogo']],[[.1,'passo'],[.5,'caudinha']]],final1:[[[.12,'rasga'],[.3,'trovao'],[.62,'trovao']],[[.72,'caudinha']],[[.4,'caudinha']]],final2:[[[.12,'caudinha'],[.5,'trovao']],[[.03,'agua'],[.58,'letra']],[[.16,'caudinha'],[.42,'caudinha'],[.68,'caudinha']],[[.05,'rede']]]},
  CHOVE_FILME={final1:[u=>u>.34?['chuva',.8]:null,()=>['vento',.4],()=>['gruta',.5]],final2:[u=>u>.5?['chuva',.7]:null,()=>['agua',.6],()=>null,()=>['mata',.4]]};
 function abreFolheto(id,fim){
  const L=LIVRO[id];if(!L||filme)return;const tema={...L.tema};filme={id,...L,tema,i:-1,t:0,v:0,des:-1,fim,antes:estado==='titulo'?'jogo':estado};estado='filme';trilha=tema;limpaToques();for(const k in teclas)teclas[k]=0;
@@ -31,7 +31,7 @@ function viraFolheto(){
  $('vira').textContent=q.resumo?'Voltar ao sertão':'Virar a página';$('pula').hidden=!!q.resumo;f.tema.lugar=null;
 }
 /* o nome do jogo, no fim da abertura */
-function poeTitulo(){const e=$('estrofe');e.textContent='';e.style.fontSize='';e.className='titulo';junta(e,el('b','','Calango'),el('small','','a história da cauda que ficou'));$('vira').textContent=filme.revendo?'Fechar':'Começar';$('pula').hidden=true}
+function poeTitulo(){const e=$('estrofe');e.textContent='';e.style.fontSize='';e.className='titulo';junta(e,el('b','','Calango'),el('small','','a história de quem voltou'));$('vira').textContent=filme.revendo?'Fechar':'Começar';$('pula').hidden=true}
 function poeResumo(id){
  const e=$('estrofe'),n=devolvidas.size,falta=Math.max(0,BASTAM-n);e.className='resumo';
  junta(e,el('b','',id==='final2'?'Fim':'Fim, por uma noite'));const d=el('dl');for(const[a,b]of[['Tempo de caminhada',tempoDito()],['Sertão remexido',quantoFoi()+'%'],['Caudas devolvidas',`${n} de ${CAUDAS}`],['Chefes vencidos',`${vencidas.size} de ${Object.keys(CHEFES).length}`]])junta(d,junta(el('div'),el('dt','',a),el('dd','',b)));
@@ -50,7 +50,7 @@ function passoFilme(){
  if(q.titulo&&t===Math.round(q.titulo*q.dur))poeTitulo();
  if(q.desfile){const n=QUADRO_.nomeDa(t);if(n!==f.nome_){f.nome_=n;const[a,b]=QUADRO_.DESFILE[n],e=$('estrofe');e.textContent='';junta(e,el('b','',a),el('small','',b))}}
  // enquanto isso, quem vai desfilar já vai se arrumando
- if(f.id==='final2'&&!q.desfile&&t%40===0){const n=(f.arruma=(f.arruma||0)+1),d=QUADRO_.DESFILE[n];if(d&&d[2]!=='cururu'&&d[2]!=='h')preparaGente(d[2])}
+ if(f.id==='final2'&&!q.desfile&&t%40===0){const n=(f.arruma=(f.arruma||0)+1),d=QUADRO_.DESFILE[n];if(d&&!['cururu','h','bibi'].includes(d[2]))preparaGente(d[2])}
  if(q.dur&&t>=q.dur)viraFolheto();
 }
 /* vinte gravuras por segundo: madeira não corre, pula */
@@ -62,5 +62,5 @@ function desenhaFilme(){
 }
 function teclaFilme(e,segurando){const k=e.code;if(e.target.closest?.('#pula,#vira')&&(k==='Enter'||k==='Space'))return false;if(k==='Escape'){if(!segurando)pulaFolheto();return true}if(['Enter','Space','KeyX','KeyZ','KeyJ','ArrowRight','ArrowDown','ArrowUp','KeyD','KeyS','KeyW'].includes(k)){if(!segurando)segueFolheto();return true}return false}
 /* escurece, muda tudo de lugar e deixa a luz voltar. puxa: para onde ele é levado enquanto isso */
-function escurece(n,faz,puxa){apaga={t:0,n,faz,puxa,x:p.x,y:p.y};estado='apaga';p.vx=p.vy=0;p.atk=p.healT=p.dashT=0;p.rest=false;$('msg').classList.remove('on');msgT=0}
+function escurece(n,faz,puxa){apaga={t:0,n,faz,puxa,x:p.x,y:p.y};estado='apaga';p.vx=p.vy=0;p.atk=p.goleT=p.dashT=0;p.rest=false;$('msg').classList.remove('on');msgT=0}
 function andaApaga(){const a=apaga,u=Math.min(1,++a.t/a.n);p.t++;if(a.puxa){const k=suave(0,.8,u);p.x=mistura(a.x,a.puxa[0]-p.w/2,k);p.y=mistura(a.y,a.puxa[1]-p.h/2,k);if(p.t%3===0)brasa(p.x+5+acaso(-14,14),p.y+10+acaso(-14,14),0,-.6)}escuro=suave(.45,1,u);if(u>=1){apaga=null;estado='jogo';a.faz()}}

@@ -1,6 +1,6 @@
 /* ---------- ateliê: tudo de perto, e o antes e depois ---------- */
 const LISTA={
- calango:{nome:'Calango',poses:[['parado','Parado'],['corre','Correndo'],['sobe','Pulando'],['golpeA','Golpe'],['golpeCima','Para cima'],['golpeBaixo','Para baixo'],['dash','Carreira'],['parede','Na parede'],['cura','Cura'],['foge','Fuga']]},
+ calango:{nome:'Calango',poses:[['parado','Parado'],['corre','Correndo'],['sobe','Pulando'],['golpeA','Golpe'],['golpeCima','Para cima'],['golpeBaixo','Para baixo'],['dash','Carreira'],['parede','Na parede'],['bebe','Bebendo água'],['foge','Fuga']]},
  esc:{nome:'Escorpião',poses:[['anda','Andando'],['arma','Avisando'],['bote','Ferroada']]},
  car:{nome:'Carcará',poses:[['voa','Voando'],['arma','Avisando'],['merg','Mergulho']]},
  gal:{nome:'Galo de barro',poses:[['anda','Andando'],['arma','Avisando'],['pula','Pulando']]},
@@ -17,6 +17,8 @@ const LISTA={
  bibi:{nome:'Bibiana',novo:[1.1,.5],poses:[['calma','Em paz',120,30],['tiro','Estilingue',60,24],['chute','Chute',60,30],['urra','Desafio',92,30]]},
  coronel:{nome:'Coronel Teiú',novo:[.62,.48],poses:[['calma','Em paz',120,30],['bengala','Bengalada',70,24],['garrucha','Garrucha',80,30],['rabo','Rabada',70,30],['urra','Rugido',92,30]]},
  boitata:{nome:'Boitatá',novo:[.62,.72,14],poses:[['calma','Em paz',120,30],['arco','Voando',120,30],['urra','Rugido',92,30]]},
+ perna:{nome:'Perna Cabeluda',novo:[.62,.5],poses:[['calma','Em paz',120,30],['salto','Vai pular',60,30],['chute','Chute',60,40],['sapateia','Sapateado',90,40],['urra','Desafio',92,30]]},
+ quibungo:{nome:'Quibungo',novo:[.56,.5],poses:[['calma','Em paz',120,30],['ronda','Acordado',120,30],['engole','Boca das costas',120,60],['morde','Mordida',60,38],['urra','Rugido',92,30]]},
  rasga:{nome:'Rasga-Mortalha',novo:[.62,.5],poses:[['calma','Em paz',120,30],['ronda','Voando',120,30,16],['grito','Grito',80,40,10],['urra','Aviso',92,30,10]]},
  mamu:{nome:'Mestre Mamulengo',novo:[.42,.36],poses:[['calma','Em paz',120,30],['soco','Soco',80,20],['palma','Palma',80,20],['urra','Risada',92,30]]},
  fulo:{nome:'Comadre Fulozinha',novo:[.98,.5],poses:[['calma','Em paz',120,30],['chicote','Trançada',70,30],['assobio','Assobio',90,30],['urra','Grito',92,30]]},
@@ -46,7 +48,7 @@ function desenhaMesa(){
   if(golpe){u=Math.min(14,cic(46,5)*.8);o={ar:gesto==='golpeBaixo'};ex={olho:1};if(gesto==='golpeBaixo'){y-=16;ex.noAr=1}}
   if(gesto==='sobe'){const v=cic(70,18)/70,q=Math.sin(Math.PI*Math.min(1,v*1.35));y-=q*13;if(v>.74){gestoPose='parado'}else gestoPose=v<.37?'sobe':'cai';ex={noAr:1}}else gestoPose=gesto;
   if(gesto==='parede'){y-=8;ex={noAr:1}}if(gesto==='dash')ex={olho:1};
-  if(gesto==='cura'){u=cic(120,60);ex={aceso:suave(17,26,u)*(1-suave(100,112,u)),olho:u<18?1:0};if(u>112){u=60}}
+  if(gesto==='bebe'){u=Math.min(48,cic(84,28));ex={leva:levaQuartinha(u),olho:viraGole(u)>.4?2:0}}
   if(gesto==='foge')ex={cauda:false,boca:1.1,olho:4,semArma:true};
   if(y>y0-1)chao(x,20);else chao(x,15);
   const alvo=poseDe(gestoPose,u,o);mesaPose=mesaPose?misturaPose(mesaPose,alvo,golpe?.5:.24):alvo;
@@ -91,7 +93,7 @@ let mesaFera=null;
 function chefeNaMesa(g,w,y0,t,cic,chao){
  const L=LISTA[quem],[z,onde,sobe=0]=L.novo,[,,n,meio,ar=0]=L.poses.find(q=>q[0]===gesto);
  if(!mesaFera||mesaFera.id!==quem||mesaFera.modo!==gesto)mesaFera=modelo(quem,gesto);const e=mesaFera,X=e.x+e.w/2+(quem==='mamu'?34:0),Y=e.y+e.h;
- e.mt=cic(n,meio);e.ft=t;e.fase=t*.12;if(quem==='caudal'){e.abre=gesto==='abre'?suave(10,50,e.mt)*(1-suave(100,118,e.mt)):0}if(quem==='boitata')for(const[i,q]of e.pts.entries())q.y=Y-13+Math.sin(i*.105-(MOLE?0:t*.05))*(5+i*.2);
+ e.mt=cic(n,meio);e.ft=t;e.fase=t*.12;if(quem==='caudal'){e.abre=gesto==='abre'?suave(10,50,e.mt)*(1-suave(100,118,e.mt)):0}if(quem==='quibungo')e.abre=gesto==='engole'?suave(10,50,e.mt)*(1-suave(100,118,e.mt)):0;if(quem==='boitata')for(const[i,q]of e.pts.entries())q.y=Y-13+Math.sin(i*.105-(MOLE?0:t*.05))*(5+i*.2);
  if(ar||sobe)chao(w*.5,24);g.save();g.translate(w*onde,y0-ar-sobe);g.scale(z,z);posa(g,e,t,X,Y);g.restore();
 }
 let gestoPose='parado',mesaPose=null;
@@ -112,7 +114,7 @@ const PARES=[['s','Terreiro',{x:424,cx:356}],['l','Lajedo',{x:522,cx:440,bicho:1
 let par='s';const depois={};
 function fotografa(id){
  const o=PARES.find(q=>q[0]===id)[2],r=SALA[id],g0={cur,camX,camY,camAX,camAY,estado,bichos,caidos,cauda,quadro,tremor,escuro,faiscas,fera,tralhas,p:{...p},vis:{...vis}};fera=null;tralhas=[];
- cur=r;trocaClima(r.clima);Object.assign(p,{x:r.x*T+o.x-5,y:r.y*T+(o.y||r.chao[o.x])-20,vx:0,vy:0,face:1,onGround:true,rest:false,atk:0,inv:0,knock:0,dashT:0,healT:0,hasTail:true,t:30,pouso:0,liso:false});p.px=p.x;p.py=p.y;estado='jogo';cauda=null;tremor=escuro=0;faiscas=[];quadro=40;vis.rastro=[];vis.nome='parado';vis.pose=vis.de=poseDe('parado',30);
+ cur=r;trocaClima(r.clima);Object.assign(p,{x:r.x*T+o.x-5,y:r.y*T+(o.y||r.chao[o.x])-20,vx:0,vy:0,face:1,onGround:true,rest:false,atk:0,inv:0,knock:0,dashT:0,goleT:0,hasTail:true,t:30,pouso:0,liso:false});p.px=p.x;p.py=p.y;estado='jogo';cauda=null;tremor=escuro=0;faiscas=[];quadro=40;vis.rastro=[];vis.nome='parado';vis.pose=vis.de=poseDe('parado',30);
  poeBichos();for(const e of bichos){e.ft=8;if(id==='l'&&e.t==='esc'){e.x=r.x*T+562;e.dir=-1}if(id==='l'&&e.t==='car'){e.x=r.x*T+586;e.y=r.y*T+196;e.dir=-1}if(id==='a'&&e.t==='car'){e.x=r.x*T+316;e.y=r.y*T+276;e.dir=-1}if(id==='g'&&e.t==='esc'){e.x=r.x*T+318;e.dir=-1}e.px=e.x;e.py=e.y}
  camX=camAX=trava(r.x*T+o.cx-VW/2,r.x*T,(r.x+r.w)*T-VW);camY=camAY=trava(p.y-VH*.6,r.y*T,(r.y+r.h)*T-VH);
  desenha(1);const c=tela(960,540);pincel(c).drawImage(cv,0,0,960,540);depois[id]=c;

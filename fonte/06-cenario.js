@@ -91,7 +91,7 @@ async function marDeNuvem(w,h,y0,E,sem,claro,meio,escuro){
 const PLANO={w:2,h:2,d:new Float32Array(4),oc:new Float32Array(4),gx:new Float32Array(4),gy:new Float32Array(4)};
 async function pintaFundo(sala,E){
  const cl=sala.clima,luz=LUZ[cl],rw=sala.w*T,rh=sala.h*T,cam=[],med=(fx,fy)=>[Math.ceil(VW+fx*(rw-VW)),Math.ceil(VH+fy*(rh-VH))];
- const junta=(c,fx,fy)=>{const[w,h]=med(fx,fy);cam.push({c,fx,fy,w,h})};
+ const junta=(c,fx,fy,mais)=>{const[w,h]=med(fx,fy);cam.push({c,fx,fy,w,h,...mais})};
  if(FUNDO[cl]){await FUNDO[cl]({sala,E,luz,cl,junta,med});return cam}
  const CV=CAVERNA[cl];if(CV){
   // parede do fundo, no escuro, e colunas no meio do caminho

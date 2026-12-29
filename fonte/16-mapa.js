@@ -55,6 +55,8 @@ const PEGADA={
  rasga(g,z){fio_(g,'M0 13C-12 6-13-8-8-13C-5-9 5-9 8-13C13-8 12 6 0 13Z',2+z*2);if(!z)g.fill(new Path2D('M0 13C-12 6-13-8-8-13C-5-9 5-9 8-13C13-8 12 6 0 13Z'));if(!z){g.save();g.fillStyle=TINTA;gota(g,-4,-3,2.8,3);gota(g,4,-3,2.8,3);g.restore()}},
  mamu(g,z){g.beginPath();g.rect(-7-z,-1-z,14+z*2,13+z*2);g.fill();fio_(g,'M-5 0L-7-11M-1 0L-1-14M4 0L6-12M7 5L13 0',4+z*2)},
  fulo(g,z){for(let i=0;i<5;i++){const a=i/5*TAU-Math.PI/2;gota(g,Math.cos(a)*7,Math.sin(a)*7,5+z,4+z,a)}if(!z){g.save();g.fillStyle=TINTA;gota(g,0,0,3,3);g.restore()}},
+ perna(g,z){g.beginPath();g.moveTo(-6-z,-15-z);g.lineTo(3+z,-15-z);g.bezierCurveTo(4+z,-6,2+z,0,4+z,4-z);g.bezierCurveTo(9,5-z,15+z,7-z,15+z,11);g.bezierCurveTo(15+z,14+z,12,14+z,8,14+z);g.lineTo(-5-z,14+z);g.bezierCurveTo(-8-z,10,-4-z,4,-5-z,0);g.bezierCurveTo(-7-z,-5,-7-z,-10,-6-z,-15-z);g.fill();if(!z){g.save();g.strokeStyle=TINTA;fio_(g,'M-3-10L-1-6M0-8L1-4M-3-3L-1 1',1.3);g.restore()}},
+ quibungo(g,z){g.beginPath();g.arc(0,0,13+z,0,TAU);g.fill();if(!z){g.save();g.fillStyle=TINTA;g.beginPath();g.moveTo(-9.6,-1);g.bezierCurveTo(-5,-8,5,-8,9.6,-1);g.bezierCurveTo(6,8,-6,8,-9.6,-1);g.fill();g.fillStyle=CLARO;for(const x of[-5.4,-1.8,1.8,5.4]){g.beginPath();g.moveTo(x-1.8,-5.4+Math.abs(x)*.3);g.lineTo(x+1.8,-5.4+Math.abs(x)*.3);g.lineTo(x,-.4);g.fill()}g.restore()}},
  caudal(g,z){fio_(g,'M13 9C2 16-13 9-11-3C-9-14 8-13 8-2C8 6-3 6-3 0',4.6+z*2)},
  medo(g,z){for(const s of[-1,1])gota(g,s*6,0,4.4+z,7+z,s*.3)}
 };

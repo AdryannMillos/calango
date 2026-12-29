@@ -1,10 +1,14 @@
 /* ---------- Boitatá: a cobra de fogo que guarda a lagoa. Só a cabeça queima de verdade ---------- */
 receita({
- id:'boitata',nome:'Boitatá',sala:'u10',vida:56,tostoes:34,roteiro:['arco','olhos','rasteja'],voa:true,
+ id:'boitata',nome:'Boitatá',sala:'u10',vida:64,tostoes:34,roteiro:['arco','olhos','rasteja'],voa:true,
  arena:arenaDe('u10',13,46,{portas:[200,744],teto:1}),fora:[em('u10',160),em('u10',766)],premio:['olho',29,21],repouso:29,chega:70,
  dicas:['Onde o chão fica vermelho é onde ele vai sair. Quando ele deita para respirar, bata.','Os olhos de fogo voltam para ele se você bater neles.'],cores:['#ffd27a','#ff8a2a','#4fd0e0'],
  nova:v=>({w:28,h:26,x:SALA.u10.x*T+(v?29:29.5)*T-14,y:SALA.u10.y*T+(v?21:9)*T-26,dir:-1,rumo:Math.PI,pts:[],fundo:0}),
  corpo(e){if(e.fundo||e.modo==='some')return[];const l=[{x:e.x+5,y:e.y+4,w:e.w-10,h:e.h-8}];if(e.modo==='arco'||e.modo==='rasteja')for(let i=1;i<3;i++){const q=e.pts[i*4];if(q&&q.y<(cur.y+21)*T)l.push({x:q.x-7,y:q.y-7,w:14,h:14})}return l},
+ // apanha a cabeça, no rumo em que ela vai, e o pescoço. Dali para trás é só fogo: responde, mas não dói
+ corpoTodo(e){if(e.fundo)return[];const cx=e.x+e.w/2,cy=e.y+e.h/2,a=e.modo==='cansa'||e.modo==='volta'?(e.dir>0?0:Math.PI):e.rumo||0,c=Math.cos(a),s=Math.sin(a),chao=(cur.y+21)*T,l=[[-7,13],[5,12],[16,8]].map(([d,r])=>({x:cx+c*d-r,y:cy+s*d-r,w:r*2,h:r*2}));for(const i of[4,7])if(e.pts[i])l.push({x:e.pts[i].x-8,y:e.pts[i].y-8,w:16,h:16});return l.filter(b=>b.y+b.h/2<chao)},
+ casca(e){const l=[],chao=(cur.y+21)*T;if(!e.fundo)for(let i=10;i<e.pts.length-1;i+=4){const q=e.pts[i],r=i<60?9:6;if(q.y<chao)l.push({x:q.x-r,y:q.y-r,w:r*2,h:r*2})}return l},
+ somCasca:'pegaFogo',corCasca:['#fff3c4','#ffb03a','#ff6a24'],dizCasca:'O corpo do Boitatá é só fogo: o palito atravessa. Bata na cabeça.',
  calma(e,c){e.vx=e.vy=0;e.y=mistura(e.y,(cur.y+21)*T-e.h,.1)},
  paira(e,c){const x=e.modo==='cansa'?e.alvoX||c.cx:ARENA.meio,y=e.modo==='cansa'?(cur.y+21)*T-13:(cur.y+12)*T;if(e.modo==='urra')e.ang=(e.ang||0)+.05;vaiPara(e,x+(e.modo==='urra'?Math.cos(e.ang)*40:0),y+(e.modo==='urra'?Math.sin(e.ang)*26:0),3.4,.1)},
  desperta(e){e.ang=(e.ang||0)+.07;vaiPara(e,ARENA.meio+Math.cos(e.ang)*70,(cur.y+11)*T+Math.sin(e.ang)*34,3.6,.12)},
@@ -35,11 +39,11 @@ const marcaChao=(x,n,l=20)=>solta_('marca',x-l,(chaoEm(x,cur.y*T+40)||0)-6,l*2,6
 const chamaNoChao=(x,y,n)=>solta_('fogueira',x-9,y-18,18,18,q=>{q.fere=q.t>10&&q.t<n-8?1:0;if(q.t>n)q.fim=1},{n});
 /* ---------- Rasga-Mortalha: a coruja branca que passa rasgando pano no céu, em cima de quem está com medo ---------- */
 receita({
- id:'rasga',nome:'Rasga-Mortalha',sala:'e7',vida:66,tostoes:36,roteiro:['rasante','mortalha','grito'],voa:true,
- arena:arenaDe('e7',11,36,{portas:[168,584],teto:1}),fora:[em('e7',130),em('e7',604)],premio:['visagem',23,15],repouso:27,
+ id:'rasga',nome:'Rasga-Mortalha',sala:'e7',vida:89,tostoes:36,roteiro:['rasante','mortalha','grito'],voa:true,
+ arena:arenaDe('e7',11,36,{portas:[168,584],teto:1}),fora:[em('e7',130),em('e7',604)],premio:['sotao',23,15],repouso:27,
  dicas:['Quando ela some, os olhos acendem antes. Corra para o outro lado deles.','O pano que cai tem sombra no chão. Fique onde não tem.'],cores:['#fbf6ea','#d8c8b0','#c9a878'],
  nova:v=>({w:26,h:30,x:SALA.e7.x*T+(v?27:23.5)*T-13,y:SALA.e7.y*T+(v?15*T-30:5*T),dir:-1,sumida:0}),
- manso:['some'],fuga:['some'],
+ manso:['some'],
  vira(e){e.sumida=0;e.plana=0},
  paira(e,c){const chao=(cur.y+15)*T;if(e.modo==='cansa')vaiPara(e,naArena(c.cx,20),chao-e.h/2,3,.12);else vaiPara(e,c.cx,(cur.y+7)*T,2.4,.1)},
  desperta(e){vaiPara(e,ARENA.meio,(cur.y+7)*T+Math.sin(e.ft*.1)*8,2.4,.1)},

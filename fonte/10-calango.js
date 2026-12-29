@@ -6,10 +6,13 @@ const TRAJES={
  vaqueiro:{nome:'Vaqueiro',chapeu:'vaqueiro',caixa:['#e9d3a0','#2f5d50','#f7ead0'],lenco:['#2f6f8f','#f2e6cf','#f0c04a'],gibao:true},
  reisado:{nome:'Reisado',chapeu:'reisado',caixa:['#3f79b8','#f1c23f','#fdf3dc'],lenco:['#e0a52e','#b72d22','#fdf3dc']}
 };
+/* cada arma ganha numa coisa e perde em outra. Por segundo, as três doem quase o mesmo:
+   fósforo é a de toda hora e a que mais esquenta; picolé derruba bicho pequeno de uma vez, mas pesa: ele levanta o braço antes (preparo, em quadros) e quem erra fica exposto;
+   espinho não para nunca, mas tem de chegar perto e esquenta pouco. Mudou aqui, meça: ARMA=picole node testes/duelo.mjs boi,tatu */
 const ARMAS={
  fosforo:{nome:'Palito de fósforo',alcance:22,altura:16,dano:1,ritmo:18,q:1},
- picole:{nome:'Palito de picolé',alcance:25,altura:21,dano:2,ritmo:29,q:1},
- espinho:{nome:'Espinho de mandacaru',alcance:20,altura:13,dano:1,ritmo:12,q:.5}
+ picole:{nome:'Palito de picolé',alcance:25,altura:21,dano:2,ritmo:36,q:1.5,preparo:7},
+ espinho:{nome:'Espinho de mandacaru',alcance:17,altura:13,dano:1,ritmo:12,q:.5}
 };
 const CAL={}; // peças prontas
 const estrela=(g,x,y,r,n=8,k=.45)=>{g.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*TAU-Math.PI/2,q=i&1?r*k:r;g[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath()};

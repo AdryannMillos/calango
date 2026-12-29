@@ -17,8 +17,10 @@ const NADA_NA_FRENTE={p:[[150,650]],o:[[60,520]],n:[[200,704]],t:[[150,620]],g:[
 for(const r of salas)if(r.nova){const v=[],P=[];r.g.forEach(l=>l.forEach((c,i)=>{if(c==='P'||c==='V')P.push(i)}));if(P.length)v.push([Math.min(...P)*T-10,(Math.max(...P)+1)*T+10]);if(r.chefe&&!P.length)v.push([0,r.w*T]);for(const o of Object.values(r.portas))if(o.lado==='b')v.push([o.a*T-34,(o.a+o.n)*T+34]);NADA_NA_FRENTE[r.id]=v;
  for(const o of Object.values(r.portas))if(o.lado==='c'&&r.velas)PROMESSAS[r.id]=[[o.a*T+3,14,44,o.a*.7],[(o.a+o.n)*T-3,12,36,o.a*1.3]]}
 function acaba(r,k,E){
- const luz=LUZ[r.clima],g=pincel(k.palco);g.scale(E,E);k.mato=k.mato||{atras:[],frente:[]};
+ const luz=LUZ[r.clima],g=pincel(k.palco);g.scale(E,E);k.mato=k.mato||{atras:[],frente:[]};fechos(r,k,luz,E);
  for(const d of redes)if(d.sala===r.id){const x=d.x-r.x*T,y=d.y-r.y*T;for(const l of[-1,1]){contato(g,x+l*28,y+1,12,2,.5);vara(g,x+l*29,y+3,x+l*27.4,y-39,3.5,luz,41+l);corda(g,[[x+l*29.2,y-35],[x+l*25.8,y-33.6]],1.3,luz);corda(g,[[x+l*29.2,y-33.4],[x+l*25.8,y-35]],1.3,luz)}}
+ // boca de cima em céu aberto: um facho desce por ela e dá para ver lá de baixo por onde se sobe
+ if(CEU_ABERTO.has(r.clima))for(const o of Object.values(r.portas))if(o.lado==='c'&&o.para)(k.feixes=k.feixes||[]).push({x:(o.a+o.n/2)*T,y:-16,a:Math.PI/2+((o.a%5)-2)*.012,l:Math.min(r.h*T,270),w:o.n*10+10,f:{branca:.5,aurora:.6,vazante:.6,mata:.7,inverno:.6,subida:.6,dourada:.8}[r.clima]||1,cor:CLARAO[SALA[o.para.sala].clima]});
  for(const f of k.feixes||[])f.c=pintaFeixe(f.l,f.w,f.cor||(r.id==='p'||r.id==='c'?[226,240,232]:[255,226,170]));
  // silhuetas desfocadas bem perto da câmera
  const esc=v=>v.map(x=>x*.2),som={dir:luz.dir,sol:esc(luz.sol),ceu:esc(luz.ceu),rebote:esc(luz.rebote)},E2=Math.min(E,2),q=sorte(r.x+5),w=r.w*T,h=r.h*T,borrado=p=>({...p,c:desfocar(p.c,2)}),ls=[];
@@ -30,7 +32,7 @@ function acaba(r,k,E){
  }else if(r.clima==='forno'||r.clima==='casarao'){
   const ds=[[34,30,1,'pote'],[46,40,4,'pote'],[26,30,1,'panela']].map(([a,l,e,f],i)=>borrado(pote(a,l,e,som,E2,{perfil:f,sem:i})));for(let x=40;x<w;x+=110+q()*120){if(NADA_NA_FRENTE[r.id]?.some(([a,b])=>x>a&&x<b))continue;ls.push({p:ds[q()*3|0],x,y:h+16})}
  }else{
-  const ps=r.clima==='mata'?[samambaia(26,3,som,E2),moita(52,26,5,som,E2,{seca:0}),samambaia(34,7,som,E2)]:r.clima==='vazante'?[taboa(44,som,E2,3),moita(44,22,5,som,E2),capim(40,4,som,E2,{n:34})]:[capim(38,3,som,E2,{n:30}),moita(44,24,5,som,E2),moita(60,30,3,som,E2)],bs=ps.map(borrado);
+  const ps=VERDES.has(r.clima)&&r.clima!=='subida'?[samambaia(26,3,som,E2),moita(52,26,5,som,E2,{seca:0}),samambaia(34,7,som,E2)]:r.clima==='vazante'?[taboa(44,som,E2,3),moita(44,22,5,som,E2),capim(40,4,som,E2,{n:34})]:[capim(38,3,som,E2,{n:30}),moita(44,24,5,som,E2),moita(60,30,3,som,E2)],bs=ps.map(borrado);
   for(let x=20;x<w;x+=110+q()*150)if(!NADA_NA_FRENTE[r.id]?.some(([a,b])=>x>a&&x<b))ls.push({p:bs[q()*3|0],x,y:h+8+q()*6});
  }
  k.perto=ls;

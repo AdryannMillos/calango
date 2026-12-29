@@ -1,10 +1,10 @@
 /* ---------- a Caranguejeira, no covil: corre no chão, some no teto e despenca em cima ---------- */
 receita({
- id:'aranha',nome:'Caranguejeira',sala:'g4',vida:32,tostoes:18,roteiro:['bote','teia','sobe','bote'],
+ id:'aranha',nome:'Caranguejeira',sala:'g4',vida:43,tostoes:18,roteiro:['bote','teia','sobe','bote'],
  arena:arenaDe('g4',10,35,{portas:[152,568],teto:2}),fora:[em('g4',118),em('g4',610)],premio:['renda',22,17],repouso:26,
  dicas:['Quando ela some no teto, o anel no chão mostra onde vai cair: saia de baixo e volte batendo.','A teia prende o pé. Bata nela para devolver.'],cores:['#5a4436','#c98a5a','#e8d4b4'],
  nova:v=>({w:42,h:26,x:SALA.g4.x*T+(v?26:24)*T-21,y:SALA.g4.y*T+17*T-26,dir:-1,teto:0}),
- fuga:['mira'],corpo:e=>[{x:e.x+9,y:e.y+9,w:e.w-18,h:e.h-10}],
+ corpo:e=>[{x:e.x+9,y:e.y+9,w:e.w-18,h:e.h-10}],
  ronda(e,c){c.olha();const v=c.ab>96?1.4:c.ab<64?-1.3:0;e.vx=mistura(e.vx,v*e.dir,.16);e.fase+=e.vx*e.dir*.24;c.chao()},
  escolhe:(e,c)=>[...(c.ab<80?['bote','sobe','pelos']:['bote','teia','sobe']),...(e.dois?['filhotes','sobe']:[])],
  vira(e){e.teto=0},
@@ -27,7 +27,7 @@ MOB.fil={w:12,h:8,hp:.9,n:0,chao:1,cores:['#5a4436','#c98a5a','#1b0f10'],anda(e,
 
 /* ---------- Cabriola, no curral: cabra de chifre em brasa e bafo de fogo. Vencida, dá a labareda ---------- */
 receita({
- id:'cabra',nome:'Cabriola',sala:'k5',vida:42,tostoes:22,roteiro:['marrada','bafo','salto','cospe'],
+ id:'cabra',nome:'Cabriola',sala:'k5',vida:52,tostoes:22,roteiro:['marrada','bafo','salto','cospe'],
  arena:arenaDe('k5',10,38,{portas:[152,616],teto:2}),fora:[em('k5',116),em('k5',660)],premio:['labareda',24,17],repouso:31,
  dicas:['Antes do bafo ela puxa o ar: suba na prateleira ou passe para trás dela.','Ela pula de prateleira em prateleira. Espere embaixo e bata quando ela pousar.'],cores:['#3a2a30','#ff8a2a','#ffd27a'],
  nova:v=>({w:38,h:36,x:SALA.k5.x*T+(v?31:27)*T-19,y:SALA.k5.y*T+17*T-36,dir:-1,bafo:0}),

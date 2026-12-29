@@ -53,8 +53,22 @@ function taipa(w,h,luz,E,sem){const W=w+10,H=h+10;return nanquim(pranchaDe(W,H,E
  }),.9)}
 /* o que sobra dela no chão depois da chifrada */
 function entulho(l,luz,E){return pranchaDe(l+12,16,E,l/2+6,12,g=>{const r=sorte(8),cs=['#bf8250','#a4683e','#8f5632'].map(lin);for(let i=0;i<26;i++){const x=(r()+r()-1)*l*.5,y=2-r()*4.6*(1-Math.abs(x)/l*1.8),s=1.6+r()*3;g.save();g.translate(x,y);g.rotate(r()*3);g.fillStyle=luzir(cs[r()*3|0],0,-.6,.7,luz,.75+r()*.4);g.beginPath();g.moveTo(-s,-s*.4);g.lineTo(s*.4,-s*.7);g.lineTo(s,s*.3);g.lineTo(-s*.3,s*.6);g.fill();g.restore()}})}
-/* limo molhado por cima da pedra: tapete de musgo com água escorrendo. Aqui a garra não segura */
-function limoNaPedra(h,luz,E,sem){return pranchaDe(56,h+22,E,12,9,g=>{const r=sorte(sem*17+3),cs=['#3f6a35','#55803e','#2c5230','#6f9446'].map(lin);
+/* limo molhado por cima da pedra: película escura e lisa que escorre pela quina, com línguas, pingos e brilho. Aqui a garra não segura */
+function limoNaPedra(h,luz,E,sem){return pranchaDe(60,h+22,E,12,9,g=>{const r=sorte(sem*17+3),cs=['#356f4a','#4a8a58','#28573d','#6da56e'].map(lin);
+ // a pedra em volta fica encharcada
+ for(let i=0;i<14;i++){const x=6+r()*r()*30,l=h*(.3+r()*.7),q=g.createLinearGradient(0,0,0,l);q.addColorStop(0,'rgba(6,20,18,.62)');q.addColorStop(1,'rgba(6,20,18,0)');g.fillStyle=q;g.beginPath();g.roundRect(x,-1,2+r()*4,l,1.6);g.fill()}
+ // o corpo do limo: grosso na quina, fino para dentro, sempre liso
+ const borda=y=>12+5.4*Math.sin(y*.071+sem)+3*Math.sin(y*.19+sem*2),pele=(d,c,a)=>{g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.moveTo(-2.4+d,-1.6+d);g.lineTo(40-d*4,-1.8+d);g.quadraticCurveTo(30,2.6,borda(6)+6-d,5);for(let y=8;y<=h;y+=4)g.lineTo(borda(y)-d,y);g.lineTo(-1+d,h);for(let y=h;y>=0;y-=6)g.lineTo(-2.2+d+.7*Math.sin(y*.23+sem),y);g.closePath();g.fill();g.globalAlpha=1};
+ pele(0,luzir(cs[2],-.3,-.2,.9,luz,1.05),.95);pele(1.6,luzir(cs[0],-.3,-.3,.9,luz,1.2),.9);pele(4,luzir(cs[1],-.3,-.4,.9,luz,1.35),.55);
+ // línguas que escorrem, cada uma com a gota na ponta
+ for(let i=0;i<13;i++){const x=-1.4+r()*13,y=r()*h*.62,l=14+r()*h*.34,w=1.5+r()*1.9,c=cs[r()*4|0],q=g.createLinearGradient(x-w,0,x+w,0);q.addColorStop(0,luzir(c,-.4,-.3,.9,luz,1.55));q.addColorStop(1,luzir(c,.4,0,.8,luz,.9));g.fillStyle=q;
+  g.beginPath();g.moveTo(x-w*.5,y);g.bezierCurveTo(x-w*.6,y+l*.6,x-w,y+l*.8,x-w,y+l);g.arc(x,y+l,w,Math.PI,0,true);g.bezierCurveTo(x+w,y+l*.8,x+w*.6,y+l*.6,x+w*.5,y);g.fill();
+  g.strokeStyle=`rgba(214,255,236,${.34+r()*.3})`;g.lineWidth=.5;g.lineCap='round';g.beginPath();g.moveTo(x-w*.3,y+l*.3);g.lineTo(x-w*.5,y+l*.94);g.stroke()}
+ // brilho de molhado: manchas compridas e pontinhos
+ for(let i=0;i<9;i++){const x=-.8+r()*7,y=4+r()*(h-16),l=5+r()*12;g.strokeStyle=`rgba(226,255,244,${.2+r()*.28})`;g.lineWidth=.7+r()*.8;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+.8,y+l*.5,x+(r()-.5),y+l);g.stroke()}
+ for(let i=0;i<26;i++){g.fillStyle=`rgba(236,255,248,${.4+r()*.4})`;g.beginPath();g.arc(-1.2+r()*r()*16,r()*h,.35+r()*.45,0,TAU);g.fill()}})}
+/* musgo de enfeite, folhudo e fosco: nele a garra segura. Não pode parecer com o limo, que é liso e brilha */
+function musgoNaPedra(h,luz,E,sem){return pranchaDe(56,h+22,E,12,9,g=>{const r=sorte(sem*17+3),cs=['#3f6a35','#55803e','#2c5230','#6f9446'].map(lin);
  // escorridos escuros de água na pedra
  for(let i=0;i<16;i++){const x=r()*r()*30,l=h*(.3+r()*.7),q=g.createLinearGradient(0,0,0,l);q.addColorStop(0,'rgba(8,26,20,.6)');q.addColorStop(1,'rgba(8,26,20,0)');g.fillStyle=q;g.beginPath();g.roundRect(x,0,1.6+r()*3,l,1);g.fill()}
  // tufinhos de musgo, mais cheios na beirada e em cima
