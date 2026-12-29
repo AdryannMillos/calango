@@ -7,8 +7,8 @@ const TRAJES={
  reisado:{nome:'Reisado',chapeu:'reisado',caixa:['#3f79b8','#f1c23f','#fdf3dc'],lenco:['#e0a52e','#b72d22','#fdf3dc']}
 };
 /* cada arma ganha numa coisa e perde em outra. Por segundo, as três doem quase o mesmo:
-   fósforo é a de toda hora e a que mais esquenta; picolé derruba bicho pequeno de uma vez, mas pesa: ele levanta o braço antes (preparo, em quadros) e quem erra fica exposto;
-   espinho não para nunca, mas tem de chegar perto e esquenta pouco. Mudou aqui, meça: ARMA=picole node testes/duelo.mjs boi,tatu */
+   fósforo é a de toda hora; picolé derruba bicho pequeno de uma vez, mas pesa: ele levanta o braço antes (preparo, em quadros) e quem erra fica exposto;
+   espinho não para nunca, mas tem de chegar perto e dói pouco. Mudou aqui, meça: ARMA=picole node testes/duelo.mjs boi,tatu */
 const ARMAS={
  fosforo:{nome:'Palito de fósforo',alcance:22,altura:16,dano:1,ritmo:18,q:1},
  picole:{nome:'Palito de picolé',alcance:25,altura:21,dano:2,ritmo:36,q:1.5,preparo:7},
@@ -108,7 +108,6 @@ function pintaMembros(){
   // mão fechada, dedos compridos
   g.fillStyle=PELE.lado;g.beginPath();g.ellipse(0,4.35,1.45,1.3,0,0,TAU);g.fill();for(let i=0;i<4;i++){g.fillStyle=i%2?PELE.lado:'#d8b074';g.beginPath();g.ellipse(1.05-i*.12,3.75+i*.52,.78,.36,.12,0,TAU);g.fill()}},{bojo:1.15,escama:1.3,brilho:.12});
  CAL.maoAberta=peca(8,10,4,1.6,g=>{pele(g,'M-.95-.6C-.4-1.1 .6-1.1 .95-.5C1.2 1 1.1 2.6 1.05 3.4L-1.05 3.4C-1.2 2.2-1.3 .6-.95-.6Z',-1.2,1.2);enche(g,'M-1.4 1.1L1.45 1.1L1.3 3.3L-1.25 3.3Z',grad(g,-1.4,0,1.4,0,'#5b301b','#8a5230','#6b3b21'));g.lineCap='round';for(const[a,l]of[[-.85,2.1],[-.3,2.8],[.25,2.8],[.8,2.3],[1.5,1.7]]){g.strokeStyle=PELE.lado;g.lineWidth=.72;g.beginPath();g.moveTo(0,4);g.lineTo(Math.sin(a)*l,4+Math.cos(a)*l);g.stroke();g.fillStyle='#dcb87c';g.beginPath();g.arc(Math.sin(a)*l,4+Math.cos(a)*l,.5,0,TAU);g.fill()}g.fillStyle=PELE.lado;g.beginPath();g.arc(0,4,1.15,0,TAU);g.fill()},{bojo:1,brilho:.12});
- CAL.garra=peca(6,5,2,2.5,g=>{for(let i=0;i<3;i++)enche(g,`M0 ${-1.2+i*.95}C1.2 ${-1.6+i*.95} 2.4 ${-1.3+i*.95} 3.2 ${-.4+i*.95}C2.2 ${-.7+i*.95} 1 ${-.6+i*.95} 0 ${-.5+i*.95}Z`,'#f3cf62')},{bojo:.5,brilho:.9,tinta:.35});
  // ombreira de papelão dobrado
  CAL.ombreira=peca(8,6,4,2.4,g=>{enche(g,'M-2.5 1.5C-2.7-.6-1.4-1.7 .2-1.7C1.8-1.7 2.7-.4 2.6 1.2C1 2-1 2.2-2.5 1.5Z','#dcbf8c');risca(g,'M-2.3 .5C-.8 1.1 1 1 2.5 .3','#b72d22',.7);risca(g,'M-1.8-.7C-.6-.3 .8-.4 1.9-.9','rgba(120,80,40,.6)',.2);g.fillStyle='#5b301b';g.beginPath();g.arc(.1,-.8,.34,0,TAU);g.fill()},{bojo:1.3,brilho:.14});
  CAL.coxa=peca(8,9,4,2.2,g=>{pele(g,'M-1.9-.8C-1.2-2 1.4-2 2-.6C2.2 1.4 1.5 3.4 1.1 4.6C.5 5.4-.6 5.4-1.1 4.6C-1.8 3.2-2.4 1.2-1.9-.8Z',-2,2);risca(g,'M-.8-.6C-1 1-.8 2.8-.5 4.4',PELE.risca,.55);enche(g,'M1.2-.9C2 .4 1.6 2.6 1 4.4C1.6 3 2.4 1.2 1.9-.6Z',PELE.barriga)},{bojo:1.8,escama:1.2,brilho:.12});

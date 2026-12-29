@@ -19,13 +19,14 @@ function entraLendas(r){
 function andaLendas(){
  if(estado!=='jogo')return;
  if(lenda.recado){msg(lenda.recado,420);lenda.recado=''}
- const s=cur.id;andaCaixa();
+ const s=cur.id;escondeNaCaixa();
  if(s==='e1')andaPapaFigo();else if(s==='e2')andaMoca();else if(s==='e6')andaEmparedada();else if(s==='e9')andaSonho();
 }
 /* ===== Papa-Figo: no canavial, quem corre vai para o saco. Quem vira caixa, ele nem vê ===== */
 const PASSO_DELE=1.393,LUZ_DELE=125;
-const podeCaixa=()=>cur.id==='e1'&&p.onGround&&!p.rest&&p.knock<=0&&p.goleT<=0&&p.atk<=0&&p.dashT<=0&&!!teclas.dn&&!teclas.l&&!teclas.r&&!teclas.j&&Math.abs(p.vx)<.6;
-function andaCaixa(){
+const podeCaixa=()=>cur.id==='e1'&&p.onGround&&!p.rest&&p.knock<=0&&p.goleT<=0&&p.atk<=0&&!p.caixa&&!p.gr&&!!teclas.dn&&!teclas.l&&!teclas.r&&!teclas.j&&Math.abs(p.vx)<.6;
+/* parado e abaixado: fecha a caixa e fica quieto lá dentro. Deslizar é outra coisa (13a2-corpo.js), e caixa que corre ele vê */
+function escondeNaCaixa(){
  if(podeCaixa()){const a=lenda.caixa;lenda.caixa=Math.min(1,a+1/12);p.vx=0;p.olha=0;if(a<1&&lenda.caixa>=1)som('madeira')}
  else if(lenda.caixa>0)lenda.caixa=Math.max(0,lenda.caixa-1/6);
 }
@@ -61,13 +62,13 @@ function andaPapaFigo(){
  if(v.cheirou&&!v.passou&&passou>74){v.passou=1;if(!feitos.has('papafigo')){feitos.add('papafigo');som('moeda');for(let i=0;i<12;i++)moedas.push({x:v.x-v.d*(58+i*2),y:v.y-24,w:5,h:5,vx:acaso(-.9,.9),vy:-acaso(.4,2),t:-i*4,onGround:false});msg('Para o velho, você é só uma caixinha no chão. E o saco dele tem um furo.',420)}}
  if(passou>340||v.x<cur.x*T-150||v.x>(cur.x+cur.w)*T+150){lenda.velho=null;lenda.espera=feitos.has('papafigo')?2400:900}
 }
-/* viu, pegou: ele acorda na porta por onde entrou, com um palito a menos */
-function botaNoSaco(){estado='saco';lenda.saco=0;lenda.caixa=0;p.vx=p.vy=0;p.atk=0;p.goleT=0;p.dashT=0;p.rest=false;p.liso=false;som('lingua',.8,.6)}
+/* viu, pegou: ele acorda na porta por onde entrou, com uma mosquinha a menos */
+function botaNoSaco(){zeraPose();estado='saco';lenda.saco=0;lenda.caixa=0;p.vx=p.vy=0;p.atk=0;p.goleT=0;p.rest=false;som('lingua',.8,.6)}
 function andaSaco(){
  const n=++lenda.saco,v=lenda.velho;p.t++;if(v)v.baixa=Math.min(1,v.baixa+.05);
  if(n===24){tremor=6;som('tapa')}if(n>24&&n<70)p.y-=2.2;if(n>52)escuro=Math.min(1,(n-52)/26);
  if(n<96)return;
- estado='jogo';lenda.velho=null;lenda.saco=0;lenda.espera=540;const q=lenda.porta;Object.assign(p,{x:q.x,y:q.y,vx:0,vy:0,onGround:true,inv:70,safe:{x:q.x,y:q.y}});p.px=p.x;p.py=p.y;escuro=1;quebraPote();p.hp--;aguenta();segue(1);som('dano');
+ estado='jogo';lenda.velho=null;lenda.saco=0;lenda.espera=540;const q=lenda.porta;Object.assign(p,{x:q.x,y:q.y,vx:0,vy:0,onGround:true,inv:70,safe:{x:q.x,y:q.y}});p.px=p.x;p.py=p.y;escuro=1;quebraPote();falhaPromessa('pancada');fogeMosca();p.hp--;aguenta();segue(1);som('dano');
  if(p.hp<=0)return foge(p.x+(p.x<(cur.x+cur.w/2)*T?60:-60),false);
  msg(umaVezSo('saco')?'O Papa-Figo botou você no saco. Sorte que o saco tinha um furo. Na próxima, segure {baixo} e não se mexa.':'O velho pegou você de novo. Quando a luz chegar perto, segure {baixo}, parado.',420);
 }

@@ -1,12 +1,11 @@
 /* ---------- regras do jogo: física, golpes, bichos e a cauda ---------- */
 const TOQUE=globalThis.matchMedia?.('(pointer:coarse)').matches; // celular ou tablet: as dicas falam dos botões, não das teclas
 const teclas={},toques={}; // o que está segurado e o que acabou de ser apertado
-let p=null,bichos=[],caidos=[],moedas=[],ouro=[],cauda=null,cp=0,estado='titulo',quadro=0,tremor=0,escuro=0,congela=0,fugaT=0,fugaDir=1,pegaT=0,pegaO='garras',pegaDiz='',temMapa=false,pausado=false;
+let p=null,bichos=[],caidos=[],moedas=[],ouro=[],cauda=null,cp=0,estado='titulo',quadro=0,tremor=0,escuro=0,congela=0,fugaT=0,fugaDir=1,pegaT=0,pegaO='chifre',pegaDiz='',temMapa=false,pausado=false;
 let traje='cangaceiro',arma='fosforo',matou={};
 const vistos=new Set(),visitadas=new Set(),ouroPego=new Set();
 const abriu=r=>vistos.has('falsa-'+r.id); // a parede de mentira dessa sala já se desfez?
 const bate=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-const maxQ=()=>p.hasTail?9:6;
 /* placas, pinturas, poços e o que está à venda */
 const coisas=[
  {k:'tampa',...em('s',136,256),t:'s'},{k:'tampa',...em('c',232,256),t:'c'},
@@ -14,16 +13,16 @@ const coisas=[
  {k:'placa',...em('f',52),texto:'Banca sem dono: escolha, pague na cumbuca e seja honesto.'},
  {k:'placa',...em('f',616),texto:'Olaria, para baixo. O boi de barro não gosta de visita.'},
  {k:'placa',...em('o',540),texto:'Silêncio na olaria. O boi está secando.'},
- {k:'placa',...em('o',66),texto:'Parede rachada. Quem tem chifre passa na carreira.'},
+ {k:'placa',...em('o',66),texto:'Parede rachada. Só passa caixa de fósforo com chifre na frente.'},
  {k:'placa',...em('l',600),texto:'Santuário, lá no alto. Siga as velas acesas.'},
- {k:'placa',...em('l',136),texto:'Boca da gruta, para a esquerda. A parede é lisa: só sobe quem tem garra.'},
+ {k:'placa',...em('l',136),texto:'Boca da gruta, para a esquerda. A parede é alta: só sobe quem anda nela.'},
  {k:'placa',...em('a',312),texto:'Santuário, para a esquerda e para cima. Cuidado com o espinheiro lá embaixo.'},
- {k:'placa',...em('a',456),texto:'Ninho do carcará, chaminé acima. Só sobe quem tem garra.'},
+ {k:'placa',...em('a',456),texto:'Ninho do carcará, chaminé acima. Só sobe quem anda na parede.'},
  {k:'placa',...em('n',166,192),texto:'Ninho do carcará. Ande olhando para cima.'},
  {k:'placa',...em('n',592,272),texto:'Terreiro, lá embaixo. Pode pular: calango cai de pé.'},
  {k:'placa',...em('g',432),texto:'Salão das pinturas, para a direita. Ande de mansinho: a onça da parede tem sono leve.'},
  {k:'placa',...em('g',252),texto:'Rio escondido, buraco abaixo.'},
- {k:'placa',...em('r',52),texto:'Toca da cascavel, rio abaixo. No limo, garra nenhuma segura.'},
+ {k:'placa',...em('r',52),texto:'Toca da cascavel, rio abaixo. No limo, mão nenhuma segura.'},
  {k:'placa',...em('r',384,224),texto:'Poço fundo no leito do rio. Só desce quem boia.'},
  {k:'placa',...em('t',108,160),texto:'Olhe onde o guizo treme: é de lá que ela vem.'},
  {k:'placa',...em('p',70),texto:'Cacimba, para a direita, do outro lado da onça.'},
@@ -35,7 +34,7 @@ const coisas=[
  {k:'pintura',...em('c',44,208),texto:'“Por isso diz a pintura:\ncalango não corre em vão.\nEle foge, cria cauda\ne volta pro seu sertão.”'},
  {k:'pintura',...em('q',40,256),texto:'“Mão aberta na parede\né de gente que passou:\ndeixou a marca da palma\ne o tempo não apagou.”'},
  {k:'pintura',...em('q',250),texto:'“Quem tem pressa passa reto,\nquem tem calma olha a parede:\npedra rachada tem porta,\npoço tampado tem sede.”'},
- {k:'pintura',...em('p',416),so:()=>emPaz('onca')&&!temPremio(),texto:'“Dormia a onça na pedra,\nde guarda no paredão.\nCalango bateu de frente\ne ganhou mais um tição.”'},
+ {k:'pintura',...em('p',416),so:()=>emPaz('onca')&&!temPremio(),texto:'“Dormia a onça na pedra,\nde guarda no paredão.\nCalango bateu de frente\ne a mosca lhe deu a mão.”'},
  {k:'venda',...em('f',142),o:'picole'},{k:'venda',...em('f',180),o:'espinho'},{k:'venda',...em('f',300),o:'vaqueiro'},{k:'venda',...em('f',340),o:'reisado'},{k:'venda',...em('f',400),o:'brasa'},{k:'venda',...em('f',371),o:'candeeiro'}
 ];
 /* dinheiro: cada moeda vale um tostão. O jogo inteiro, bicho por bicho uma vez só, dá mais ou menos uma vez e meia o que há para comprar;
@@ -44,39 +43,41 @@ const VALE_OURO=1;
 /* a feira: preço em tostões. Arma e roupa compradas podem ser trocadas na própria banca, de graça */
 const VENDAS={
  picole:{nome:'Palito de picolé',preco:150,fala:'pesado: o braço sobe antes, mas dói o dobro',arma:1},
- espinho:{nome:'Espinho de mandacaru',preco:120,fala:'bate bem ligeiro, mas é fininho e esquenta pouco a caixa',arma:1},
+ espinho:{nome:'Espinho de mandacaru',preco:120,fala:'bate bem ligeiro, mas é fininho e dói pouco',arma:1},
  vaqueiro:{nome:'Roupa de vaqueiro',preco:30,fala:'gibão de couro sobre a caixa de fósforo'},
  reisado:{nome:'Roupa de reisado',preco:30,fala:'chapéu de espelho e fita'},
- brasa:{nome:'Tição da feira',preco:80,fala:'mais um palito de vida, para sempre',some:1},
+ brasa:{nome:'Rapadura com mosca',preco:80,fala:'a mosquinha vem junto: mais um ponto de vida, para sempre',some:1},
  candeeiro:{nome:'Candeeiro',preco:35,fala:'alumia onde o breu é fechado',some:1}
 },comprados=new Set();
-/* tesouros: garras no santuário, um tição escondido, e o que cada chefe deixa */
+/* tesouros: a lixa no santuário, uma mosquinha escondida, e o que cada chefe deixa */
 const premios=[
- {id:'garras',...em('a',72,81)},{id:'escondido',...em('q',40,368)},
+ {id:'riscada',...em('a',72,81)},{id:'escondido',...em('q',40,368)},
  {id:'chifre',...em('o',304,256),so:()=>emPaz('boi')},{id:'penas',...em('n',416,262),so:()=>emPaz('rei')},
  {id:'guizo',...em('t',384,240),so:()=>emPaz('cobra')},{id:'ticao',...em('p',416,SALA.p.chao[416]-15),so:()=>emPaz('onca')}
 ],peguei=new Set();
-const maisUm=()=>{p.max++;p.hp=p.max;return` Agora são ${p.max} palitos de vida.`};
+const maisUm=()=>{p.max++;p.hp=p.max;return` Agora são ${p.max} mosquinhas de vida.`};
 const PREMIO={
- garras:()=>{p.garras=true;return'Garras de lagartixa! Encoste numa parede, segure na direção dela e vá pulando: ele escala a mesma parede.'},
- chifre:()=>{p.chifre=true;return'Chifre de barro! Agora a carreira é chifrada: quebra parede rachada e derruba bicho pequeno.'},
+ chifre:()=>{p.chifre=true;return'Chifre de barro! '+(p.gaveta?'Agora, quando ele se fecha na caixa e desliza, é chifrada: quebra parede rachada e derruba quem estiver na frente.':'Ele serve na frente da caixa. Falta aprender a deslizar dentro dela: dizem que a La Ursa, no Beco do Carnaval, sabe como.')},
  penas:()=>{p.penas=true;return'Penas de carcará! No meio do pulo, {aperte pular} outra vez: ele bate as penas e sobe mais.'},
  guizo:()=>{p.guizo=true;return'Guizo da cascavel! Agora, enquanto ele bebe água, o guizo chocalha: bicho pequeno não chega perto.'},
- ticao:()=>'A onça deixou um tição aceso pra você.'+maisUm(),
- escondido:()=>'Um tição escondido atrás da parede!'+maisUm(),
+ ticao:()=>'A onça guardava uma mosquinha entre as patas. Agora é sua.'+maisUm(),
+ escondido:()=>'Uma mosquinha escondida atrás da parede!'+maisUm(),
  cabaca:()=>{p.cabaca=true;return'Cabaça! Amarrada nas costas, ela boia. Agora ele nada: {baixo} mergulha e o pulo sobe.'},
- pisada:()=>{p.pisada=true;return'Pisada de brasa! No ar, segure {baixo} e {aperte faisca}: ele desce feito tição e fura assoalho podre.'},
- labareda:()=>{p.labareda=true;return'Labareda! Segure {cima} e {aperte faisca}: o fogo sobe da cabeça dele e pega quem voa por cima.'},
- sotao:()=>'A coruja largou um tição aceso no sótão.'+maisUm(),
+ busca:()=>{p.busca=true;encheFogos();return'Busca-pé! {Aperte fogo}: ele corre pelo chão e papoca no primeiro bicho. Também acende candeia. São três, e a rede enche de novo.'},
+ rojao:()=>{p.rojao=true;encheFogos();return'Rojão! Segure {cima} e {aperte fogo}: ele sobe e papoca perto de quem voa. São dois, e a rede enche de novo.'},
+ bomba:()=>{p.bomba=true;encheFogos();return'Bombinha! Segure {baixo} e {aperte fogo}: ela fica no chão, papoca e abre buraco em assoalho podre. São duas, e a rede enche de novo.'},
+ gaveta:()=>{p.gaveta=true;return'A La Ursa ensinou o passo: {aperte fechar} e ele se fecha na caixa e desliza. Passa em fresta baixa, e golpe não pega nele lá dentro.'+(p.chifre?' Com o chifre na frente, ainda quebra parede rachada.':'')},
+ cola:()=>{p.cola=true;p.fol=folegoTodo();return'Bibiana mostrou de novo como é que calango anda: encoste na pedra e segure {cima}. Ele gruda e sobe. Pulando com {cima}, ele gruda no teto.'},
+ sotao:()=>'No sótão, uma mosquinha rondava o lampião.'+maisUm(),
  riscada:()=>{p.riscada=true;return'Riscada longa! Segure o golpe até o palito chiar e solte: ele corta tudo o que estiver na frente.'},
  carranca1:()=>'A carranca do Coronel! Uma das três caras de pau que fecham o Olho d’Água.',
  carranca2:()=>'A carranca da Fulozinha! Uma das três caras de pau que fecham o Olho d’Água.',
  carranca3:()=>'A carranca do Mestre Mamulengo! Uma das três caras de pau que fecham o Olho d’Água.',
- renda:()=>{espacos++;return'Renda de bilro! Com ela cabe mais um rótulo na caixa: agora são '+espacos+' espaços.'},
- olho:()=>'O olho do Boitatá, ainda quente.'+maisUm(),
- lasca:()=>{const n=quantos('lasca');if(n%4===0){return'Quarta lasca! Juntas, elas viram um tição.'+maisUm()}return`Lasca de tição: ${n%4} de 4. Com quatro ele ganha mais um palito de vida.`},
+ renda:()=>{abreCanto('costas');return'Renda de bilro! Forradas com ela, as costas da caixa também aceitam rótulo grande.'},
+ olho:()=>'O olho do Boitatá, ainda quente. A mosquinha gostou do calor.'+maisUm(),
+ lasca:()=>{const n=quantos('lasca');if(n%4===0){return'Quarta lasca de rapadura! Com o doce inteiro, chega mais uma mosquinha.'+maisUm()}return`Lasca de rapadura: ${n%4} de 4. Com quatro, vem mais uma mosquinha morar na caixa.`},
  amolar:()=>{const n=quantos('amolar');return`Pedra de amolar (${n} de 4). Mestra Ferrugem, na olaria, sabe o que fazer com ela.`},
- rotulo:q=>{const k=q.id.slice(4);achados.add(k);return`Rótulo “${ROTULOS[k].nome}”: ${ROTULOS[k].diz} Deite numa rede para colar na caixa.`}
+ rotulo:q=>{const k=q.id.slice(4),r=ROTULOS[k];achados.add(k);return`Rótulo “${r.nome}”: ${r.diz} Deite numa rede para colar na caixa.`+(r.grande?' É dos grandes: só cabe na frente ou nas costas.':'')}
 };
 const temPremio=(id='ticao')=>{const q=premios.find(q=>q.id===id);return!peguei.has(id)&&cur.id===q.sala&&(!q.so||q.so())};
 /* onde ficam as moedas: sala, x, y; as do espinheiro vêm abertas em arco, mostrando o caminho do pulo */
@@ -102,8 +103,8 @@ function mover(e,grav,max){
  else if(e.vx<0){const tx=Math.floor(e.x/T);for(let ty=t0;ty<=t1;ty++)if(firme(tx,ty)){e.x=(tx+1)*T;e.vx=0;e.wall=-1;break}}
  // faltou só um tiquinho para alcançar a beirada: ele se apoia na quina e sobe
  if(e.wall&&e===p&&!antes&&e.vy>-3.6&&p.knock<=0&&quina(e,e.wall))e.vx=vx0;
- // no chão, degrau que mal se vê não é parede: o pé passa por cima. Na carreira pelo ar, um raspão de cabeça também não trava
- else if(e.wall&&e===p&&(antes?e.vy>=0&&degrau(e,e.wall):p.dashT>0&&raspao(e,e.wall)))e.vx=vx0;
+ // no chão, degrau que mal se vê não é parede: o pé passa por cima. Deslizando na caixa pelo ar, um raspão também não trava
+ else if(e.wall&&e===p&&(antes?e.vy>=0&&degrau(e,e.wall):p.caixa&&p.cV>0&&raspao(e,e.wall)))e.vx=vx0;
  const pb=e.y+e.h;e.y+=e.vy;e.onGround=false;e.plat=false;if(e===p)e.balsa=null;
  const l=Math.floor(e.x/T),r=Math.floor((e.x+e.w-.01)/T);
  if(e.vy>=0){
@@ -120,13 +121,19 @@ function mover(e,grav,max){
   if(a&&!b&&!m&&sa<=4&&e===p)e.x+=sa;else if(b&&!a&&!m&&sb<=4&&e===p)e.x-=sb;
   else if(a||b||m){e.y=(ty+1)*T;e.vy=0}
  }
- if(e===p&&e.vy>=0&&!e.onGround&&!(e.desce>0))for(const b of cur.jangadas||[])if(e.x+e.w>b.x&&e.x<b.x+b.w&&pb<=b.py+3&&e.y+e.h>=b.y-.5){e.y=b.y-e.h;e.vy=0;e.onGround=e.plat=true;e.balsa=b;break}
+ if(e===p&&e.vy>=0&&!e.onGround&&!(e.desce>0))for(const b of cur.jangadas||[])if(e.x+e.w>b.x&&e.x<b.x+b.w&&pb<=b.py+3&&e.y+e.h>=b.y-.5&&cabe(e.x,b.y-e.h,e.w,e.h)){e.y=b.y-e.h;e.vy=0;e.onGround=e.plat=true;e.balsa=b;break}
  const yg=chaoEm(e.x+e.w/2,e.y+e.h/2),pe=e.y+e.h;
- if(pe>yg-.01){if(e.vy>=0){e.vy=0;e.onGround=true;e.plat=false}e.y=yg-e.h}
+ if(pe>yg-.01&&!(e===p&&pe-yg>6&&barranco(e,yg,pe))){if(e.vy>=0){e.vy=0;e.onGround=true;e.plat=false}e.y=yg-e.h}
  else if(antes&&!e.onGround&&e.vy>=0&&yg-pe<=6){
-  // a carreira não tem peso: a pedra embaixo do pé segura antes da terra, senão ele escorregava para dentro dela e travava
+  // quem desliza passa ligeiro pela beirada: a pedra embaixo do pé segura antes da terra, senão ele escorregava para dentro dela e travava
   const ty=Math.floor((pe+.6)/T);let y=yg;if(ty*T<yg)for(let tx=l;tx<=r;tx++)if(firme(tx,ty))y=ty*T;
   e.y=y-e.h;e.vy=0;e.onGround=true}
+}
+/* barranco de terra com pedra em cima é parede: sem isso, quem encostasse nele por baixo subia para dentro da pedra */
+function barranco(e,yg,pe){
+ let tem=false;for(let ty=Math.floor((yg-e.h)/T);ty<=Math.floor((yg-.01)/T);ty++)for(let tx=Math.floor(e.x/T);tx<=Math.floor((e.x+e.w-.01)/T);tx++)if(firme(tx,ty))tem=true;
+ if(tem)for(let k=1;k<=24;k++)for(const s of[-1,1])if(chaoEm(e.x+e.w/2+s*k,pe-e.h/2)>=pe-.01){e.x+=s*k;e.vx=0;e.wall=-s;return true}
+ return false;
 }
 /* a beirada está quase na altura do pé, com lugar livre em cima? */
 function quina(e,d){const tx=Math.floor((d>0?e.x+e.w+1:e.x-1)/T),pe=e.y+e.h,ty=Math.floor((pe-.01)/T),y=ty*T;if(pe-y>11||!firme(tx,ty)||bloco(tx,ty)==='~')return false;for(const j of[1,2])if(bloco(tx,ty-j)!=='.')return false;e.y=y-e.h-.01;e.x+=d*2.5;e.vy=Math.min(0,e.vy);e.quina=10;return true}
@@ -137,10 +144,10 @@ function naParede(e,dir){
  for(let ty=Math.floor((e.y+2)/T);ty<=Math.floor((e.y+e.h-3)/T);ty++)if(bloco(tx,ty)==='#')return temLimo(tx,ty)?'limo':'pedra';return'';
 }
 /* a chifrada: parede de barro rachada logo à frente vira caco */
-const RACHADA='Parede rachada! Ainda não dá para passar: falta alguma coisa dura na cabeça para quebrar isso na carreira.';
+const RACHADA='Parede rachada! Ainda não dá para passar: falta alguma coisa dura na frente da caixa para quebrar isso.';
 function rompe(){
  const tx=Math.floor((p.face>0?p.x+p.w+7:p.x-7)/T);
- for(let ty=Math.floor((p.y+3)/T);ty<=Math.floor((p.y+p.h-4)/T);ty++){
+ for(let ty=Math.floor((p.y+1)/T);ty<=Math.floor((p.y+p.h-2)/T);ty++){
   const o=obsEm(cur,tx-cur.x,ty-cur.y),q=o&&o.k==='B'&&o.id;if(!q||quebradas.has(q))continue;
   if(!p.chifre){umaVez('rachada',RACHADA);return}
   quebradas.add(q);tremor=12;congela=5;for(let i=0;i<4;i++){poeira(tx*T+8,(ty-1+i)*T,5,p.face);cacos(tx*T+8,(ty-2+i)*T+8,9,3)}
@@ -152,7 +159,8 @@ function espinheiro(b){
  return false;
 }
 
-function novoCalango(){const r=redes[cp];return{x:r.x+18,y:r.y-20,w:10,h:20,vx:0,vy:0,face:1,onGround:true,hp:5,max:5,q:0,inv:0,knock:0,atk:0,golpeDir:'s',golpeB:false,cd:0,coyote:0,buf:0,dashT:0,dashOk:true,wallDir:0,wallT:0,wallLock:0,impT:0,goles:0,goleT:0,bufG:0,semGoleT:0,novas:0,novaT:0,gotaT:0,segurou:0,noCut:false,hasTail:true,garras:false,money:0,t:0,safe:{x:r.x+18,y:r.y-20},rest:false,hit:new Set(),desce:0,fase:0,pouso:0,olha:0,liso:false,chifre:false,penas:false,guizo:false,puloAr:false,bateu:0,cabaca:false,candeeiro:false,faisca:false,pisada:false,labareda:false,riscada:false,afio:0,certos:0,aceso:0,carga:0,bufA:0,bufD:0,nada:false,afoga:0,pisa:0,estoca:0,magiaT:0,magiaK:'',quina:0,balsa:null,frente:0}}
+function novoCalango(){const r=redes[cp];return{x:r.x+18,y:r.y-20,w:10,h:20,vx:0,vy:0,face:1,onGround:true,hp:5,max:5,inv:0,knock:0,atk:0,golpeDir:'s',golpeB:false,cd:0,coyote:0,buf:0,dashOk:true,wallLock:0,impT:0,goles:0,goleT:0,bufG:0,semGoleT:0,novas:0,novaT:0,gotaT:0,segurou:0,noCut:false,hasTail:true,money:0,t:0,safe:{x:r.x+18,y:r.y-20},rest:false,hit:new Set(),desce:0,fase:0,pouso:0,olha:0,puloAr:false,bateu:0,busca:false,gaveta:false,chifre:false,cola:false,cabaca:false,rojao:false,bomba:false,penas:false,guizo:false,candeeiro:false,riscada:false,afio:0,certos:0,aceso:0,carga:0,bufA:0,bufD:0,nada:false,afoga:0,estoca:0,magiaT:0,magiaK:'',quina:0,balsa:null,frente:0,
+ gr:'',sent:1,travaD:0,travaT:0,fol:FOLEGO,solto:0,larga:0,faseC:0,andaC:0,sem:0,caixa:0,cT:0,cV:0,cTin:0,esperaC:0,graca:0,fogos:{b:0,r:0,m:0},semFogo:'',semFogoT:0,maisFogo:'',maisFogoT:0,dorme:0,bocaFoi:0}}
 /* cada região tem bicho mais duro que a anterior; em troca, ele larga mais tostões */
 const DUREZA={vila:1,serra:1.1,gruta:1.3,furna:1.5,caatinga:1.6,acude:2,brejo:2.1,engenho:2.5,olho:3};
 /* quem já caiu continua caído até ele deitar na rede. Chave: o lugar do bicho em ondeBichos (os pedaços de rabo solto usam o lugar e um número) */
@@ -167,16 +175,17 @@ function poeBichos(){
 function listaOuro(){const o=[];ouroOnde.forEach(([id,x,y,abre=9,arco=2],i)=>{for(let k=0;k<3;k++){const n=i+'-'+k;if(!ouroPego.has(n))o.push({id:n,...em(id,x+(k-1)*abre-3,y-3-(k===1?arco:0)),w:6,h:6})}});return o}
 
 function machuca(sx){
- p.hp--;aguenta();p.inv=tem('couro')?105:70;p.knock=14;p.rest=false;p.goleT=0;p.dashT=0;p.atk=0;p.pisa=0;p.carga=0;p.certos=0;p.aceso=0;p.estoca=0;congela=6;som('dano');quebraPote();
+ zeraPose();fogeMosca();p.certos=0;p.aceso=0;p.hp--;aguenta();p.inv=tem('couro')?105:70;p.knock=14;p.rest=false;p.goleT=0;p.atk=0;p.carga=0;p.estoca=0;congela=6;som('dano');quebraPote();falhaPromessa('pancada');
  if(tem('mandacaru'))estouro(p.x+5,p.y+10,44,1.5,'#d8483a');
  if(lutando())fera.def.feriu?.(fera);
  p.vx=(p.x+p.w/2<sx?-1:1)*3.2;p.vy=-3.8;tremor=8;faisca(p.x+p.w/2,p.y+8,10,['#ff5a4a','#ffd2a0','#fff1d8'],2.6);
  if(p.hp<=0)folia?perdeFolia():foge(sx,false);
 }
 function espetou(){
- p.pisa=0;p.certos=0;p.aceso=0;p.estoca=0;if(p.inv<=0){som('dano');quebraPote();p.hp--;aguenta();p.goleT=0;tremor=8;faisca(p.x+p.w/2,p.y+8,10,['#ff5a4a','#ffd2a0'],2.4)}
+ zeraPose();p.certos=0;p.aceso=0;p.estoca=0;if(p.inv<=0){som('dano');quebraPote();falhaPromessa('pancada');fogeMosca();p.hp--;aguenta();p.goleT=0;tremor=8;faisca(p.x+p.w/2,p.y+8,10,['#ff5a4a','#ffd2a0'],2.4)}
  if(p.hp<=0)return foge(p.x,true);
- p.x=p.safe.x;p.y=p.safe.y;p.vx=p.vy=0;p.dashT=0;p.atk=0;p.inv=Math.max(p.inv,50);escuro=.8;
+ p.x=p.safe.x;p.y=p.safe.y;p.vx=p.vy=0;p.atk=0;p.inv=Math.max(p.inv,50);escuro=.8;
+ if(p.cola&&!CEU_ABERTO.has(cur.clima))umaVez('teto','Espinho no chão e pedra em cima? Pule segurando {cima}: ele gruda no teto e passa por cima.');
 }
 /* se largar a cauda daqui, ela cai no espinheiro? */
 function caiNoEspinho(x,y){for(let j=Math.floor(y/T);j<Math.floor(y/T)+14;j++){const c=bloco(Math.floor(x/T),j);if(c==='^')return true;if(c==='#'||c==='='||c==='T'||chaoEm(x,j*T+8)<(j+1)*T)return false}return false}
@@ -187,29 +196,30 @@ function noEspinheiro(){
 }
 /* perdeu: ele não morre. Larga a cauda com os tostões e corre */
 function foge(sx,noEspinho){
- let m='';const daFera=fogeDaFera();
+ zeraPose();falhaPromessa('fuga');let m='';const daFera=fogeDaFera();
  if(cauda)m=cauda.money>0?`A cauda antiga sumiu com ${cauda.money} tostões, perdidos pra sempre. `:'A cauda antiga sumiu. ';
  if(noEspinho){p.x=p.safe.x;p.y=p.safe.y;p.vx=p.vy=0}
  const longe=!noEspinho&&[-4,5,14].some(d=>caiNoEspinho(p.x+d,p.y+10)),c0=longe?p.safe:p;
  // encostado na parede, a cauda cai do lado de fora da pedra
  const ty=Math.floor((c0.y+15)/T);let tx=c0.x-2;if(firme(Math.floor(tx/T),ty))tx=(Math.floor(tx/T)+1)*T;else if(firme(Math.floor((tx+14)/T),ty))tx=Math.floor((tx+14)/T)*T-14.1;
- const fica=tem('rabo')?p.money>>1:0;p.money-=fica;som('foge');
- cauda={x:tx,y:c0.y+14,w:14,h:4,vx:0,vy:-2.5,money:p.money,t:0,onGround:false};
- msg(m+(p.money?`O calango fugiu e largou a cauda com ${p.money} tostões.`:'O calango fugiu e largou a cauda.'),300);
+ // quem foge devendo continua devendo, a não ser que o par Fiado com Rabo Preso esteja colado
+ const deve=Math.min(0,p.money),vai=Math.max(0,p.money),fica=tem('rabo')?vai>>1:0,larga=vai-fica;som('foge');
+ cauda={x:tx,y:c0.y+14,w:14,h:4,vx:0,vy:-2.5,money:larga,t:0,onGround:false};
+ msg(m+(larga?`O calango fugiu e largou a cauda com ${larga} tostões.`:deve&&par('calote')?'O calango fugiu, largou a cauda e a dívida ficou com ela.':'O calango fugiu e largou a cauda.'),300);
  faisca(p.x+p.w/2,p.y+14,18,['#28b4c8','#ffd2a0','#ff7b5a'],2.6);
- p.money=fica;p.hasTail=false;p.hp=0;p.atk=0;p.goleT=0;p.dashT=0;p.q=Math.min(p.q,6);p.knock=0;p.inv=0;
+ p.money=deve?(par('calote')?0:deve):fica;p.hasTail=false;p.hp=0;p.atk=0;p.goleT=0;p.knock=0;p.inv=0;
  estado='foge';fugaT=0;fugaDir=daFera?daFera:noEspinho?-p.face:(p.x+p.w/2<sx?-1:1);
 }
 function volta(){
  const r=redes[cp];derrotados.clear();
- Object.assign(p,{x:r.x+18,y:r.y-20,vx:0,vy:0,hp:p.max,inv:60,knock:0,atk:0,rest:false,face:1,dashT:0,onGround:true,safe:{x:r.x+18,y:r.y-20}});encheQuartinha();
+ Object.assign(p,{x:r.x+18,y:r.y-20,vx:0,vy:0,hp:p.max,inv:60,knock:0,atk:0,rest:false,face:1,onGround:true,safe:{x:r.x+18,y:r.y-20}});encheQuartinha();encheFogos();
  estado='jogo';entraSala(SALA[r.sala],true);escuro=1;devolveCauda();
 }
 function entraSala(r,quieto){
  const mapaNovo=!salas.some(o=>o.regiao===r.regiao&&visitadas.has(o.id));
- cur=r;poeBichos();moedas=[];tralhas=[];tiros=[];p.balsa=null;p.pisa=0;p.nada=false;for(const o of r.soltas)o.t=o.fora=0;for(const v of r.veus)v.some=abriu(r)?1:0;portaFechada=false;portaT=0;fera=null;if(CHEFE_DA[r.id]&&!(r.id==='w6'&&feitos.has('final2'))&&!(r.id==='g4'&&voltouAPe('tucum')))novaFera();if(r.id==='w6'&&feitos.has('cantiga')&&!feitos.has('final2'))fixas.add('w7');if(sapoFica&&sapoFica!==r.regiao)sapoFica='';if(sapoFica&&!(SAPO[sapoFica][0]===r.id))sapoFica='';visitadas.has(r.id)||(quieto?0:letreiro(r.nome,mapaNovo?REGIOES[r.regiao].nome:''));visitadas.add(r.id);
+ cur=r;poeBichos();moedas=[];tralhas=[];tiros=[];limpaPoderes();p.balsa=null;p.nada=false;for(const o of r.soltas)o.t=o.fora=0;for(const v of r.veus)v.some=abriu(r)?1:0;portaFechada=false;portaT=0;fera=null;if(CHEFE_DA[r.id]&&!(r.id==='w6'&&feitos.has('final2'))&&!(r.id==='g4'&&voltouAPe('tucum')))novaFera();if(r.id==='w6'&&feitos.has('cantiga')&&!feitos.has('final2'))fixas.add('w7');if(sapoFica&&sapoFica!==r.regiao)sapoFica='';if(sapoFica&&!(SAPO[sapoFica][0]===r.id))sapoFica='';visitadas.has(r.id)||(quieto?0:letreiro(r.nome,mapaNovo?REGIOES[r.regiao].nome:''));visitadas.add(r.id);
  if(!quieto)escuro=Math.max(escuro,.7);
- precisa(r.id);segue(1);trocaClima(r.clima);preparaSala(r.id);entraLendas(r);
+ precisa(r.id);segue(1);trocaClima(r.clima);preparaSala(r.id);entraLendas(r);andaPromessaDeSala(r);
 }
 
 function perto(){
@@ -218,10 +228,12 @@ function perto(){
  if(i>=0)return{k:'rede',i};if(noColo()&&Math.abs(fera.x+fera.w/2-c)<46)return PORTA_CAUDAL;
  return coisas.find(t=>(t.perto&&(t.x=t.perto()??t.x),Math.abs(t.x-c)<(t.k==='venda'?17:t.quem==='barrica'||t.quem==='moca'?38:22))&&Math.abs(t.y-f)<8&&t.sala===cur.id&&!(t.k==='tampa'&&tampas[t.t].aberta)&&!(VENDAS[t.o]?.some&&comprados.has(t.o))&&!(t.k==='alav'&&quebradas.has(t.nome))&&!(t.so&&!t.so()))||null;
 }
+/* o que a rede encheu */
+const encheu=()=>{const l=['vida',temQuartinha()&&'quartinha',temFogo()&&'fogos'].filter(Boolean);return l.length===1?'Vida cheia':l.length===2?`Vida e ${l[1]} chei${l[1]==='fogos'?'os':'as'}`:'Vida, quartinha e fogos cheios'};
 function interage(){
  const t=perto();if(!t)return;
  if(t.faz)return t.faz(t);
- if(t.k==='rede'){const r=redes[t.i];p.rest=true;p.hp=p.max;encheQuartinha();p.vx=0;p.x=r.x-p.w/2;p.face=1;cp=t.i;derrotados.clear();const veio=trazDonos();poeBichos();if(leva)msg(`Deitou com o pote do lado. ${temQuartinha()?'Vida e quartinha cheias':'Vida cheia'}, e os bichos voltaram.`+(veio&&' '+veio));else{const n=riscaMapa();msg(`Deitou na rede. ${temQuartinha()?'Vida e quartinha cheias':'Vida cheia'}, e os bichos voltaram.`+(veio?' '+veio:n>1?` ${n} lugares novos riscados no mapa.`:n?' Um lugar novo riscado no mapa.':''),veio?460:undefined)}if(achados.size)umaVez('caixa','Deitado, dá para trocar os rótulos da caixa: {aperte caixa}.');som('rede')}
+ if(t.k==='rede'){const r=redes[t.i];p.rest=true;p.hp=p.max;encheQuartinha();encheFogos();falhaPromessa('rede');p.vx=0;p.x=r.x-p.w/2;p.face=1;cp=t.i;derrotados.clear();const veio=trazDonos();poeBichos();if(leva)msg(`Deitou com o pote do lado. ${encheu()}, e os bichos voltaram.`+(veio&&' '+veio));else{const n=riscaMapa();msg(`Deitou na rede. ${encheu()}, e os bichos voltaram.`+(veio?' '+veio:n>1?` ${n} lugares novos riscados no mapa.`:n?' Um lugar novo riscado no mapa.':''),veio?460:undefined)}if(achados.size)umaVez('caixa','Deitado, dá para trocar os rótulos da caixa: {aperte caixa}.');som('rede')}
  else if(t.k==='pintura')conversa('Pintura na pedra',[t.texto],'pintura');
  else if(t.k==='venda')compra(t.o);
  else if(t.k==='tampa')msg('Não abre deste lado. A tampa só levanta por baixo.');
@@ -231,17 +243,17 @@ function interage(){
 function compra(o){
  const v=VENDAS[o];let m='';
  if(!comprados.has(o)){
-  if(p.money<v.preco){msg(`${v.nome}: ${v.fala}. Custa ${v.preco} tostões, faltam ${v.preco-p.money}.`,340);return}
-  p.money-=v.preco;comprados.add(o);faisca(p.x+p.w/2,p.y+4,14,['#ffc93c','#fff2b0'],2);
+  const n=praEle(v.preco);if(!podePagar(n)){msg(`${v.nome}: ${v.fala}. Custa ${n} tostões, faltam ${quantoFalta(n)}.`,340);return}
+  p.money-=n;comprados.add(o);faisca(p.x+p.w/2,p.y+4,14,['#ffc93c','#fff2b0'],2);
   som('moeda');if(o==='brasa'){msg('Pago na cumbuca.'+maisUm(),340);return}if(o==='candeeiro'){p.candeeiro=true;msg('Pago na cumbuca. Candeeiro aceso: no breu, ele mostra o caminho.',340);return}m='Pago na cumbuca. ';
  }
  if(v.arma){arma=arma===o?'fosforo':o;msg(m+(arma===o?`${v.nome} na mão: ${v.fala}.`:'Palito de fósforo de volta na mão.'),320)}
  else{traje=traje===o?'cangaceiro':o;msg(m+(traje===o?`${v.nome} no corpo: ${v.fala}.`:'Roupa de cangaceiro de volta.'),320)}
 }
 const AFIO=[1,1.4,1.8,2.2,2.6];
-const forca=()=>ARMAS[arma],custo=()=>tem('estopa')?2:3;
+const forca=()=>ARMAS[arma];
 /* quanto dói o golpe: arma, fio do palito, fogo aceso e rótulos colados na caixa */
-const danoGolpe=()=>forca().dano*AFIO[p.afio]*(p.aceso>0?1.5:1)*(tem('bode')?1.3:1)*(tem('corisco')&&p.hp===1?1.75:1)*(p.golpeDir==='r'?2.5:1);
+const danoGolpe=()=>forca().dano*AFIO[p.afio]*(p.aceso>0?1.5:1)*(tem('bode')?1.3:1)*(tem('corisco')&&p.hp===1?1.75:1)*(dons.has('pedra')?1.2:1)*(p.golpeDir==='r'?2.5:1);
 const durGolpe=()=>({fosforo:14,picole:20,espinho:11})[arma];
 /* ===== onde o golpe vale =====
    exatamente onde o risco aparece (riscoVivo, em 14-efeitos.js, desenha com estes mesmos números): uma meia-lua que sai de (ox,oy)
@@ -261,34 +273,22 @@ function pega(g,b){
  const x=trava(g.ox,Math.max(b.x,g.x),Math.min(b.x+b.w,g.x+g.w)),y=trava(g.oy,Math.max(b.y,g.y),Math.min(b.y+b.h,g.y+g.h));
  return((x-g.ox)/g.rx)**2+((y-g.oy)/g.ry)**2<=1;
 }
-function quica(){p.vy=tem('grilo')?-7.8:-6.8;p.noCut=true;p.dashOk=true;p.puloAr=true;p.atk=Math.min(p.atk,durGolpe()/2-1|0);tremor=Math.max(tremor,2)}
-function esquenta(k=1){p.q=Math.min(maxQ(),p.q+forca().q*k*(tem('dormida')?1.6:1))}
-
-/* ===== o botão de fogo ===== faísca para a frente · com ↑: labareda · no ar, com ↓: pisada de brasa.
-   No ar não se bebe água: ali o botão de beber, com ↑ ou ↓, também solta fogo */
-function botaoFogo(){
- const noAr=!p.onGround&&!p.rest,sobe=teclas.u&&p.labareda,desce=teclas.dn&&noAr&&p.pisada;
- if(toques.f||toques.h&&noAr&&(sobe||desce))magia(sobe?'u':desce?'d':'s');
-}
+function quica(){if(p.gr)return;p.vy=tem('grilo')?-7.8:-6.8;p.noCut=true;p.dashOk=true;p.puloAr=true;p.atk=Math.min(p.atk,durGolpe()/2-1|0);tremor=Math.max(tremor,2)}
 function andaCalango(){
- p.t++;for(const k of['inv','desce','pouso','estoca','magiaT','bateu','quina'])if(p[k]>0)p[k]--;
+ p.t++;for(const k of['inv','desce','pouso','estoca','magiaT','bateu','quina','esperaC','cTin','solto'])if(p[k]>0)p[k]--;
  if(p.aceso>0&&--p.aceso===0)p.certos=0;
- if(p.rest){if(teclas.l||teclas.r||toques.j||toques.a||toques.dash)p.rest=false;else return}
- const dir=(teclas.r?1:0)-(teclas.l?1:0),caindo=p.vy,agua=fundaEm(p);
+ if(p.rest){if(teclas.l||teclas.r||toques.j||toques.a||toques.dash){p.rest=false;if(tem('cochilo'))acendePalito()}else{andaPoderes();return}}
+ const dir=semVolta((teclas.r?1:0)-(teclas.l?1:0)),caindo=p.vy,agua=fundaEm(p),eraChao=p.onGround;
  // botão apertado um tiquinho antes da hora também vale
  if(toques.a)p.bufA=8;else if(p.bufA>0)p.bufA--;
  if(toques.dash)p.bufD=7;else if(p.bufD>0)p.bufD--;
- botaoFogo();andaGole();
+ botaoFogos();andaGole();andaPoderes();
  const curando=p.goleT>0;
- // carreira
- if(p.bufD>0&&p.dashOk&&p.dashT<=0&&!curando&&!p.pisa&&p.knock<=6){p.bufD=0;p.dashT=12;p.dashOk=false;p.atk=0;p.hit.clear();if(p.liso)p.face=-p.wallDir;else if(dir)p.face=dir;p.liso=false;som('carreira');poeira(p.x+p.w/2,p.y+p.h,6,-p.face)}
- if(p.pisa>0)andaPisada();
- else if(p.dashT>0){
-  p.dashT--;p.vx=p.face*6.2;p.vy=0;rompe();
-  mover(p,0,0);if(tem('arrasta')&&p.t%3===0)estouro(p.x+5,p.y+14,15,.5,'#ff8a2a',1);
-  if(p.bufA>0&&p.dashT<9){p.dashT=0;p.estoca=9;p.cd=0} // golpe no meio da carreira: estocada
-  if(p.dashT===0)p.vx=p.face*(p.estoca?5:2.4);
- }else{
+ // dentro da caixa: fecha e desliza
+ if(p.bufD>0&&p.gaveta&&!p.caixa&&p.dashOk&&p.esperaC<=0&&p.knock<=6&&!curando&&!p.nada)fechaCaixa(dir);
+ if(p.gr)andaColado(dir);
+ else if(p.caixa)andaCaixa(dir);
+ else{
   const passo_=2.4*(tem('prea')?1.18:1)*(agua?.86:1);
   if(p.knock>0){p.knock--;p.vx*=.9}
   else if(p.estoca>0)p.vx*=.93;
@@ -301,15 +301,10 @@ function andaCalango(){
   if(toques.j)p.buf=8;else if(p.buf>0)p.buf--;
   p.coyote=p.onGround?6:p.coyote-1;
   if(p.onGround)p.puloAr=true;
-  const pega=!p.onGround&&dir!==0?naParede(p,dir):'',toca=pega==='pedra';p.liso=toca&&p.garras&&p.vy>-2;
-  if(pega==='limo'&&p.garras)umaVez('limo',p.penas?'Limo molhado: a garra escorrega. Pule e, no ar, pule de novo.':'Limo molhado: a garra escorrega. Só passa quem pula mais alto.');
-  if(toca&&!p.garras&&cur.id==='l'&&p.x<SALA.l.x*T+64)umaVez('lisa','Parede lisa demais pra subir. Dizem que no alto do Lajedo tem umas garras de lagartixa.');
-  if(toca&&p.garras){p.wallDir=dir;p.wallT=8;p.dashOk=true;p.puloAr=true;if(p.vy>0&&p.t%5===0)poeira(dir>0?p.x+p.w:p.x,p.y+6,1,0)}
-  else if(p.wallT>0)p.wallT--;
+  if(dir&&(!p.onGround||teclas.u)){const pega=naParede(p,dir);
+   if(pega==='limo'&&p.cola)umaVez('limo',p.penas?'Limo molhado: a mão escorrega. Pule e, no ar, pule de novo.':'Limo molhado: a mão escorrega. Só passa quem pula mais alto.');
+   if(pega==='pedra'&&!p.cola&&cur.id==='l'&&p.x<SALA.l.x*T+64)umaVez('lisa','Parede alta demais para pular. Calango anda em parede, mas este esqueceu como se faz.')}
   if(p.buf>0&&p.coyote>0&&!curando){p.vy=-7.6;p.buf=0;p.coyote=0;p.noCut=false;som('pulo');poeira(p.x+p.w/2,p.y+p.h,5,0)}
-  // pulo na parede: um empurrãozinho para fora e um impulso que não se corta no começo.
-  // Quem continua segurando para o lado da parede volta a grudar mais alto, e sobe pulando na mesma parede
-  else if(p.buf>0&&p.wallT>0&&!p.onGround){p.vy=-7.2;p.vx=-p.wallDir*2.6;p.wallLock=6;p.impT=8;p.face=dir===p.wallDir?dir:-p.wallDir;p.buf=0;p.wallT=0;p.noCut=false;p.liso=false;som('pulo');poeira(p.wallDir>0?p.x+p.w:p.x,p.y+12,4,-p.wallDir)}
   // penas de carcará: um segundo pulo, já no ar
   else if(toques.j&&p.penas&&p.puloAr&&!p.onGround&&p.coyote<=0&&p.knock<=0){p.vy=-6.9;p.puloAr=false;p.buf=0;p.noCut=false;p.bateu=14;som('asa');plumas(p.x+p.w/2,p.y+p.h-4,7,1.3)}
   if(p.impT>0)p.impT--;
@@ -319,29 +314,30 @@ function andaCalango(){
   if(ar){p.vy=mistura(p.vy,-ar[4],.15);p.noCut=true;p.puloAr=true;p.dashOk=true}
   // no alto do pulo ele flutua um instante: dá tempo de mirar o golpe
   mover(p,ar?0:Math.abs(p.vy)<1.1&&teclas.j?.33:.45,7.5);
-  if(toca&&p.garras&&p.vy>1)p.vy=1;
-  pisos();
+  tentaGrudar(dir,eraChao);pisos();
   // a correnteza leva devagar quem está com o pé na água rasa
   const ag=rasaEm(p);p.molhado=!!ag;
   if(ag){if(ag.flui&&!firme(Math.floor((p.x+p.w+ag.flui)/T),Math.floor((p.y+p.h-3)/T)))p.x+=ag.flui;if(Math.abs(p.vx)>.8&&p.t%7===0||noAr&&p.onGround)respinga(p.x+5,cur.y*T+ag.y,noAr?7:2)}
   if(noAr&&p.onGround&&caindo>2){p.pouso=7;if(caindo>5)som('pouso');poeira(p.x+p.w/2,p.y+p.h,Math.min(9,2+caindo|0),0)}
   }
  }
- if(p.onGround){p.dashOk=true;p.liso=false;const f=p.fase;p.fase+=Math.abs(p.vx)*.21;if(Math.abs(p.vx)>1.6&&Math.floor(f/Math.PI)!==Math.floor(p.fase/Math.PI)){poeira(p.x+p.w/2-p.face*3,p.y+p.h,1,-p.face*.5);som('passo')}}
+ if(p.onGround&&!p.caixa){p.dashOk=true;const f=p.fase;p.fase+=Math.abs(p.vx)*.21;if(Math.abs(p.vx)>1.6&&Math.floor(f/Math.PI)!==Math.floor(p.fase/Math.PI)){poeira(p.x+p.w/2-p.face*3,p.y+p.h,1,-p.face*.5);som('passo')}}
  p.olha=teclas.dn&&p.onGround&&Math.abs(p.vx)<.2?Math.min(50,p.olha+1):Math.max(0,p.olha-4);
- golpeia(curando);
- if(toques.u&&!toques.a&&(p.onGround||p.nada&&perto())&&p.atk<=0)interage();
+ if(!p.caixa)golpeia(curando);
+ if(toques.u&&!toques.a&&!p.gr&&!p.caixa&&(p.onGround||p.nada&&perto())&&p.atk<=0)interage();
  apanhaPremio();
  // a tampa de um poço levanta quando ele empurra por baixo
  for(const q of[tampas.s,tampas.c])if(!q.aberta&&p.vy<0&&p.y<q.y+6&&p.y+p.h>q.y&&Math.abs(p.x+p.w/2-q.x)<24){q.aberta=true;q.t=1;tremor=7;som('tampa');poeira(p.x+p.w/2,q.y,12,0);msg(q.sala==='s'?'A tampa levantou! Agora a cacimba é um atalho para o Terreiro.':'A tampa levantou! A toca da cascavel agora dá direto na cacimba.',320)}
  if(p.onGround&&!p.plat&&!fundaEm(p)){ // o fundo da água nunca é lugar seguro
   const r=Math.floor((p.y+p.h+1)/T);let ok=true;for(let tx=Math.floor((p.x-12)/T);tx<=Math.floor((p.x+p.w+12)/T);tx++)if(bloco(tx,r-1)==='^'||bloco(tx,r)==='^'||bloco(tx,r)==='T')ok=false;
-  if(ok&&!rasaEm(p)&&!perigoAqui(p))p.safe={x:p.x,y:p.y};
+  const sx=p.x+p.w/2-5,sy=p.y+p.h-20; // vale para um calango em pé: na fresta, só se der para abrir ali
+  if(ok&&!rasaEm(p)&&!perigoAqui(p)&&(!p.caixa||cabe(sx,sy)))p.safe={x:sx,y:sy};
  }
  if(espinheiro(p))return espetou();
  if(p.chega>0)p.chega--;
- if(p.inv<=0&&!(p.chega>0)){
-  if(!(p.dashT>0&&p.chifre)&&!p.pisa)for(const e of bichos)if(e.vivo&&fere(e)&&(bate(p,e)||(e.ferrao&&bate(p,e.ferrao)))){if(e.t==='car'){e.modo='sobe';e.mt=0}machuca(e.x+e.w/2);return}
+ if(p.caixa&&estado==='jogo'){if(!(p.chega>0))aparaNaCaixa();return dicasDoCaminho()}
+ if(p.inv<=0&&!(p.chega>0)&&!(p.graca>0)){
+  for(const e of bichos)if(e.vivo&&fere(e)&&(bate(p,e)||(e.ferrao&&bate(p,e.ferrao)))){if(e.t==='car'){e.modo='sobe';e.mt=0}machuca(e.x+e.w/2);return}
   if(perigoFera().some(b=>bate(p,b))){machuca(fera.x+fera.w/2);return}
   for(const q of tralhas)if(q.fere&&!q.meu&&bate(p,q)){q.pegou=1;machuca(q.x+q.w/2-(q.vx||0)*4);return}
   const h=perigoAqui(p);if(h){machuca(h.x+h.w/2);return}
@@ -353,22 +349,21 @@ const fere=e=>e.modo!=='dorme'&&e.modo!=='fundo'&&!e.manso&&!e.calmo&&!(p.guizo&
 /* ===== o golpe =====
    três golpes certos seguidos, sem apanhar, acendem o palito: aí ele dói mais e deixa rastro de fogo */
 function golpeia(curando){
- const livre=!curando&&!p.pisa&&(p.dashT<=0)&&p.magiaT<=8;
- if(p.riscada){if(teclas.a){p.carga++;if(p.carga===40){som('pronta');faisca(p.x+5+p.face*12,p.y+8,10,['#fff1c1','#ffb03a'],1.6)}}else{if(p.carga>=40&&livre){p.golpeDir='r';p.atk=durGolpe()+2;p.pesa=0;p.cd=22;p.hit.clear();p.estoca=5;p.vx=p.face*3.6;som('riscada')}p.carga=0}}
+ const livre=!curando&&p.magiaT<=8;
+ if(p.riscada&&!p.gr){if(teclas.a){p.carga++;if(p.carga===40){som('pronta');faisca(p.x+5+p.face*12,p.y+8,10,['#fff1c1','#ffb03a'],1.6)}}else{if(p.carga>=40&&livre){p.golpeDir='r';p.atk=durGolpe()+2;p.pesa=0;p.cd=22;p.hit.clear();p.estoca=5;p.vx=p.face*3.6;som('riscada')}p.carga=0}}
  if(p.bufA>0&&p.cd<=0&&livre&&levaBomba()){p.bufA=0;p.cd=18;jogaBomba()}
- if(p.bufA>0&&p.cd<=0&&livre){p.bufA=0;p.golpeDir=teclas.u?'u':(teclas.dn&&!p.onGround?'d':'s');p.atk=durGolpe();p.pesa=forca().preparo||0;p.cd=forca().ritmo;p.golpeB=!p.golpeB;p.hit.clear();if(!p.pesa)som(p.aceso?'golpeFogo':'golpe')}
+ if(p.bufA>0&&p.cd<=0&&livre){p.bufA=0;p.golpeDir=teclas.u&&p.gr!=='t'?'u':(teclas.dn&&!p.onGround?'d':'s');p.atk=durGolpe();p.pesa=forca().preparo||0;p.cd=forca().ritmo;p.golpeB=!p.golpeB;p.hit.clear();if(!p.pesa)som(p.aceso?'golpeFogo':'golpe')}
  if(p.cd>0)p.cd--;
- if(p.dashT>0&&p.chifre)for(const e of bichos)if(e.vivo&&alcanca(e)&&!p.hit.has(e)&&tocaEm({x:p.x-4,y:p.y,w:18,h:20},e)){p.hit.add(e);p.golpeDir='s';acerta(e,AFIO[p.afio])}
  if(p.atk<=0){p.pesa=0;return}
  if(p.pesa>0){if(!--p.pesa)som(p.aceso?'golpeFogo':'golpe');return} // arma pesada: o braço sobe, e só depois o golpe sai
  p.atk--;if(p.atk<durGolpe()*.42)return; // vale enquanto o risco está aceso na tela
- const g=caixaGolpe(),de=p.golpeDir,recua=(v,n)=>{if(de==='s'){p.vx=-p.face*(tem('grilo')?v*.3:v);p.knock=n;p.estoca=0}};
+ const g=caixaGolpe(),de=p.golpeDir,recua=(v,n)=>{if(de==='s'&&!p.gr){p.vx=-p.face*(tem('grilo')?v*.3:v);p.knock=n;p.estoca=0}};
  // rebate o que vier voando
- for(const q of tralhas)if(q.rebate&&!q.meu&&q.fere&&pega(g,q)){q.meu=1;q.vida=90;q.vx=de==='u'||de==='d'?q.vx*.3:p.face*Math.max(5,Math.abs(q.vx)*1.5);q.vy=de==='u'?-5.4:de==='d'?5.4:-.5;q.g=(q.g||0)*.4;som('rebate');congela=3;faisca(q.x+q.w/2,q.y+q.h/2,10,['#fff8dc','#ffc93c'],2.6);esquenta(.5);if(de==='d')quica()}
+ for(const q of tralhas)if(q.rebate&&!q.meu&&q.fere&&pega(g,q)){q.meu=1;q.vida=90;q.vx=de==='u'||de==='d'?q.vx*.3:p.face*Math.max(5,Math.abs(q.vx)*1.5);q.vy=de==='u'?-5.4:de==='d'?5.4:-.5;q.g=(q.g||0)*.4;som('rebate');congela=3;faisca(q.x+q.w/2,q.y+q.h/2,10,['#fff8dc','#ffc93c'],2.6);if(de==='d')quica()}
  for(const e of bichos)if(e.vivo&&alcanca(e)&&!p.hit.has(e)){
   if(tocaEm(g,e)){p.hit.add(e);const duro=acerta(e);if(duro){recua(3.2,7);if(de==='d')quica();continue}acertou();if(de==='d')quica();else recua(1.8,3)}
   // arma com arma: os dois recuam e ninguém se machuca
-  else if(e.ferrao&&pega(g,e.ferrao)){p.hit.add(e);e.ferrao=null;e.modo='cansa';e.mt=0;e.kx=p.face*2.4;p.inv=Math.max(p.inv,14);som('tinido');congela=4;faisca(p.x+5+p.face*18,p.y+8,12,['#ffffff','#ffe08a'],3);esquenta(.5);recua(2.8,6)}
+  else if(e.ferrao&&pega(g,e.ferrao)){p.hit.add(e);e.ferrao=null;e.modo='cansa';e.mt=0;e.kx=p.face*2.4;p.inv=Math.max(p.inv,14);som('tinido');congela=4;faisca(p.x+5+p.face*18,p.y+8,12,['#ffffff','#ffe08a'],3);recua(2.8,6)}
  }
  if(fera&&!p.hit.has(fera)){const b=tocaFera(g),c=!b&&!p.hit.has('casca')&&cascaFera(g);
   if(b){p.hit.add(fera);const duro=acertaFera(undefined,undefined,b);if(!duro)acertou();if(de==='d')quica();else recua(duro?3.4:1.8,duro?8:3)}
@@ -376,8 +371,12 @@ function golpeia(curando){
  if(de==='d'&&espinheiro({x:p.x+p.w/2-14,y:p.y+16,w:28,h:g.y+g.h-p.y-16})){faisca(p.x+p.w/2,p.y+p.h+12,6,['#f6e3bd','#e2402c'],1.4);quica()}
  bateEmCoisa(g);
 }
-/* golpe que pegou em cheio: esquenta a caixa e conta para acender o palito */
-function acertou(){esquenta();p.certos++;const n=tem('palha')?2:3;if(p.aceso>0||p.certos>=n){if(!p.aceso){som('acende');umaVez('aceso','Três golpes certos seguidos: o palito acendeu! Enquanto queima, dói mais.')}p.aceso=tem('palha')?420:270}}
+/* golpe que pegou em cheio conta para acender o palito. Com Brasa Dormida, a cada três com ele aceso volta um fogo */
+function acendePalito(){const n=tem('palha')?2:3;p.certos=Math.max(p.certos,n);if(!p.aceso)som('acende');p.aceso=tem('palha')?420:270}
+function acertou(){
+ if(p.aceso>0&&tem('dormida')&&++p.dorme>=3){p.dorme=0;devolveFogo()}
+ p.certos++;if(p.aceso>0||p.certos>=(tem('palha')?2:3)){if(!p.aceso)umaVez('aceso','Três golpes certos seguidos: o palito acendeu! Enquanto queima, dói mais.');acendePalito()}
+}
 
 /* devolve true quando o bicho aparou o golpe */
 function acerta(e,dano,lado,mudo){
@@ -395,11 +394,11 @@ function acerta(e,dano,lado,mudo){
 function ondeCai(e){const x=e.x+e.w/2;let y=e.y+e.h/2;for(let i=0;i<4&&firme(Math.floor(x/T),Math.floor(y/T));i++)y+=T;y=pisoAbaixo(x,y,60);return y<(cur.y+cur.h)*T?{y:y-e.h}:{corpo:false}}
 function morre(e,kd=p.face){
  const D=MOB[e.t];e.vivo=false;congela=Math.max(congela,5);som('morre');const c={...e,vx:(kd||p.face)*2.6,vy:-4.2,gira:0,vida:46,corpo:!SEM_CORPO.has(e.t)&&!(e.t==='rab'&&e.k>=1)&&!e.chamado};caidos.push(c);if(!e.chamado)derrotados.set(e.ix,{...c,...ondeCai(c)});matou[e.t]=(matou[e.t]||0)+1;
- for(let i=0;i<e.n;i++)moedas.push({x:e.x+e.w/2,y:e.y,w:5,h:5,vx:(Math.random()-.5)*3,vy:-2-Math.random()*2.4,t:i*3,onGround:false});
+ for(let i=0,n=e.n*(tem('cabracega')?2:1);i<n;i++)moedas.push({x:e.x+e.w/2,y:e.y,w:5,h:5,vx:(Math.random()-.5)*3,vy:-2-Math.random()*2.4,t:i*3,onGround:false});
  faisca(e.x+e.w/2,e.y+e.h/2,16,D?.cores||{esc:['#e9c35a','#5a3a1c'],tra:['#8fb0a8','#dff0ea']}[e.t]||['#3a2418','#efe6d2'],2.8);if(e.t==='gal'||D?.barro)cacos(e.x+e.w/2,e.y+e.h/2,16,2.6);D?.morre?.(e);
 }
 function andaBichos(){
- const px=p.x+p.w/2,py=p.y+p.h/2,vale=estado==='jogo'&&!p.rest&&!(p.chega>0),x0=cur.x*T+4,x1=(cur.x+cur.w)*T-4;
+ const px=p.x+p.w/2,py=p.y+p.h/2,vale=estado==='jogo'&&!p.rest&&!(p.chega>0)&&!naNuvem(),x0=cur.x*T+4,x1=(cur.x+cur.w)*T-4;
  for(const e of bichos){
   if(!e.vivo)continue;if(e.brilho>0)e.brilho--;e.ft++;e.mt++;e.ferrao=null;
   const cx=e.x+e.w/2,cy=e.y+e.h/2,dx=px-cx,dy=py-cy;
@@ -484,7 +483,7 @@ function andaTostoes(){
  }
 }
 /* quem sobe por um buraco ganha um impulso e sai inteiro do outro lado, sem ficar preso na beira */
-function salta(){p.vy=-7.6;p.noCut=true;p.dashT=0}
+function salta(){p.vy=-7.6;p.noCut=true}
 /* saiu pela borda da sala? Acha a porta e aparece na porta do outro lado, na mesma altura em que estava */
 function atravessa(){
  const cx=p.x+p.w/2,cy=p.y+p.h/2,x0=cur.x*T,y0=cur.y*T,x1=x0+cur.w*T,y1=y0+cur.h*T,lado=cx<x0?'e':cx>=x1?'d':cy<y0?'c':cy>=y1?'b':'';
@@ -492,10 +491,10 @@ function atravessa(){
  const deLado=lado==='e'||lado==='d',u=deLado?cy/T-cur.y:cx/T-cur.x;let q=null,m=1e9;
  for(const o of Object.values(cur.portas))if(o.lado===lado&&o.para){const d=Math.max(0,o.a-u,u-o.a-o.n);if(d<m){m=d;q=o}}
  if(!q){p.x=trava(p.x,x0-p.w/2,x1-p.w/2-.01);p.y=trava(p.y,y0-p.h/2,y1-p.h/2-.01);if(lado==='b'){p.x=p.safe.x;p.y=p.safe.y;p.vy=0}return false}
- const r=SALA[q.para.sala],o=q.para.porta,sobe=lado==='c'&&p.vy<0;let x,y;
- if(deLado){y=r.y*T+Math.min(o.piso,1e6)-(y0+q.piso-(p.y+p.h))-p.h;y=trava(y,(r.y+o.a)*T,r.y*T+o.piso-p.h);x=lado==='d'?r.x*T+(cx-x1)-p.w/2:(r.x+r.w)*T-(x0-cx)-p.w/2-.01}
+ const r=SALA[q.para.sala],o=q.para.porta,sobe=lado==='c'&&(p.vy<0||!!p.gr);let x,y;if(lado!=='e'&&lado!=='d'||p.gr!=='t')zeraPose();
+ if(deLado){y=r.y*T+Math.min(o.piso,1e6)-(y0+q.piso-(p.y+p.h))-p.h;y=p.gr==='t'?(r.y+o.a)*T:trava(y,(r.y+o.a)*T,r.y*T+o.piso-p.h);x=lado==='d'?r.x*T+(cx-x1)-p.w/2:(r.x+r.w)*T-(x0-cx)-p.w/2-.01}
  else{x=(r.x+o.a+trava((cx/T-cur.x-q.a)/q.n,0,1)*o.n)*T-p.w/2;x=trava(x,(r.x+o.a)*T,(r.x+o.a+o.n)*T-p.w);y=lado==='b'?r.y*T+(cy-y1)-p.h/2:(r.y+r.h)*T-(y0-cy)-p.h/2-.01}
- p.x=p.px=x;p.y=p.py=y;p.nada=q.nada=false;vis.rastro=[];faiscas.length=0;p.safe=deLado?{x:trava(x+(lado==='d'?14:-14),r.x*T+4,(r.x+r.w)*T-14),y:r.y*T+o.piso-p.h}:{x,y};
+ p.x=p.px=x;p.y=p.py=y;p.nada=q.nada=false;vis.rastro=[];faiscas.length=0;p.safe={x,y};if(deLado){const sx=trava(x+(lado==='d'?14:-14),r.x*T+4,(r.x+r.w)*T-14),sy=r.y*T+o.piso-20;p.safe={x:cabe(sx,sy-.5)?sx:x,y:sy}}
  entraSala(r);p.chega=48;if(sobe)salta();return true;
 }
 /* um passo do jogo: 60 por segundo, sempre */
@@ -518,7 +517,7 @@ function passo(){
  else if(estado==='saco')andaSaco();
  else if(estado==='fala'){p.t++;p.vx=0;if(toques.u||toques.a||toques.j)avancaFala()}
  else if(estado==='viagem')andaCarona();
- else{jogado++;andaFase();andaFolia();andaCalango();andaTiros();andaLendas();if(escuro>0)escuro=Math.max(0,escuro-.045)}
+ else{jogado++;andaFase();andaFolia();andaCalango();andaTiros();andaLendas();andaPromessa();if(escuro>0)escuro=Math.max(0,escuro-.045)}
  if(estado==='filme')return;
  if(estado!=='foge'&&estado!=='viagem'&&estado!=='apaga'&&estado!=='saco')atravessa();
  for(const q of[tampas.s,tampas.c])if(q.t>0&&q.t<60)q.t++;
@@ -529,8 +528,8 @@ const limpaToques=()=>{for(const k in toques)delete toques[k]};
 let camX=0,camY=0,camAX=0,camAY=0,camVX=0,camVY=0,camRY=0;
 function segue(k){
  const x0=cur.x*T,x1=Math.max(x0,(cur.x+cur.w)*T-VW),y0=cur.y*T,y1=Math.max(y0,(cur.y+cur.h)*T-VH);
- p.frente=k===1?p.face*24:mistura(p.frente,p.face*(p.dashT>0||Math.abs(p.vx)>1.4?40:24),.05);
- if(k===1||p.onGround||p.liso||p.nada||p.pisa)camRY=p.y;else if(p.y>camRY+20)camRY=p.y-20;else if(p.y<camRY-52)camRY=p.y+52;
+ p.frente=k===1?p.face*24:mistura(p.frente,p.face*(Math.abs(p.vx)>1.4?40:24),.05);
+ if(k===1||p.onGround||p.gr||p.nada)camRY=p.y;else if(p.y>camRY+20)camRY=p.y-20;else if(p.y<camRY-52)camRY=p.y+52;
  const alvo=estado==='foge'&&cauda&&fugaT<100?{x:cauda.x+7,y:cauda.y-14,f:0}:{x:p.x+p.w/2,y:camRY,f:p.frente};
  // na luta a câmera para no meio da arena, com os dois lados à vista
  const luta=lutando()||fera&&(fera.modo==='cai'||fera.modo==='volta');

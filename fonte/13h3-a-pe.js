@@ -16,7 +16,7 @@ function chegamAPe(){
 /* tatu tem faro: diz uma sala por onde ele já passou e deixou coisa boa para trás */
 function fareja(){
  const q=premios.find(q=>(q.tipo==='lasca'||q.tipo==='amolar')&&q.sala&&!q.so&&!peguei.has(q.id)&&visitadas.has(q.sala));
- return q?`Meu faro não erra: ficou uma ${q.tipo==='lasca'?'lasca de tição':'pedra de amolar'} para trás. O lugar é este: ${SALA[q.sala].nome}.`:'Por onde você já andou, não ficou nada enterrado. Ande mais, que eu farejo.';
+ return q?`Meu faro não erra: ficou uma ${q.tipo==='lasca'?'lasca de rapadura':'pedra de amolar'} para trás. O lugar é este: ${SALA[q.sala].nome}.`:'Por onde você já andou, não ficou nada enterrado. Ande mais, que eu farejo.';
 }
 let pedida=''; // a música que Zeca está puxando na Vila
 const TOCA=[['serra','A da serra'],['gruta','A da gruta'],['furna','A da furna'],['caatinga','A da estrada'],['acude','A do açude'],['engenho','A do engenho'],['brejo','A do brejo']];
@@ -31,7 +31,7 @@ const NA_VILA={
    [...l.map(([k,t])=>({t,faz(){pedida=k;msg('Zeca puxou a música. Ela toca na Vila até você pedir outra.',260)}})),...(pedida?[{t:'A da Vila mesmo',faz(){pedida='';msg('Zeca voltou para a música da Vila.',200)}}]:[]),{t:'Agora não'}],'zeca');
  },
  naninha(){
-  const cheia=p.goles>=GOLES,n=falou.naninha9=(falou.naninha9||0)+1;if(!cheia){encheQuartinha();som('agua')}
+  const cheia=p.goles>=golesTodos(),n=falou.naninha9=(falou.naninha9||0)+1;if(!cheia){encheQuartinha();som('agua')}
   conversa('Naninha Tanajura',n===1?['Água fresca! De onde eu tiro, não pergunte. Formiga tem túnel.',`Me dê essa quartinha. ${cheia?'Já está cheia? Então volte quando secar. ':''}Para quem limpou minha roça, é de graça. Para o Coronel, nem pagando.`]
    :[feitos.has('final2')&&n%2?'Com essa chuva toda, sabe o que eu carrego agora? Nada. Que descanso bom.':cheia?'Está cheia. Beba primeiro, depois me procure.':n%2?'Pronto, cheia até a boca. Vá, e não derrame.':'Com a lata na cabeça eu não erro uma gota. Pronto, cheia.'],'naninha');
  },

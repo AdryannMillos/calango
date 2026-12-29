@@ -32,7 +32,7 @@ const XL=(()=>{
  /* põe a gravura com o pé em (x,y) */
  const poe=(g,q,x,y,s=1,vira=1,a=0,px=.5,py=1)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(vira*s,s);g.drawImage(q.c,-q.w*px,-q.h*py,q.w,q.h);g.restore()};
  /* o calango de armadura, na pose que se pedir */
- const heroi=(nome,u=0,o={},ex={})=>gravado('heroi'+nome+(u|0)+JSON.stringify(o)+JSON.stringify(ex),92,74,g=>calango(g,40,64,1,{pose:poseDe(nome,u,o),t:u,traje:'cangaceiro',arma:'fosforo',cauda:true,garras:true,puxa:0,...ex}),{z:6});
+ const heroi=(nome,u=0,o={},ex={})=>gravado('heroi'+nome+(u|0)+JSON.stringify(o)+JSON.stringify(ex),92,74,g=>calango(g,40,64,1,{pose:poseDe(nome,u,o),t:u,traje:'cangaceiro',arma:'fosforo',cauda:true,puxa:0,...ex}),{z:6});
  /* gente da vila, desenhada pelos pedaços de sempre */
  const pessoa=(id,t=20,fala=false,vez=1)=>gravado('p'+id+(t|0)+fala+vez,130,96,g=>{g.translate(62,88);if(id==='cururu'){sapo(g,0,0,{t});return}preparaGente(id);const l=[];TRACO_GENTE[id](l,t,fala,g,{vez});desenhaPecas(g,l)},{z:4});
  /* ---- paisagem ---- */

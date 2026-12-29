@@ -53,7 +53,7 @@ function taipa(w,h,luz,E,sem){const W=w+10,H=h+10;return nanquim(pranchaDe(W,H,E
  }),.9)}
 /* o que sobra dela no chão depois da chifrada */
 function entulho(l,luz,E){return pranchaDe(l+12,16,E,l/2+6,12,g=>{const r=sorte(8),cs=['#bf8250','#a4683e','#8f5632'].map(lin);for(let i=0;i<26;i++){const x=(r()+r()-1)*l*.5,y=2-r()*4.6*(1-Math.abs(x)/l*1.8),s=1.6+r()*3;g.save();g.translate(x,y);g.rotate(r()*3);g.fillStyle=luzir(cs[r()*3|0],0,-.6,.7,luz,.75+r()*.4);g.beginPath();g.moveTo(-s,-s*.4);g.lineTo(s*.4,-s*.7);g.lineTo(s,s*.3);g.lineTo(-s*.3,s*.6);g.fill();g.restore()}})}
-/* limo molhado por cima da pedra: película escura e lisa que escorre pela quina, com línguas, pingos e brilho. Aqui a garra não segura */
+/* limo molhado por cima da pedra: película escura e lisa que escorre pela quina, com línguas, pingos e brilho. Aqui a mão dele não segura */
 function limoNaPedra(h,luz,E,sem){return pranchaDe(60,h+22,E,12,9,g=>{const r=sorte(sem*17+3),cs=['#356f4a','#4a8a58','#28573d','#6da56e'].map(lin);
  // a pedra em volta fica encharcada
  for(let i=0;i<14;i++){const x=6+r()*r()*30,l=h*(.3+r()*.7),q=g.createLinearGradient(0,0,0,l);q.addColorStop(0,'rgba(6,20,18,.62)');q.addColorStop(1,'rgba(6,20,18,0)');g.fillStyle=q;g.beginPath();g.roundRect(x,-1,2+r()*4,l,1.6);g.fill()}
@@ -67,7 +67,7 @@ function limoNaPedra(h,luz,E,sem){return pranchaDe(60,h+22,E,12,9,g=>{const r=so
  // brilho de molhado: manchas compridas e pontinhos
  for(let i=0;i<9;i++){const x=-.8+r()*7,y=4+r()*(h-16),l=5+r()*12;g.strokeStyle=`rgba(226,255,244,${.2+r()*.28})`;g.lineWidth=.7+r()*.8;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+.8,y+l*.5,x+(r()-.5),y+l);g.stroke()}
  for(let i=0;i<26;i++){g.fillStyle=`rgba(236,255,248,${.4+r()*.4})`;g.beginPath();g.arc(-1.2+r()*r()*16,r()*h,.35+r()*.45,0,TAU);g.fill()}})}
-/* musgo de enfeite, folhudo e fosco: nele a garra segura. Não pode parecer com o limo, que é liso e brilha */
+/* musgo de enfeite, folhudo e fosco: nele a mão segura. Não pode parecer com o limo, que é liso e brilha */
 function musgoNaPedra(h,luz,E,sem){return pranchaDe(56,h+22,E,12,9,g=>{const r=sorte(sem*17+3),cs=['#3f6a35','#55803e','#2c5230','#6f9446'].map(lin);
  // escorridos escuros de água na pedra
  for(let i=0;i<16;i++){const x=r()*r()*30,l=h*(.3+r()*.7),q=g.createLinearGradient(0,0,0,l);q.addColorStop(0,'rgba(8,26,20,.6)');q.addColorStop(1,'rgba(8,26,20,0)');g.fillStyle=q;g.beginPath();g.roundRect(x,0,1.6+r()*3,l,1);g.fill()}

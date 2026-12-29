@@ -1,7 +1,7 @@
 /* ---------- os donos das caudas perdidas. Só lagarto larga cauda, então só lagarto é dono: dezoito, de sete famílias.
    Vó Jabota reconhece a cauda, Seu Barrica vai buscar, o dono chega já com outra no lugar, e a velha fica pendurada em cima da porta ---------- */
 const FAMILIAS={verde:['calango-verde','Listrada de verde: é de calango-verde.'],lagartixa:['lagartixa','Clarinha, de anel: é de lagartixa.'],briba:['briba','Marrom e grossa: é de briba.'],camaleao:['camaleão','Comprida desse jeito: é de camaleão.'],tejo:['tejo','Preta e branca: é de tejo.'],rubro:['rabo-vermelho','Vermelha: é de rabo-vermelho.'],vidro:['cobra-de-vidro','Parece cobra, mas é de cobra-de-vidro, que é lagarto sem perna.']};
-/* q: quem é · f: família · n: nome · conta: o que Vó Jabota diz · mora: sala, x, e o piso · prego: onde a cauda velha fica pendurada (x do meio da porta, desvio, altura) · diz: na chegada, e depois */
+/* q: quem é · f: família · n: nome · conta: o que Vó Jabota diz · mora: sala, x, e o piso · prego: onde a cauda velha fica pendurada (x do meio da porta, desvio, altura) · diz: na chegada, e depois · da: presente de chegada */
 const DONOS={
  'v8-0':{q:'zuza',f:'verde',n:'Zuza do Barro',conta:'Listrada de verde… É de Zuza do Barro, a mão mais ligeira da jazida. Fez metade dos potes desta Vila. A outra metade ele quebrou.',mora:['v1',14.9,17],prego:[17.1,-22,-45],
   diz:[['Olhe quem ficou de pé: a casa! Pote grande desse jeito, só eu sei levantar.','A cauda velha vai para cima da porta. Colar de volta não cola, e eu já criei outra, olhe. Igual à sua.'],['Barro bom é o que sabe esperar. Agora só falta água para amassar.']],chuva:'Tem água! Já amassei sete potes. Quebrei dois.'},
@@ -9,8 +9,8 @@ const DONOS={
   diz:[['Achou meu porão? E o dinheiro, achou? …Não me diga. Se eu souber, esqueço de novo.','Dinheiro enterrado tem dono que não descansa. No Alambique do Engenho, quem dorme na rede sonha com uma botija de ouro.','Sonhou, levante e vá direto. Se parar para conversar com alguém, ela some.'],['Sonho com botija não se conta a ninguém. Nem a mim. Principalmente a mim.']],chuva:'Choveu no porão. Se o dinheiro estava lá, agora está nadando.'},
  'a4-0':{q:'damiao',f:'tejo',n:'Romeiro Damião',conta:'Preta e branca, pesada: é de tejo. Do romeiro Damião. Prometeu voltar todo ano. Não veio nenhum.',mora:['v2',37.1,20],prego:[37,-13,-51],
   diz:[['Sete promessas atrasadas. Vou pagar todas de uma vez, de joelho, quando o joelho deixar.','Uma delas era para quem me trouxesse de volta. Qual é, eu não digo. Dá azar.'],['Promessa não vence. Só junta poeira.']],chuva:'Paguei a última hoje, na chuva. Molhei até a vela.'},
- 'n1-0':{q:'pipoca',f:'rubro',n:'Pipoca',conta:'Vermelhinha! É de rabo-vermelho, e ainda filhote. De Pipoca, que queria voar. Quase conseguiu.',mora:['v2',36.6,5],prego:[36.5,0,18],
-  diz:[['Você subiu no ninho do Carcará? Subiu mesmo? E ele estava lá? Eu não ia ter medo.','Olhe minha pipa. Quando o vento ajudar, vou junto.'],['Hoje pulei de três degraus! Amanhã é de quatro.']],chuva:'Pipa molhada não sobe. Mas eu pulei de cinco!'},
+ 'n1-0':{q:'pipoca',f:'rubro',n:'Pipoca',conta:'Vermelhinha! É de rabo-vermelho, e ainda filhote. De Pipoca, que queria voar. Quase conseguiu.',mora:['v2',36.6,5],prego:[36.5,0,18],da:'rot-cabracega',
+  diz:[['Você subiu no ninho do Carcará? Subiu mesmo? E ele estava lá? Eu não ia ter medo.','Olhe minha pipa. Quando o vento ajudar, vou junto.','Tome, é de brincar de cabra-cega. De olho tapado, tudo o que a gente acha vale em dobro.'],['Hoje pulei de três degraus! Amanhã é de quatro.']],chuva:'Pipa molhada não sobe. Mas eu pulei de cinco!'},
  'g2-0':{q:'luzia',f:'lagartixa',n:'Luzia da Lamparina',conta:'Clarinha, de anel: é de lagartixa. De Luzia da Lamparina. Entrava no escuro só para provar que podia.',mora:['v1',30.6,17],prego:[33.2,-24,-45],
   diz:[['Sete anos em rua com poste. Que coisa sem graça. Escuro de verdade só tem aqui.','Se for ao Engenho, vai ver uma moça triste embaixo do lampião. Ela pede fogo.','Dê. Todo mundo nega, e é por isso que ela cresce.'],['A moça do lampião pediu fogo? Dê. Escuro com companhia nem é escuro.']],chuva:'Relâmpago! Escuro com relâmpago já é outra conversa.'},
  'g5-0':{q:'cosme',f:'vidro',n:'Cosme',conta:'Parece cobra, mas é lagarto: cobra-de-vidro, que anda sem perna. É de Cosme, irmão de Damiana. Um mergulhou, a outra esperou.',mora:['v2',8,16],prego:[10,-14,-50],
@@ -47,7 +47,7 @@ for(const[id,d]of Object.entries(DONOS)){
  d.id=id;DONO_DE[d.q]=d;GENTE[d.q]=d.n;const[r,x,j]=d.mora,o=naFileira(SALA[r],x,j);d.x=o.x;d.y=o.y;d.sala=r;const[px,dx,dy]=d.prego;d.px=em(r,px*T).x+dx;d.py=o.y+dy;
  coisas.push({k:'npc',quem:d.q,vez:0,...o,so:()=>emCasa(d),faz:falaCom});
  // a primeira conversa, depois o conselho; quando chove, um de cada vez
- FALA[d.q]=()=>{const n=falou[d.q]||0,l=n&&feitos.has('final2')&&n%2?[d.chuva]:d.diz[n?1:0];falou[d.q]=n+1;conversa(d.n,typeof l==='function'?l(d.par&&moraNaVila(DONO_DE[d.par])):l,d.q)}
+ FALA[d.q]=()=>{const n=falou[d.q]||0,l=n&&feitos.has('final2')&&n%2?[d.chuva]:d.diz[n?1:0];falou[d.q]=n+1;conversa(d.n,typeof l==='function'?l(d.par&&moraNaVila(DONO_DE[d.par])):l,d.q,!n&&d.da?()=>ganha(d.da):null)}
 }
 /* onde mora gente, bicho brabo não ronda na porta */
 const temVizinho=b=>Object.values(DONOS).some(d=>d.sala===b.sala&&chegados.has('cauda-'+d.id)&&d.x>b.x+Math.min(0,b.a-b.x+cur.x*T)-3*T&&d.x<b.x+Math.max(0,b.b-b.x+cur.x*T)+3*T&&Math.abs(d.y-b.y)<3*T);
@@ -74,13 +74,4 @@ function andaDescida(){
   q.x0=q.x;q.y0=q.y;q.x1=q.x+s*L;q.y1=Math.abs(y-q.y)<40?y:q.y;q.h=7+L*.16;q.n=Math.round(9+L*.22);q.u=0;if(Math.abs(p.x-q.x)<200)som('passo');
  }
  for(let i=descem.length;i--;)if(descem[i].fim)descem.splice(i,1);
-}
-/* partida guardada quando as caudas eram 64: a conta anda na mesma proporção, sem perder nem repetir presente.
-   Cada degrau de presente antigo vira o degrau novo; no meio do caminho, conta o que já tinha */
-const DEGRAUS=[[0,0],[5,2],[10,4],[15,6],[20,8],[25,9],[32,10],[40,12],[52,15],[64,18]],CAUDA_ANTIGA={'g5-1':'g5-0','u4-1':'u4-0','g5-0':'','u4-0':''};
-const contaNova=n=>{const i=DEGRAUS.findIndex(([a],k)=>n>=a&&(k===DEGRAUS.length-1||n<DEGRAUS[k+1][0])),[a,b]=DEGRAUS[i],q=DEGRAUS[i+1];return q?b+Math.min(q[1]-b-1,Math.floor((n-a)/(q[0]-a)*(q[1]-b))):b};
-function traduzCaudas(d){
- const so=l=>(Array.isArray(l)?l:[]).filter(k=>/^cauda-/.test(k)).map(k=>k.slice(6)),eh=k=>{const n=CAUDA_ANTIGA[k]??k;return DONOS[n]?n:''},todas=Object.keys(DONOS),arruma=(l,n)=>[...new Set([...l.map(eh).filter(Boolean),...todas])].slice(0,n);
- const dev=so(d.devolvidas),ach=so(d.peguei),nd=contaNova(dev.length),na=Math.max(nd,Math.min(18,Math.round(ach.length*18/64))),D=arruma(dev,nd),A=[...new Set([...D,...arruma(ach.filter(k=>!dev.includes(k)),na)])].slice(0,na),pref=l=>l.map(k=>'cauda-'+k);
- return{...d,peguei:[...(Array.isArray(d.peguei)?d.peguei:[]).filter(k=>!/^cauda-/.test(k)),...pref(A)],devolvidas:pref(D),chegados:pref(D)};
 }

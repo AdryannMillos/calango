@@ -1,14 +1,14 @@
 /* ---------- atalhos da oficina: passear pelo sertão, enfrentar qualquer chefe, rever os folhetos, ouvir as músicas e folhear o álbum.
    É tudo passeio: a partida de verdade fica guardada à parte (treino, em 18-inicio.js) e volta inteira num botão ---------- */
 /* a ordem da história: chefe, vida e fio do palito que ele já teria, e os poderes que chegaram desde o chefe anterior */
-const TRILHO=[['ursa',5,0,''],['boi',5,0,'faisca'],['tatu',6,0,'garras chifre'],['rei',6,0,''],['aranha',6,0,'penas'],['cobra',6,1,''],['onca',6,1,'guizo pisada'],['cabra',7,1,'cabaca candeeiro'],['bibi',7,1,'labareda'],['coronel',7,1,'riscada'],['boitata',7,1,''],['perna',8,1,''],['quibungo',8,1,''],['rasga',8,2,''],['mamu',8,2,''],['fulo',8,2,''],['caudal',8,3,''],['medo',8,3,'']];
+const TRILHO=[['ursa',5,0,'busca'],['boi',5,0,'gaveta'],['bibi',6,0,'chifre'],['cabra',6,0,'cola'],['tatu',6,0,'rojao'],['rei',6,0,''],['aranha',6,0,'penas'],['cobra',6,1,''],['onca',7,1,'guizo bomba'],['coronel',7,1,'cabaca candeeiro riscada'],['boitata',7,1,''],['perna',8,1,''],['quibungo',8,1,''],['rasga',8,2,''],['mamu',8,2,''],['fulo',8,2,''],['caudal',8,3,''],['medo',8,3,'']];
 const CORPO=Object.fromEntries(TRILHO.map(([id,vida,fio],i)=>[id,{vida,fio,ganhos:TRILHO.slice(0,i+1).flatMap(q=>q[3].split(' ').filter(Boolean))}]));
 /* em que porta ele chega: a de fora da arena, virado para dentro */
 const PORTA={...Object.fromEntries(TRILHO.map(([id])=>{const d=CHEFES[id],f=d.fora[0];return[id,{...f,lado:f.x<d.arena.meio?1:-1}]})),boi:{...em('o',566),lado:-1},cobra:{...em('t',150,208),lado:1},onca:{...em('c',18),lado:-1},medo:{...em('w7',80),lado:1},perna:{...CHEFES.perna.fora[0],lado:1}};
 const redePerto=sala=>{const l=porPerto(sala);return redes.map((r,i)=>[l.indexOf(r.nome),i]).filter(q=>q[0]>=0).sort((a,b)=>a[0]-b[0])[0]?.[1]??0};
 function veste({vida,fio,ganhos}){
- for(const k of ganhos)p[k]=true;if(ganhos.includes('garras'))peguei.add('garras');
- Object.assign(p,{max:Math.max(p.max,vida),afio:Math.max(p.afio,fio),q:6,rest:false,vx:0,vy:0,atk:0,dashT:0,knock:0,inv:0});p.hp=p.max;peguei.add('quartinha');encheQuartinha();
+ zeraPose();for(const k of ganhos){p[k]=true;peguei.add(k)}
+ Object.assign(p,{max:Math.max(p.max,vida),afio:Math.max(p.afio,fio),rest:false,vx:0,vy:0,atk:0,knock:0,inv:0});p.hp=p.max;peguei.add('quartinha');encheQuartinha();encheFogos();
 }
 /* espera a hora certa (capa aberta, nenhuma cena no meio) e só então faz. mexe: vai mudar o mundo, então guarda a partida antes */
 let vaiT=0;
@@ -44,6 +44,7 @@ const VISITAS={
 function visita(id){quandoDer(()=>{
  veste({vida:8,fio:2,ganhos:Object.keys(PODERES)});for(const i of[1,2,3])peguei.add('carranca'+i);
  if(id==='vila'){for(const q of premios)if(q.tipo==='cauda'){peguei.add(q.id);devolvidas.add(q.id);chegados.add(q.id)}for(const q in A_PE)feitos.add('pe-'+q);return acordaNa('s','Vila de Barro, com todo mundo de volta. A Rua do Meio fica para a direita.',420)}
+ if(id==='rotulos'){for(const k in ROTULOS)achados.add(k);for(const c in CANTOS)abreCanto(c);return acordaNa('a4','Deitado na rede, {aperte mapa} e abra a Caixa: os rótulos estão todos lá. O cruzeiro das promessas fica logo à direita.',480)}
  const v=VISITAS[id],r=SALA[v.s];for(const f of v.limpa)feitos.delete(f);if(id==='botija')return acordaNa(v.s,v.diz,480);
  cp=redePerto(v.s);p.face=v.f;p.x=(r.x+v.x)*T-p.w/2;p.y=r.y*T+(v.y?v.y*T:r.chao[v.x*T|0])-p.h;p.safe={x:p.x,y:p.y};entraSala(r);msg(v.diz,480);
 })}

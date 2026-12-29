@@ -13,7 +13,7 @@ function andaPortao(){
   if(l.length){portao.fila=l;portao.t=0;portao.n=l.length;portao.ult=l[l.length-1]}
   else if(postas().length===3)portao.abrindo=1;
   else return umaVez('portao','Um portão com três buracos redondos. Cabe uma cara de pau em cada um.');
-  estado='cena';msgT=Math.min(msgT,1);p.vx=0;p.face=1;p.atk=0;p.goleT=0;p.dashT=0;
+  estado='cena';msgT=Math.min(msgT,1);zeraPose();p.vx=0;p.face=1;p.atk=0;p.goleT=0;
  }
  if(portao.fila.length){
   const i=portao.fila[0];if(++portao.t===1)som('arremesso');

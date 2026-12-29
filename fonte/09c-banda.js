@@ -107,7 +107,7 @@ const BANDA=(()=>{
  }
  const P1=tocador(()=>busM),P2=tocador(()=>busM);B.musica=P1;B.viola=P2;
  /* barulho: três versões dos que se repetem, para não soar igual, e nunca o mesmo duas vezes no mesmo instante */
- const NOMES=Object.keys(fazTimbre(8000).RUIDO),RUIDOS_JA=['letra','papel','passo','pulo','pouso','golpe','pega','dano','moeda','carreira','morre','batida','agua','foge','cura','rede'],VARIA=new Set(['passo','golpe','pega','batida','asa','estala','mordida','guincho','agua','madeira','caco','cai']);
+ const NOMES=Object.keys(fazTimbre(8000).RUIDO),RUIDOS_JA=['letra','papel','passo','pulo','pouso','golpe','pega','dano','moeda','gaveta','cola','morre','batida','agua','foge','cura','rede'],VARIA=new Set(['passo','golpe','pega','batida','asa','estala','mordida','guincho','agua','madeira','caco','cai']);
  const ultimo={};let vozes=0;
  B.som=(n,vol=1,tom=1)=>{if(!cx||cx.state!=='running'||calado||AJUSTE.mudo)return;const t=cx.currentTime;if(ultimo[n]>t-.045||vozes>18)return;const v=VARIA.has(n)?Math.random()*3|0:0,o=am.get(chave('RUIDO',n,v))||am.get(chave('RUIDO',n,0));if(!o){if(NOMES.includes(n))pede('RUIDO',n,v);return}
   ultimo[n]=t;const s=cx.createBufferSource(),g=cx.createGain();s.buffer=o.b;s.playbackRate.value=tom*(n==='vence'||n==='tesouro'||n==='segredo'?1:.95+Math.random()*.1);g.gain.value=vol;s.connect(g);g.connect(busE);if(B.molhado){const e=cx.createGain();e.gain.value=B.molhado*.5;g.connect(e);e.connect(molha)}vozes++;s.onended=()=>{vozes--;g.disconnect()};s.start()};

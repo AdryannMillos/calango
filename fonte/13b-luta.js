@@ -18,7 +18,8 @@ function comecaLuta(){
  const e=fera,d=e.def,n=lutas[d.id]=(lutas[d.id]||0)+1;e.modo='desperta';e.mt=0;e.cena=n===1;e.entrada=true;e.veio=p.x+p.w/2<ARENA.meio?-1:1;portaFechada=true;tremor=6;som('portao');p.face=e.x+e.w/2>p.x+p.w/2?1:-1;
  for(const x of ARENA.portas)poeira(cur.x*T+x,cur.y*T+cur.chao[x],8,0);
  msgT=Math.min(msgT,24); // aviso nenhum fica na frente da luta
- if(e.cena){estado='cena';p.vx=0;p.atk=0;p.goleT=0;p.dashT=0}
+ if(e.cena){zeraPose();estado='cena';p.vx=0;p.atk=0;p.goleT=0}
+ p.bocaFoi=0;p.jejum=1;if(p.onGround)p.safe={x:p.x,y:p.y}; // a porteira pode ter se fechado em cima do último lugar seguro
 }
 /* o miolo do chefe: de onde saem faísca, moeda e tremor */
 const caixaFera=()=>fera.def.caixa(fera);
@@ -78,7 +79,7 @@ function acertaFera(dano,deX,onde){
  return duro;
 }
 function vence(){
- const e=fera,b=caixaFera(),cx=b.x+b.w/2;vencidas.add(e.id);som('vence');e.hp=0;e.modo='cai';e.mt=0;e.vx=0;e.plana=0;if(e.sumida)e.sumida=0;congela=16;tremor=12;msgT=1;abala(cx,b.y+b.h/2,1.6);for(const q of tralhas)q.fim=1;
+ const e=fera,b=caixaFera(),cx=b.x+b.w/2;vencidas.add(e.id);venceuEmJejum();som('vence');e.hp=0;e.modo='cai';e.mt=0;e.vx=0;e.plana=0;if(e.sumida)e.sumida=0;congela=16;tremor=12;msgT=1;abala(cx,b.y+b.h/2,1.6);for(const q of tralhas)q.fim=1;
  faisca(cx,b.y+b.h/2,26,['#fff3c4','#ffc93c','#ff8a2a'],4);e.def.lasca(cx,b.y+b.h/2,34,3);
  for(let i=0;i<e.def.tostoes;i++)moedas.push({x:cx,y:b.y+4,w:5,h:5,vx:(Math.random()-.5)*5.4,vy:-2.4-Math.random()*3.4,t:-i,onGround:false});
 }

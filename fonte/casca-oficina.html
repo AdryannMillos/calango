@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calango — protótipo</title>
-<meta name="claude:search" content="Protótipo 11 de um metroidvania souls-like 2D: um calango nordestino de armadura de caixa de fósforo e palito na mão procura a água que sumiu do sertão. São nove regiões com 99 salas e cantos secretos, 37 tipos de bicho, 18 chefes, mapa vendido em pedaços por um sapo cordelista, música própria em cada região e em cada chefe, abertura em cordel e dois finais. Quando perde, ele foge e deixa a cauda com o dinheiro para trás. Joga com teclado, toque ou controle de videogame. A página tem atalhos, músicas para ouvir, ateliê e álbum de bichos.">
+<meta name="claude:search" content="Um metroidvania souls-like 2D: um calango nordestino de armadura de caixa de fósforo e palito na mão procura a água que sumiu do sertão. São nove regiões com 99 salas e cantos secretos, 37 tipos de bicho, 18 chefes, mapa vendido em pedaços por um sapo cordelista, música própria em cada região e em cada chefe, abertura em cordel e dois finais. Quando perde, ele foge e deixa a cauda com o dinheiro para trás. Joga com teclado, toque ou controle de videogame. A página tem atalhos, músicas para ouvir, ateliê e álbum de bichos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Work+Sans:wght@400;600;800&display=swap" rel="stylesheet">
@@ -32,29 +32,17 @@ main{padding:22px 0 56px}
 #hud.on{display:flex}
 #hud.some{visibility:hidden}
 #rabotxt{text-wrap:balance}
-#hud .esq{flex:none;margin-right:.5em;display:grid;gap:clamp(3px,.6cqw,8px);justify-items:start}
-#vida,#quentura{display:flex}
-#vida{gap:clamp(1px,.35cqw,5px)}
-#vida i{height:clamp(26px,5cqw,68px);aspect-ratio:12/40;background:var(--i-palito) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-#vida i.gasto{background-image:var(--i-gasto);opacity:.8}
-#vida i.nova{filter:drop-shadow(0 0 6px #7fd8f4) brightness(1.3)}
-#goles{display:flex;align-items:center;gap:clamp(1px,.3cqw,5px);margin-left:.35em}
-#goles b{height:clamp(21px,3.3cqw,45px);aspect-ratio:18/22;margin-right:.1em;background:var(--i-quartinha) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-#goles i{height:clamp(13px,1.9cqw,26px);aspect-ratio:12/15;background:var(--i-gota) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-#goles i.gasto{background-image:var(--i-gotaSeca);opacity:.85}
-#goles.falta{animation:falta .15s 4 alternate}
-@keyframes falta{to{transform:translateX(.25em);filter:brightness(1.5)}}
-#quentura{gap:clamp(1px,.25cqw,4px);padding:clamp(2px,.35cqw,5px);background:#4a2a22;border:1px solid var(--tinta);border-radius:3px}
-#quentura i{width:clamp(6px,1cqw,14px);height:clamp(7px,1cqw,14px);border-radius:2px;background:#2a1612}
-#quentura i.on{background:radial-gradient(circle at 50% 40%,#fff1c0,#ffb03a 45%,#e2561c)}
-#quentura i.sem{background:none;box-shadow:inset 0 0 0 1px #76503f}
+#hud>div{display:grid;gap:clamp(3px,.6cqw,8px);justify-items:start}
+#hud .esq{flex:none;margin-right:.5em}
+#hud .dir{justify-items:end;text-align:right}
+#barra{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
 .ficha{display:flex;align-items:center;gap:.4em;background:rgba(27,15,16,.72);border-radius:99px;padding:.16em .75em .16em .3em;color:#fff1d6}
 .ficha i{height:1.5em;aspect-ratio:1;background:center/contain no-repeat}
+#tostoes.deve{color:#ff9a86}
 #rabo i{flex:none;aspect-ratio:34/20;background-image:var(--i-cauda)}
-.linha{display:flex;gap:.4em;align-items:center}
 #poderes{display:flex;gap:.2em}
 #poderes i{width:1.9em;height:1.9em;border-radius:50%;background:rgba(27,15,16,.72) center/80% no-repeat}
-#msg{position:absolute;left:50%;top:19%;transform:translateX(-50%);width:max-content;max-width:min(70%,44em);background:rgba(27,15,16,.88);border:2px solid var(--amarelo);border-radius:4px;padding:.45em .95em;font-size:clamp(13px,1.8cqw,22px);line-height:1.4;text-align:center;text-wrap:balance;opacity:0;transition:opacity .3s;pointer-events:none}
+#msg{position:absolute;left:50%;top:calc(max(35cqw,176px)*var(--barra,.3) + 2.6cqw);transform:translateX(-50%);width:max-content;max-width:min(70%,44em);background:rgba(27,15,16,.88);border:2px solid var(--amarelo);border-radius:4px;padding:.45em .95em;font-size:clamp(13px,1.8cqw,22px);line-height:1.4;text-align:center;text-wrap:balance;opacity:0;transition:opacity .3s;pointer-events:none}
 #msg.on{opacity:1}
 #msg.grande small{display:block;margin-bottom:.35em;font:600 clamp(14px,2.1cqw,27px)/1.2 var(--letra);color:var(--amarelo)}
 #msg.grande{max-width:92%;background:none;border:0;font:400 clamp(26px,6cqw,76px)/1.05 var(--titulo);color:#fff4dc;text-shadow:0 2px 0 var(--tinta),0 0 18px rgba(20,8,8,.9)}
@@ -94,7 +82,7 @@ kbd.bt:has(>.forma){vertical-align:-.14em}
 .opcao.falta .preco{color:#7a5a48;text-decoration:line-through}
 .dizeres{display:grid;gap:1px;min-width:0}
 .dizeres small{font-size:max(13px,.86em);font-weight:400;line-height:1.35;color:inherit;text-align:left}
-#colo{background:rgba(27,15,16,.72);border-radius:99px;padding:.16em .75em;color:#ffd98a}
+#colo,#jura{background:rgba(27,15,16,.72);border-radius:99px;padding:.16em .75em;color:#ffd98a}
 @container (max-width:560px){.largo{display:none}}
 /* o caderno: capa preta de couro, folhas de papel de cordel */
 #caderno{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#1a0f0b;color:#2a1611;font-size:16px;line-height:1.45;container-type:inline-size;user-select:text;-webkit-user-select:text}
@@ -112,9 +100,9 @@ kbd.bt:has(>.forma){vertical-align:-.14em}
 #folha ul{list-style:none;margin:0;padding:0}
 #folha .vazio{color:#6b4430}
 #folha div.vazio{display:grid;align-content:center;justify-items:center;height:100%;text-align:center}
-#folha button:not(.rotulo){min-height:44px;padding:0 16px;border:2px solid #7a5640;border-radius:6px;background:#f6ecd2;color:#4a130c;font-weight:600}
-#folha button:not(.rotulo):hover:enabled{background:var(--amarelo)}
-#folha button:not(.rotulo)[aria-pressed=true]{background:var(--amarelo);border-color:#7d1a12}
+#folha button:not(.rotulo,.canto){min-height:44px;padding:0 16px;border:2px solid #7a5640;border-radius:6px;background:#f6ecd2;color:#4a130c;font-weight:600}
+#folha button:not(.rotulo,.canto):hover:enabled{background:var(--amarelo)}
+#folha button:not(.rotulo,.canto)[aria-pressed=true]{background:var(--amarelo);border-color:#7d1a12}
 #folha button:disabled{cursor:not-allowed}
 #folha button.grande:disabled{opacity:.55}
 #folha.f-mapa{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:6px;padding:6px 8px 8px;overflow:hidden}
@@ -127,16 +115,28 @@ kbd.bt:has(>.forma){vertical-align:-.14em}
 #folha .lupa button{min-width:44px;font-size:15px}
 .topo{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-bottom:6px}
 .topo p,.topo h2{margin:0!important}
-.bolinhas{display:inline-flex;gap:4px}
-.bolinhas i{width:13px;height:13px;border-radius:50%;border:2px solid #7d1a12}
-.bolinhas i.cheia{background:#b72d22}
+.lados{display:grid;grid-template-columns:repeat(4,auto);gap:10px 14px;justify-content:start;margin:0 0 10px}
+.lado{display:grid;grid-template-rows:auto 1fr;gap:5px;padding:7px 10px 10px;background:#f0c645;border:3px solid #7d1a12;border-radius:5px}
+.lado b{font:400 16px/1.2 var(--titulo);color:#7d1a12;text-align:center}
+.lado span{display:flex;gap:6px;justify-content:center;align-items:center}
+#folha .canto{display:grid;place-items:center;width:58px;min-height:78px;padding:3px;background:rgba(255,248,226,.75);border:2px dashed #7d1a12;border-radius:4px;color:#7d1a12;font-size:13px;line-height:1.15}
+#folha .canto.grande{width:78px;min-height:104px}
+#folha .canto.cheio{border-style:solid;background:#fff6dc}
+#folha .canto.vez{outline:3px solid #1d7f93;outline-offset:1px;background:#fff}
+#folha .canto.fechado{background:repeating-linear-gradient(45deg,rgba(125,26,18,.2) 0 5px,transparent 5px 10px);opacity:.8}
+.canto .fig{width:48px;height:62px}
+.canto.grande .fig{width:68px;height:88px}
+.tamanho{font-weight:600;font-size:13px;color:#7d1a12}
+.pares{display:grid;gap:6px}
+.pares li{padding:7px 12px;background:#f7d978;border-radius:6px}
+.pares small{display:block;font-size:14px;line-height:1.35}
 .rotulos,.poderes,.bichos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
 .rotulo{width:100%;height:100%;display:flex;gap:12px;align-items:center;padding:7px 10px;text-align:left;color:#2a1611;background:rgba(255,248,226,.55);border:2px solid #b8996a;border-radius:6px}
 .rotulo:enabled:hover{border-color:#7d1a12}
 .rotulo.colado{background:#f7d978;border-color:#7d1a12}
 .rotulo .fig{width:51px;height:66px;flex:none}
 .rotulo b{display:block}
-.rotulo .bolinhas{margin:0 0 0 8px;vertical-align:-1px}
+.rotulo.vez{outline:3px solid #1d7f93;outline-offset:1px}
 .poderes li,.bichos li{display:flex;gap:12px;align-items:center;padding:6px 10px;background:rgba(255,248,226,.5);border-radius:6px}
 .poderes .fig{width:52px;height:52px;flex:none}
 .bichos .fig{width:92px;height:92px;flex:none}
@@ -174,7 +174,7 @@ kbd.bt:has(>.forma){vertical-align:-.14em}
 #caderno :is(button,summary,input):focus-visible,.com-controle #caderno .foco{outline:3px solid #1d7f93;outline-offset:2px}
 .com-controle #caderno .aba.foco{outline-offset:-5px}
 .com-controle #abre .foco{outline:3px solid var(--azul);outline-offset:3px}
-@container (max-width:620px){.aba{padding:0 9px;font-size:15px}#folha{padding:12px 12px 18px}.eu-dados{flex-direction:column;align-items:stretch}.eu{align-self:center}.legenda{display:none}.lupa button{padding:0 11px!important}}
+@container (max-width:620px){.aba{padding:0 9px;font-size:15px}#folha{padding:12px 12px 18px}.eu-dados{flex-direction:column;align-items:stretch}.eu{align-self:center}.legenda{display:none}.lupa button{padding:0 11px!important}.lados{grid-template-columns:repeat(2,auto)}}
 /* o folheto de cordel: gravura de um lado, estrofe do outro */
 #folheto{position:absolute;inset:0;z-index:4;container-type:size;background:#140b08;color:#1d1412;cursor:pointer;outline:none}
 #livreto{--l:min(94cqh,51.5cqw);position:absolute;inset:0;margin:auto;width:calc(var(--l)*1.88);height:var(--l);display:grid;grid-template:var(--l)/var(--l) minmax(0,1fr);background:#efdfba;box-shadow:0 0 0 2px #cdb488,0 12px 44px rgba(0,0,0,.7)}
@@ -239,8 +239,12 @@ button{font:inherit;cursor:pointer}
 .pad .act button{flex:1 1 auto;padding:0 1px}
 .pad .act .dois{order:2;flex:1 1 calc(50% - 3px);margin-top:6px}
 .pad .act button:not(.dois){font-size:13.5px;letter-spacing:-.01em}
-.pad .so-faisca{display:none}
-.tem-faisca .pad .so-faisca{display:block}
+/* o que ele ainda não aprendeu não aparece: nem o botão, nem a explicação */
+.so-caixa,.so-fogo,.so-fogos{display:none}
+:is(.tem-caixa,:has(>.tem-caixa)) .so-caixa,:is(.tem-fogo,:has(>.tem-fogo)) .so-fogo{display:block}
+/* só com o busca-pé na mão não há tipo para trocar: isso entra com o rojão ou a bombinha */
+:is(.tem-fogos,:has(>.tem-fogos)) .so-fogos{display:inline}
+:is(.tem-fogos,:has(>.tem-fogos)) .so-busca{display:none}
 @media (max-width:380px){.pad{padding-inline:4px}.pad .act{flex-basis:160px}.pad .act button:not(.dois){font-size:13px;letter-spacing:-.03em}}
 .escolhendo .pe{visibility:hidden}
 .pad button{min-width:44px;height:52px;border-radius:8px;border:2px solid #120a06;background:var(--painel);color:var(--creme);font:600 clamp(13px,3.7vw,15px) var(--letra);touch-action:none;padding:0}
@@ -320,14 +324,14 @@ a{color:#7fdcec}
 <body>
 <header><div class="meio">
 <h1>Calango</h1>
-<p>Protótipo 11: nove regiões, 99 lugares, dezoito chefes, uma abertura em cordel e dois finais. Joga com teclado, toque ou controle.</p>
+<p>Nove regiões, 99 lugares, dezoito chefes, uma abertura em cordel e dois finais. Joga com teclado, toque ou controle.</p>
 </div></header>
 <div class="lixa"></div>
 <main><div class="meio">
 <div id="jogo">
 <!--[quadro]--><div id="quadro">
 <canvas id="c" width="1200" height="675" tabindex="0" aria-label="Jogo do calango. As teclas estão listadas logo abaixo."></canvas>
-<div id="hud"><div class="esq"><div class="linha"><div id="vida"></div><div id="goles" hidden></div></div><div id="quentura"></div><span class="ficha"><i style="background-image:var(--i-tostao)"></i><span id="tostoes">0</span></span><span id="colo" hidden>pote de mel</span></div><span class="ficha" id="rabo" hidden><i></i><span id="rabotxt"></span></span></div>
+<div id="hud"><div class="esq"><canvas id="barra" width="10" height="10" aria-hidden="true"></canvas><span class="ficha"><i style="background-image:var(--i-tostao)"></i><span id="tostoes">0</span></span></div><div class="dir"><span class="ficha" id="rabo" hidden><i></i><span id="rabotxt"></span></span><span id="jura" hidden>Promessa: <span id="juratxt"></span></span><span id="colo" hidden>pote de mel</span></div></div>
 <div id="msg" role="status"></div>
 <div id="chefe" aria-hidden="true"><b id="nomechefe"></b><span><i></i><i></i></span></div>
 <div id="hint"></div>
@@ -345,7 +349,7 @@ a{color:#7fdcec}
 <button data-k="l" aria-label="Esquerda">◀</button><button data-k="dn" aria-label="Baixo">▼</button><button data-k="r" aria-label="Direita">▶</button>
 </div>
 <div class="act">
-<button data-k="f" class="so-faisca">Faísca</button><button data-k="h">Beber</button><button data-k="dash">Carreira</button>
+<button data-k="f" class="so-fogo">Fogos</button><button data-k="h">Beber</button><button data-k="dash" class="so-caixa">Caixa</button>
 <button data-k="a" class="dois">Bater</button><button data-k="j" class="dois">Pular</button>
 </div>
 </div><!--[/pad]-->
@@ -356,11 +360,11 @@ a{color:#7fdcec}
 <li><kbd>←</kbd> <kbd>→</kbd> andar</li>
 <li><kbd>Espaço</kbd> pular</li>
 <li><kbd>X</kbd> bater (com <kbd>↑</kbd> ou <kbd>↓</kbd> muda a direção)</li>
-<li><kbd>C</kbd> carreira</li>
 <li>parado, <kbd>V</kbd> beber água e se curar</li>
 <li><kbd>↑</kbd> conversar, ler, deitar</li>
 <li><kbd>↓</kbd> + <kbd>Espaço</kbd> descer da prateleira</li>
-<li>com as garras, segure para o lado da parede e vá pulando</li>
+<li class="so-caixa"><kbd>C</kbd> fechar a caixa e deslizar</li>
+<li class="so-fogo"><kbd>F</kbd> soltar fogo<span class="so-fogos"> (com <kbd>↑</kbd> ou <kbd>↓</kbd> muda o tipo)</span></li>
 <li><kbd>M</kbd> mapa e caderno</li>
 <li>ou ligue um controle</li>
 </ul>
@@ -369,7 +373,8 @@ a{color:#7fdcec}
 <li><kbd>Bater</kbd> com <kbd>▲</kbd> ou <kbd>▼</kbd> muda a direção</li>
 <li>parado, <kbd>Beber</kbd> um gole d’água cura</li>
 <li><kbd>▼</kbd> + <kbd>Pular</kbd> descer da prateleira</li>
-<li>com as garras, segure para o lado da parede e vá pulando</li>
+<li class="so-caixa"><kbd>Caixa</kbd> fecha e desliza</li>
+<li class="so-fogo"><kbd>Fogos</kbd><span class="so-busca"> solta o busca-pé</span><span class="so-fogos"> com <kbd>▲</kbd> ou <kbd>▼</kbd> muda o tipo</span></li>
 </ul>
 <ul class="teclas controle"></ul><!--[/teclas]-->
 <div class="botoes"><button id="calado">Tirar o som</button><button id="cheia">Tela cheia</button></div>
@@ -386,6 +391,8 @@ a{color:#7fdcec}
 <div class="botoes atalhos" role="group" aria-labelledby="at-visita"><button type="button" data-visita="papafigo">Papa-Figo</button><button type="button" data-visita="moca">Num-se-pode</button><button type="button" data-visita="emparedada">Emparedada</button><button type="button" data-visita="cor">Cobra de ouro</button><button type="button" data-visita="botija">Botija</button></div>
 <h3 id="at-vila">Ver a Vila com todo mundo de volta</h3>
 <div class="botoes atalhos" role="group" aria-labelledby="at-vila"><button type="button" data-visita="vila">Vila cheia</button></div>
+<h3 id="at-caixa">Experimentar os rótulos e as promessas</h3>
+<div class="botoes atalhos" role="group" aria-labelledby="at-caixa"><button type="button" data-visita="rotulos">Rede do Mirante, com todos os rótulos</button></div>
 <h3 id="at-filme">Ver os folhetos (os finais entregam a história)</h3>
 <div class="botoes atalhos" role="group" aria-labelledby="at-filme"><button type="button" data-filme="abertura">Abertura</button><button type="button" data-filme="final1">Final</button><button type="button" data-filme="final2">Final completo</button></div>
 </section>

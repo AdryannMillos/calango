@@ -2,7 +2,7 @@
 VIZINHAS.w7.push('w6'); // não tem porta, mas é logo ali
 const noColo=()=>feitos.has('cantiga')&&!feitos.has('final2')&&cur.id==='w6'&&fera?.id==='caudal'&&fera.abre>.62&&!fera.entrada;
 /* acorda deitado na rede de uma sala */
-function acordaNa(id,diz,n=420){derrotados.clear();cp=Math.max(0,redes.findIndex(r=>r.sala===id));const r=redes[cp];Object.assign(p,{x:r.x-p.w/2,y:r.y-p.h,vx:0,vy:0,hp:p.max,inv:0,knock:0,atk:0,rest:true,face:1,dashT:0,onGround:true,safe:{x:r.x+18,y:r.y-20}});encheQuartinha();estado='jogo';entraSala(SALA[id],true);escuro=1;riscaMapa();trazDonos();descem.length=0;guardaJogo();if(diz)msg(diz,n)}
+function acordaNa(id,diz,n=420){zeraPose();derrotados.clear();cp=Math.max(0,redes.findIndex(r=>r.sala===id));const r=redes[cp];Object.assign(p,{x:r.x-p.w/2,y:r.y-p.h,vx:0,vy:0,hp:p.max,inv:0,knock:0,atk:0,rest:true,face:1,onGround:true,safe:{x:r.x+18,y:r.y-20}});encheQuartinha();encheFogos();estado='jogo';entraSala(SALA[id],true);escuro=1;riscaMapa();trazDonos();descem.length=0;guardaJogo();if(diz)msg(diz,n)}
 /* entrar no meio das caudas: ele fica em paz, e a luta de verdade é lá dentro */
 const PORTA_CAUDAL={k:'caudal',sala:'w6',faz(){
  vencidas.add('caudal');som('visagem');portaFechada=false;fera.vx=fera.vy=0;for(const q of tralhas)q.fim=1;

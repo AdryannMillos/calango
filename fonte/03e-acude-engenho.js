@@ -5,8 +5,8 @@ sala('u1','acude','Chão Rachado',0,0,60,18,'vazante',[[0,15],[20,15],[30,15.4],
  placas:[[6,'Açude do Coronel Teiú. Água só com licença.'],[55,'Canoas encalhadas, para a direita.']],recados:[[32,'Régua do açude','A régua marca até onde a água ia. A última marca, bem rente ao chão, tem a data da Retirada.']],
  deco:'regua 32|barco 13 1|galho 27 1|taboa 45|cerca 5|taboa 50|caveira 39'});
 sala('u2','acude','Canoas Encalhadas',0,0,50,24,'vazante',[[0,21],[50,21]],
- 'e:17,4 d:17,4 #0,0,2,17 #48,0,2,17 #6,17,6,4 =13,14,5 #20,15,6,6 =27,12,5 =34,15,5 b:30,4 #28,21,2,3 #34,21,2,3 =30,23,2 =40,11,5 =33,8,4 =25,7,4 =17,9,4 =9,10,5 =3,7,4 =41,18,3',{
- rede:43,ouro:'11,10 27,7 35,8 42,11 15,14',cofres:'22,15 26.5,7 4,7',bichos:'gar 37 35-39|cag 16 12-19|mur 22,9|gar 9 6-12|per 45 38-47',npc:[['barqueiro',46]],
+ 'e:17,4 d:17,4 #0,0,2,17 #48,0,2,17 #6,17,6,4 =13,14,5 #20,15,6,6 .20,20,1,1 .21,19,4,2 =27,12,5 =34,15,5 b:30,4 #28,21,2,3 #34,21,2,3 =30,23,2 =40,11,5 =33,8,4 =25,7,4 =17,9,4 =9,10,5 =3,7,4 =41,18,3',{
+ rede:43,ouro:'11,10 27,7 35,8 42,11 15,14',cofres:'23,21 26.5,7 4,7',bichos:'gar 37 35-39|cag 16 12-19|mur 22,9|gar 9 6-12|per 45 38-47',npc:[['barqueiro',46]],
  placas:[[37,'Galeria da barragem, buraco abaixo. Escura.']],deco:'barco 9,17 1|barco 23,15 1.1|canoa 38|taboa 4|taboa 27|vara 14|barco 17 .8'});
 sala('u3','acude','Vazante',0,0,54,20,'vazante',[[0,17],[54,17]],
  'e:13,4 d:13,4 #0,0,2,13 #52,0,2,13 #8,14,4,6 b:20,8 .12,17,20,3 #12,17,8,3 #28,17,4,3 =15,11,4 =21,14,3 =25,11,4 =31,13,3 #34,14,5,3 =41,11,4 =46,8,4 =9,8,4 =18,7,4 .40,17,8,2 #40,19,8,1',{
@@ -18,8 +18,8 @@ sala('u4','acude','Cidade Afogada',0,0,50,36,'azul',[[0,33],[50,33]],
  placas:[[5,'Poço dos cágados, para a esquerda.',31]],recados:[[14.5,'Sino da igreja','O sino ainda está preso na torre. Quando a corrente passa, ele bate sozinho, uma vez, bem baixinho.',20],[34.5,'Porta com nome','“Família Preá. Não repare a bagunça, voltamos logo.”',33]],
  deco:'igreja 15,20|casinha 34.5,16|casinha 44|casinha 24|taboa 8|taboa 29'});
 sala('u5','acude','Comporta',0,0,30,38,'barragem',[[0,35],[30,35]],
- 'e:7,4 #0,0,30,2 #0,11,7,3 e:31,4 #0,14,2,17 #0,2,2,5 c:14,4 =14,2,2 =9,8,3 =17,5,4 =12,11,4 #20,10,8,3 =15,15,4 #2,18,8,3 =12,20,4 #18,22,10,3 =12,25,4 #2,27,7,2 =11,30,4 =18,28,4 #28,2,2,33 K7,7,1,4@comporta',{
- alavs:[[10.5,'comporta',8]],agua:'2,31.5,26,4',balsa:'16,34,16,24,3,420',ouro:'23,10 5,18 24,22 4,27 24,34',caudas:'26,10',lascas:'3,18',cofres:'26,22',bichos:'per 23 20-27|pir 15 5-25|mor 10,3|per 22 19-27|mor 24,13',
+ 'e:7,4 #0,0,30,2 #0,11,7,3 e:31,4 #0,14,2,17 #0,2,2,5 c:14,4 =14,2,2 =9,8,3 =17,5,4 =12,11,4 #20,10,8,3 =15,15,4 #2,18,8,3 =12,20,4 #18,22,10,3 =12,25,4 #2,27,7,2 =11,30,4 =18,28,4 #28,2,2,33 #7,2,1,5 K7,7,1,4@comporta',{
+ alavs:[[10.5,'comporta',8]],agua:'2,31.5,26,4',balsa:'16,34,16,24,2,420',ouro:'23,10 5,18 24,22 4,27 24,34',caudas:'26,10',lascas:'3,18',cofres:'26,22',bichos:'per 23 20-27|pir 15 5-25|mor 10,3|per 22 19-27|mor 24,13',
  placas:[[5,'A comporta só abre por dentro. Dê a volta pela galeria.',11],[16.5,'Casa de bombas, lá em cima.',15],[6,'Galeria, para a esquerda.']],deco:'valvula 25,10|valvula 22,22|cano 27,22'});
 sala('u6','acude','Casa de Bombas',0,0,36,18,'barragem',[[0,15],[36,15]],
  'b:5,4 #0,0,36,2 #3,15,2,3 #9,15,2,3 =5,17,2 d:11,4 #34,2,2,9 #0,2,2,13 =12,11,3 =17,8,4 =23,11,3 =28,8,4 =8,7,3',{
@@ -39,17 +39,17 @@ sala('u10','acude','Lagoa do Boitatá',0,0,50,24,'noite',[[0,21],[50,21]],
 
 /* ===== Engenho Mal-Assombrado ===== */
 sala('e1','engenho','Canavial',0,0,62,20,'noite',[[0,17],[18,17],[28,16.6],[44,17],[62,17]],
- 'e:13,4 d:13,4 #0,0,2,13 #60,0,2,13 =7,13,4 =13,10,4 #20,13,4,4 =26,11,4 =32,8,4 =38,11,4 #44,12,5,5 =51,9,4 =45,6,4 =25,5,4 =55,13,3 =50,14,2 =42,14,2',{
- ouro2:'26,5', ouro:'15,10 34,8 53,9 47,6',cofres:'46,12',bichos:'vis 16,11|rat 30 25-37|vis 40,8|cab 34,5|rat 55 50-58',
+ 'e:13,4 d:13,4 #0,0,2,13 #60,0,2,13 =7,13,4 =13,10,4 #20,13,4,4 =26,11,4 =32,8,4 =38,11,4 #44,12,5,5 .48,16,1,1 .45,15,3,2 =51,9,4 =45,6,4 =25,5,4 =55,13,3 =50,14,2 =42,14,2',{
+ ouro2:'26,5', ouro:'15,10 34,8 53,9 47,6',cofres:'46.5,17',bichos:'vis 16,11|rat 30 25-37|vis 40,8|cab 34,5|rat 55 50-58',
  placas:[[5,'Canavial do Engenho. Se o chão tremer sem trovoada, não corra. Pare, segure {baixo} e feche-se na caixa.'],[57,'Bagaceira, para a direita.']],recados:[[15,'Folha pregada na cana',['“Assombração mora na boca de quem conta. De noite, na calçada, tinha uma para cada criança.','O povo foi embora, e as histórias ficaram sem contador. Sem quem conte, elas saíram andando.','Cada uma tem uma regra. Quem sabe a regra, passa.”'],17]],
  deco:'canavial 10|canavial 27|canavial 35|canavial 56|espantalho 18|canavial 50'});
 sala('e2','engenho','Bagaceira',0,0,42,22,'noite',[[0,19],[42,19]],
- 'e:15,4 d:15,4 #0,0,2,15 #40,0,2,15 c:18,4 =20,2,2 =21,5,3 =26,7,3 =23,10,3 =26,13,2 =23,16,3 #28,15,6,4 =32,11,4 =35,8,4 #6,16,5,3 =8,12,4 =4,9,3',{
- ouro2:'5,9', rede:35.5,ouro:'10,12 34,11 37,8 30,15',cofres:'32,15',bichos:'rat 31 28-34|cab 31,6|vis 30,8|rat 8,16 6-10',npc:[['cururu',26.4]],
+ 'e:15,4 d:15,4 #0,0,2,15 #40,0,2,15 c:18,4 =20,2,2 =21,5,3 =26,7,3 =23,10,3 =26,13,2 =23,16,3 #28,15,6,4 .33,18,1,1 .29,17,4,2 =32,11,4 =35,8,4 #6,16,5,3 =8,12,4 =4,9,3',{
+ ouro2:'5,9', rede:35.5,ouro:'10,12 34,11 37,8 30,15',cofres:'30.5,19',bichos:'rat 31,15 28-34|cab 31,6|vis 30,8|rat 8,16 6-10',npc:[['cururu',26.4]],
  placas:[[11.6,'Bagaceira. Aqui se jogava o que sobrava da cana, e o que sobrava da gente.'],[29.6,'Sobrado, lá em cima. Moenda, para a direita.',15]],velas:'27,13 24.6,10 27,7 22.6,5',deco:'barril 31.6,15|barril 7,16|canavial 4|galho 38 1'});
 sala('e3','engenho','Moenda',0,0,46,30,'casarao',[[0,27],[46,27]],
  'e:23,4 #0,0,46,2 #0,2,2,21 d:9,4 #44,2,2,7 #38,13,8,3 #44,16,2,11 =6,23,3 =10,20,4 =16,17,4 =10,14,4 =16,11,4 #22,8,6,3 =31,10,4 =33,16,4 =36,20,4 =30,23,4 =4,10,4 =3,6,4 P2,23,1,4 P43,9,1,4',{
- pilao:'13.2,2,20,2,200 19.8,2,17,2,200,.5 28.6,2,27,2,180 35,2,16,2,220,.3',balsa:'23,26,23,12,4,460',ouro:'12,14 24,8 38,20 5,6 41,27',lascas:'21,27',chefe:'perna',caudas:'4,6',cofres:'25.5,8',bichos:'mam 20 15-26|mam 24 22-27|rat 36 32-42|cab 8,8',
+ pilao:'13.2,2,20,2,200 19.8,2,17,2,200,.5 28.6,2,27,2,180 35,2,16,2,220,.3',balsa:'23,26,23,12.5,4,460',ouro:'12,14 24,8 38,20 5,6 41,27',lascas:'21,27',chefe:'perna',caudas:'4,6',cofres:'25.5,8',bichos:'mam 20 15-26|mam 24 22-27|rat 36 32-42|cab 8,8',
  placas:[[4,'Moenda. Quem não presta atenção vira bagaço.'],[41,'Casa das caldeiras, para a direita.',13]],deco:'moenda 9|moenda 34|roda 25,17 34|roda 31,13 22|barril 39,13'});
 sala('e4','engenho','Casa das Caldeiras',0,0,46,26,'forno',[[0,23],[46,23]],
  'e:9,4 #0,0,46,2 #0,13,8,4 #0,2,2,7 =10,12,4 #16,14,6,3 =24,12,4 #30,14,6,3 =38,11,4 =41,8,3 =11,18,4 =25,19,4 =37,18,4 b:40,4 #38,23,2,3 #44,2,2,24 =40,25,2 #0,17,2,6 =4,20,4 =18,8,4 =30,8,4',{

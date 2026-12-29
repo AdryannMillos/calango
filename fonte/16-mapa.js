@@ -65,6 +65,8 @@ const mostra=(r,tudo)=>r.fora?0:tudo?2:!folhas.has(r.regiao)?0:riscadas.has(r.id
 const naFolha=(r,o)=>o.lado==='d'?[r.w,pisoFolha(o)]:o.lado==='e'?[0,pisoFolha(o)]:[o.a+o.n/2,o.lado==='c'?0:r.h],pisoFolha=o=>o.piso>1e8?o.a+o.n/2:Math.min(o.piso/T-2,o.a+o.n/2);
 const talhadas={};
 const caixaDe=rs=>{const x0=Math.min(...rs.map(r=>r.mx)),y0=Math.min(...rs.map(r=>r.my)),x1=Math.max(...rs.map(r=>r.mx+r.w)),y1=Math.max(...rs.map(r=>r.my+r.h));return{x:(x0+x1)/2,y:(y0+y1)/2,w:x1-x0,h:y1-y0}};
+/* ainda tem alguma coisa para achar nesta sala? */
+const guardaCoisa=r=>premios.some(q=>q.sala===r.id&&!peguei.has(q.id))||r.veus.length>0&&!abriu(r)||cofres.some(c=>c.sala===r.id&&!ouroPego.has(c.id));
 /* v: {x,y} o meio, em blocos; z: pontos por bloco; dpr: pontos por pixel da página */
 function pintaMapa(c,v,o={}){
  const g=pincel(c),W=c.width,H=c.height,dpr=o.dpr||1,k=trava(Math.min(W,H*1.6)/1100,.55*dpr,1.5*dpr),z=v.z,X=x=>W/2+(x-v.x)*z,Y=y=>H/2+(y-v.y)*z,tudo=o.tudo,longe=z<2.1*dpr,b=20*k;
@@ -98,6 +100,8 @@ function pintaMapa(c,v,o={}){
  for(const d of Object.values(CHEFES)){const r=SALA[d.sala],m=st.get(r.id);if(!m||!(tudo||m===2||tem_('chefe')&&visitadas.has(r.id))||!PEGADA[d.id])continue;marca(r.mx+r.w/2,r.my+r.h*(longe?.5:.62),s*(longe?.8:1.15),()=>{for(const[cr,z_]of[[TINTA,2.6],[vencidas.has(d.id)&&!tudo?CLARO:'#c4392b',0]]){g.fillStyle=g.strokeStyle=cr;PEGADA[d.id](g,z_)}})}
  if(carimbos.has('cauda')&&!tudo)for(const q of premios)if(q.tipo==='cauda'&&!peguei.has(q.id)&&st.get(q.sala)===2){const r=SALA[q.sala];marca(r.mx+r.w-4,r.my+4,s*.7,()=>{for(const[cr,l]of[[TINTA,11],['#7fe6f2',6]]){g.strokeStyle=cr;g.lineWidth=l;g.lineCap='round';g.beginPath();g.moveTo(10,-5);g.bezierCurveTo(2,-12,-2,6,-10,-3);g.stroke()}})}
  if(carimbos.has('toca')&&!tudo)for(const r of salas)if(r.segredo&&!r.fora&&folhas.has(r.regiao)&&!visitadas.has(r.id))marca(r.mx+r.w/2,r.my+r.h/2,s,()=>{for(const[cr,l]of[[TINTA,8],['#c4392b',4]]){g.strokeStyle=cr;g.lineWidth=l;g.lineCap='round';g.beginPath();g.moveTo(-8,-8);g.lineTo(8,8);g.moveTo(8,-8);g.lineTo(-8,8);g.stroke()}});
+ // promessa Boca Fechada: uma estrela onde ainda ficou alguma coisa para achar
+ if(dons.has('boca')&&!tudo)for(const[r,m]of ve)if(m&&visitadas.has(r.id)&&dentro(r)&&guardaCoisa(r))marca(r.mx+4,r.my+4,s*.62,()=>{for(const[cr,z_]of[[TINTA,2.6],['#ffcf3f',0]]){g.fillStyle=cr;estrela(g,0,0,9+z_,5,.46);g.fill()}});
  // nomes: de perto, o de cada sala que couber; de longe, o de cada região
  if(!longe){
   const q=trava(z*3.3,12.5*dpr,19*dpr),ocupa=[];g.font=`400 ${q}px Rye,Georgia,serif`;

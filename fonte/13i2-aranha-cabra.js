@@ -25,10 +25,10 @@ receita({
 /* filhote de caranguejeira: corre para cima dele e cai com um golpe */
 MOB.fil={w:12,h:8,hp:.9,n:0,chao:1,cores:['#5a4436','#c98a5a','#1b0f10'],anda(e,o){avisa(e,e.modo==='arma');if(empurrado(e));else if(e.modo==='arma'){e.vx=0;if(e.mt>=18){vira(e,'pula');e.vy=-3.6;e.vx=e.dir*2.4;e.onGround=false}}else if(e.modo==='pula'){if(e.onGround){e.vx=0;vira(e,'cansa')}}else if(e.modo==='cansa'){if(e.mt>30)vira(e,'anda')}else{encara(e,o.dx);e.vx=e.dir*1.2;if(perto_(o,38,24)&&e.onGround)vira(e,'arma')}mover(e,.4,7)}};
 
-/* ---------- Cabriola, no curral: cabra de chifre em brasa e bafo de fogo. Vencida, dá a labareda ---------- */
+/* ---------- Cabriola, no curral: cabra de chifre em brasa e bafo de fogo. Vencida, larga o rojão que tinha engolido ---------- */
 receita({
  id:'cabra',nome:'Cabriola',sala:'k5',vida:52,tostoes:22,roteiro:['marrada','bafo','salto','cospe'],
- arena:arenaDe('k5',10,38,{portas:[152,616],teto:2}),fora:[em('k5',116),em('k5',660)],premio:['labareda',24,17],repouso:31,
+ arena:arenaDe('k5',10,38,{portas:[152,616],teto:2}),fora:[em('k5',116),em('k5',660)],premio:['rojao',24,17],repouso:31,
  dicas:['Antes do bafo ela puxa o ar: suba na prateleira ou passe para trás dela.','Ela pula de prateleira em prateleira. Espere embaixo e bata quando ela pousar.'],cores:['#3a2a30','#ff8a2a','#ffd27a'],
  nova:v=>({w:38,h:36,x:SALA.k5.x*T+(v?31:27)*T-19,y:SALA.k5.y*T+17*T-36,dir:-1,bafo:0}),
  corpo:e=>e.modo==='bafo'||e.modo==='cospe'?[]:[{x:e.x+6,y:e.y+8,w:e.w-12,h:e.h-10}],

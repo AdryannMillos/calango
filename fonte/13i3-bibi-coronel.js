@@ -1,7 +1,8 @@
-/* ---------- Bibiana, a calanga que ficou: baladeira, pulo e pé ligeiro. Não é inimiga: quer saber se ele não vai fugir de novo ---------- */
+/* ---------- Bibiana, a calanga que ficou: baladeira, pulo e pé ligeiro. Não é inimiga: quer saber se ele não vai fugir de novo.
+   Vencida, lembra a ele como é que calango anda em parede ---------- */
 receita({
- id:'bibi',nome:'Bibiana',sala:'k10',vida:81,tostoes:24,roteiro:['tiro','chute','tripla'],
- arena:arenaDe('k10',14,37,{portas:[216,600],teto:1}),fora:[em('k10',176),em('k10',622)],premio:['riscada',25,17],repouso:31,
+ id:'bibi',nome:'Bibiana',sala:'k10',vida:58,tostoes:24,roteiro:['tiro','chute','tripla'],
+ arena:arenaDe('k10',14,37,{portas:[216,600],teto:1}),fora:[em('k10',176),em('k10',622)],premio:['cola',25,17],repouso:31,
  dicas:['A pedra da baladeira volta se você bater nela na hora certa.','Quando Bibiana cruza os braços, não bata: ela está esperando o golpe.'],cores:['#e8a07a','#4fb0c8','#f1e2c0'],
  dizDuro:'Ela aparou. Espere ela baixar a guarda.',
  nova:v=>({w:13,h:24,x:SALA.k10.x*T+(v?31:29)*T,y:SALA.k10.y*T+17*T-24,dir:-1}),

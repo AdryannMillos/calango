@@ -3,8 +3,8 @@
    ^  espinheiro               ~  borda invisível (céu)
    g  chão ondulado            T  tampa de poço (só abre por baixo)
    P  portão de arena          V  redemoinho (os dois só fecham durante a luta)
-   B  parede rachada (chifre)  a  assoalho podre (pisada de brasa)
-   D  porta de candeia (faísca acende e abre)   K  porteira com tramela (abre de um lado só)
+   B  parede rachada (caixa com chifre)   a  assoalho podre (bombinha)
+   D  porta de candeia (busca-pé acende e abre)   K  porteira com tramela (abre de um lado só)
    f  parede de mentira (parece pedra e não é)
    C  laje que esfarela        Z  zabumba (joga para o alto)
    As salas não ficam encostadas: cada abertura na borda é uma porta, e a lista LIGA diz em que porta ela dá */
@@ -28,6 +28,7 @@ function curva(pontos,w){
 }
 /* obstáculos que somem para sempre depois de vencidos: cada retângulo tem um nome, que vai para o progresso */
 const SOME='BaDK',PASSA='.=TBaDKPVfCZ';
+/* fresta: buraco de um bloco de altura. Em pé ele não passa; fechado na caixa, desliza por dentro. Só em chão reto: terra ondulada deixa o vão mais alto */
 /* recheio de uma sala nova, escrito em blocos: "12,8 30,6" são dois lugares. Um lugar x,j quer dizer "em pé na fileira j" */
 const nums=s=>s.trim().split(/\s+/).map(q=>q.split(',').map(Number)),RECHEIO=['ouro','ouro2','caudas','lascas','agua','raso','vento','pilao','fogo','balsa','velas','cofres','brilhos','cachoeira','neblina'];
 const corridas=(g,ch)=>{const o=[];g.forEach((l,j)=>{for(let i=0;i<l.length;i++)if(l[i]===ch){let k=i;while(l[k]===ch)k++;o.push({i,j,n:k-i,t:0,fora:0});i=k}});return o};
@@ -141,7 +142,7 @@ sala('r','gruta','Rio escondido',0,64,44,20,'gruta',[[0,14],[14,14],[17,16.8],[2
  F(12,2,2,1,'=');F(7,5,3,1,'=');F(12,8,3,1,'=');F(7,11,3,1,'=');
  // teto baixo sobre o rio e as lajes por cima da água
  F(17,2,27,3);F(24,5,6,2);F(18,13,3,1,'=');F(23,14,3,1,'=');F(28,15,3,1,'=');
- // a pedra no meio da correnteza e o barranco de limo, onde a garra escorrega
+ // a pedra no meio da correnteza e o barranco de limo, onde a mão dele escorrega
  F(32,15,3,5);F(36,10,8,10);F(43,6,1,4,'.');
  // a cisterna velha, à esquerda, e o sumidouro no leito do rio: só desce quem boia
  F(0,10,1,4,'.');F(25,17,3,3,'.');

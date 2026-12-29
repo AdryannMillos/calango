@@ -2,16 +2,16 @@
 /* o navegador não avisa quando um botão é apertado: é preciso olhar o controle a cada quadro. Aqui ele vira os mesmos sinais
    do teclado e, com papel na tela, vira setas, escolher e voltar. Os botões são contados pelo lugar em que ficam: 0 embaixo,
    1 à direita, 2 à esquerda, 3 em cima, 4 e 5 ombros, 6 e 7 gatilhos, 8 select, 9 start, 10 e 11 alavancas, 12 a 15 direcional */
-const BOTOES_DE_FABRICA={pular:[0],bater:[2],curar:[1],conversa:[3],carreira:[7,5],faisca:[6,4],mapa:[8],caderno:[9]},
- ACOES=[['pular','Pular'],['bater','Bater'],['curar','Beber água'],['carreira','Carreira'],['faisca','Faísca'],['conversa','Conversar'],['mapa','Mapa'],['caderno','Caderno']],
- SINAIS=[['pular','j'],['bater','a'],['curar','h'],['carreira','dash'],['faisca','f']],DIRS=['l','r','u','dn'],
+const BOTOES_DE_FABRICA={pular:[0],bater:[2],curar:[1],conversa:[3],fechar:[7,5],fogo:[6,4],mapa:[8],caderno:[9]},
+ ACOES=[['pular','Pular'],['bater','Bater'],['curar','Beber água'],['fechar','Fechar a caixa'],['fogo','Fogos'],['conversa','Conversar'],['mapa','Mapa'],['caderno','Caderno']],
+ SINAIS=[['pular','j'],['bater','a'],['curar','h'],['fechar','dash'],['fogo','f']],DIRS=['l','r','u','dn'],
  ESCRITO={letras:['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3'],trocadas:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3'],simbolos:['✕','○','□','△','L1','R1','L2','R2','Select','Start','L3','R3']},
  CORES_BOTAO={letras:['#93d65e','#ff9a8a','#86c1ff','#ffd95f'],simbolos:['#a6beff','#ff9c94','#f5b0e0','#8fe0c0']},
  CRU=[2,1,3,0], // controle que o navegador não conhece: no USB comum a conta dos botões começa em cima e segue pela direita
  // no Android, mesmo o controle desconhecido já chega com os botões na ordem de sempre
  NA_ORDEM=g=>g.mapping==='standard'||/android/i.test(navigator.userAgent)&&g.buttons.length>15;
 let BOTOES={...BOTOES_DE_FABRICA};
-try{const d=JSON.parse(AJUSTE.botoes||'null');if(d)for(const a in BOTOES)if(Array.isArray(d[a])&&d[a].length&&d[a].every(i=>i>=0&&i<12&&i%1===0))BOTOES[a]=d[a]}catch{}
+try{const d=JSON.parse(AJUSTE.botoes||'null');if(d){d.fechar??=d.carreira;d.fogo??=d.faisca}if(d)for(const a in BOTOES)if(Array.isArray(d[a])&&d[a].length&&d[a].every(i=>i>=0&&i<12&&i%1===0))BOTOES[a]=d[a]}catch{}
 if(!ESCRITO[AJUSTE.letras]&&AJUSTE.letras!=='numeros')AJUSTE.letras='';
 const CTRL={i:-1,g:null,tem:new Map(),tipo:'letras',sabe:true,share:false,segura:new Set(),vez:{},foco:null,onde:'',desde:0,visto:0,falta:0,uso:-1e9,tremor:0,caiu:false,pede:null,apresentado:false,avisou:false,barrado:false};
 
@@ -132,7 +132,7 @@ const mexiveis=()=>[...$('folha').querySelectorAll('button:not(:disabled),summar
 function controleNoCaderno(s,novo,dx,dy,{sim,nao,deu}){
  if(nao)return fechaCaderno();if(deu('mapa')&&!sim)return abreCaderno('mapa');
  if(novo.includes(4))return passaFolha(-1);if(novo.includes(5))return passaFolha(1);
- if(aba==='mapa'&&folhas.size){
+ if(aba==='mapa'&&$('mc')){
   const k=visao.dpr/visao.z*11,z=s.rt-s.lt;if(s.mx||s.my){visao.x+=s.mx*k;visao.y+=s.my*k;redesenha()}
   if(Math.abs(z)>.1)zoomMapa(1+z*.028);if(deu('conversa')){som('letra');visao.toda=!visao.toda;olhaMapa(visao.toda)}return;
  }
@@ -165,7 +165,7 @@ function refazFolha(){
 /* a linha de baixo do caderno: o que cada botão faz ali */
 function poeGuia(){
  const g=$('guia');g.hidden=!noControle||!pausado;if(g.hidden)return;g.textContent='';
- for(const t of CTRL.caiu?['O controle desligou e o jogo parou. Ligue de novo e aperte um botão, ou siga '+(TOQUE?'pela tela.':'pelo teclado.')]:['{#4} {#5} outra folha',...(aba==='mapa'&&folhas.size?['{lados} {cima} {baixo} andar','{#6} {#7} longe e perto','{conversa} sertão inteiro']:['{cima} {baixo} procurar','{ok} usar']),'{volta} fechar'])g.append(poeDica(el('span'),t));
+ for(const t of CTRL.caiu?['O controle desligou e o jogo parou. Ligue de novo e aperte um botão, ou siga '+(TOQUE?'pela tela.':'pelo teclado.')]:['{#4} {#5} outra folha',...(aba==='mapa'&&$('mc')?['{lados} {cima} {baixo} andar','{#6} {#7} longe e perto','{conversa} sertão inteiro']:['{cima} {baixo} procurar','{ok} usar']),'{volta} fechar'])g.append(poeDica(el('span'),t));
 }
 
 /* ===== ajustes do controle ===== */

@@ -13,7 +13,7 @@ const FIOS=LIGA.trim().split(/\s+/).map(l=>{const[q,vao]=l.split(':'),[a,b]=q.sp
 for(const{l,a,b}of FIOS){const A=SALA[a[0]]?.portas[a[1]],B=SALA[b[0]]?.portas[b[1]];
  if(!A||!B)throw new Error('ligação '+l+': falta '+(A?b:a).join('.'));A.para={sala:b[0],porta:B};B.para={sala:a[0],porta:A}}
 
-/* pedra com limo: sólida como as outras, mas a garra escorrega */
+/* pedra com limo: sólida como as outras, mas a mão dele escorrega */
 const LIMO=[['r',36,10,1,8]];
 for(const[id,x,y,w,h]of LIMO){const r=SALA[id];r.limo=r.limo||new Set();for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)r.limo.add(j*r.w+i)}
 /* o que já saiu do caminho: parede quebrada, assoalho afundado, porta de candeia e porteira abertas */

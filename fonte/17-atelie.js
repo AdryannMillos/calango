@@ -1,6 +1,6 @@
 /* ---------- ateliê: tudo de perto, e o antes e depois ---------- */
 const LISTA={
- calango:{nome:'Calango',poses:[['parado','Parado'],['corre','Correndo'],['sobe','Pulando'],['golpeA','Golpe'],['golpeCima','Para cima'],['golpeBaixo','Para baixo'],['dash','Carreira'],['parede','Na parede'],['bebe','Bebendo água'],['foge','Fuga']]},
+ calango:{nome:'Calango',poses:[['parado','Parado'],['corre','Correndo'],['sobe','Pulando'],['golpeA','Golpe'],['golpeCima','Para cima'],['golpeBaixo','Para baixo'],['bebe','Bebendo água'],['foge','Fuga']]},
  esc:{nome:'Escorpião',poses:[['anda','Andando'],['arma','Avisando'],['bote','Ferroada']]},
  car:{nome:'Carcará',poses:[['voa','Voando'],['arma','Avisando'],['merg','Mergulho']]},
  gal:{nome:'Galo de barro',poses:[['anda','Andando'],['arma','Avisando'],['pula','Pulando']]},
@@ -47,13 +47,12 @@ function desenhaMesa(){
   const x=w*.5,golpe=gesto[0]==='g';let u=t,o={fase:t*.42},ex={},y=y0;
   if(golpe){u=Math.min(14,cic(46,5)*.8);o={ar:gesto==='golpeBaixo'};ex={olho:1};if(gesto==='golpeBaixo'){y-=16;ex.noAr=1}}
   if(gesto==='sobe'){const v=cic(70,18)/70,q=Math.sin(Math.PI*Math.min(1,v*1.35));y-=q*13;if(v>.74){gestoPose='parado'}else gestoPose=v<.37?'sobe':'cai';ex={noAr:1}}else gestoPose=gesto;
-  if(gesto==='parede'){y-=8;ex={noAr:1}}if(gesto==='dash')ex={olho:1};
   if(gesto==='bebe'){u=Math.min(48,cic(84,28));ex={leva:levaQuartinha(u),olho:viraGole(u)>.4?2:0}}
   if(gesto==='foge')ex={cauda:false,boca:1.1,olho:4,semArma:true};
   if(y>y0-1)chao(x,20);else chao(x,15);
   const alvo=poseDe(gestoPose,u,o);mesaPose=mesaPose?misturaPose(mesaPose,alvo,golpe?.5:.24):alvo;
   if(ex.aceso){g.globalCompositeOperation='lighter';clareia(g,'#ffa440',x+10,y-22,34,.5*ex.aceso);g.globalCompositeOperation='source-over'}
-  calango(g,x,y,1,{pose:mesaPose,t,traje,arma,garras:p?.garras||gesto==='parede',...ex});
+  calango(g,x,y,1,{pose:mesaPose,t,traje,arma,rotulo:colados.frente,...ex});
   if(golpe)riscoVivo(g,x+(gesto==='golpeA'?3:1),y-(gesto==='golpeCima'?17:gesto==='golpeBaixo'?9:13),1,gesto==='golpeCima'?'u':gesto==='golpeBaixo'?'d':'s',false,u/14,arma);
  }else{
   const x=w*.48;g.save();if(LISTA[quem].novo)chefeNaMesa(g,w,y0,t,cic,chao);const k=quem==='mor'?1.5:quem==='sapo'?1.08:1.3;
@@ -111,27 +110,27 @@ function montaAtelie(){
 
 /* antes e depois: a foto antiga do protótipo 3 e a mesma ideia de cena no jogo de agora */
 const PARES=[['s','Terreiro',{x:424,cx:356}],['l','Lajedo',{x:522,cx:440,bicho:1}],['a','Lajedo alto',{x:262,y:336,cx:250,bicho:1}],['g','Gruta',{x:270,cx:236,bicho:1}]];
-let par='s';const depois={};
+let salaPar='s';const depois={};
 function fotografa(id){
  const o=PARES.find(q=>q[0]===id)[2],r=SALA[id],g0={cur,camX,camY,camAX,camAY,estado,bichos,caidos,cauda,quadro,tremor,escuro,faiscas,fera,tralhas,p:{...p},vis:{...vis}};fera=null;tralhas=[];
- cur=r;trocaClima(r.clima);Object.assign(p,{x:r.x*T+o.x-5,y:r.y*T+(o.y||r.chao[o.x])-20,vx:0,vy:0,face:1,onGround:true,rest:false,atk:0,inv:0,knock:0,dashT:0,goleT:0,hasTail:true,t:30,pouso:0,liso:false});p.px=p.x;p.py=p.y;estado='jogo';cauda=null;tremor=escuro=0;faiscas=[];quadro=40;vis.rastro=[];vis.nome='parado';vis.pose=vis.de=poseDe('parado',30);
+ cur=r;trocaClima(r.clima);Object.assign(p,{x:r.x*T+o.x-5,y:r.y*T+(o.y||r.chao[o.x])-20,vx:0,vy:0,face:1,onGround:true,rest:false,atk:0,inv:0,knock:0,goleT:0,hasTail:true,t:30,pouso:0});zeraPose();p.px=p.x;p.py=p.y;estado='jogo';cauda=null;tremor=escuro=0;faiscas=[];quadro=40;vis.rastro=[];vis.nome='parado';vis.pose=vis.de=poseDe('parado',30);
  poeBichos();for(const e of bichos){e.ft=8;if(id==='l'&&e.t==='esc'){e.x=r.x*T+562;e.dir=-1}if(id==='l'&&e.t==='car'){e.x=r.x*T+586;e.y=r.y*T+196;e.dir=-1}if(id==='a'&&e.t==='car'){e.x=r.x*T+316;e.y=r.y*T+276;e.dir=-1}if(id==='g'&&e.t==='esc'){e.x=r.x*T+318;e.dir=-1}e.px=e.x;e.py=e.y}
  camX=camAX=trava(r.x*T+o.cx-VW/2,r.x*T,(r.x+r.w)*T-VW);camY=camAY=trava(p.y-VH*.6,r.y*T,(r.y+r.h)*T-VH);
  desenha(1);const c=tela(960,540);pincel(c).drawImage(cv,0,0,960,540);depois[id]=c;
  ({cur,camX,camY,camAX,camAY,estado,bichos,caidos,cauda,quadro,tremor,escuro,faiscas,fera,tralhas}=g0);Object.assign(p,g0.p);Object.assign(vis,g0.vis);trocaClima(cur.clima);
- fixas.delete(id);if(id===par)mostraPar();
+ fixas.delete(id);if(id===salaPar)mostraPar();
 }
 /* a foto só é tirada quando a comparação aparece na tela, para não atrapalhar o jogo */
 let comparaVista=false,mesaPede=false,mesaPinta=false;
-function pedeFoto(){if(!comparaVista||depois[par]||estado==='espera')return;if(cena[par])fotografa(par);else apressa(par)}
+function pedeFoto(){if(!comparaVista||depois[salaPar]||estado==='espera')return;if(cena[salaPar])fotografa(salaPar);else apressa(salaPar)}
 async function preparaMesa(){if(!mesaPede||mesaPinta)return;if(!cena.s)return apressa('s');mesaPinta=true;await pintaMesa();fixas.delete('s')}
 function mostraPar(){
- const a=$('antes'),d=$('depois'),im=$('foto-'+par);const g=pincel(a);g.imageSmoothingEnabled=false;
+ const a=$('antes'),d=$('depois'),im=$('foto-'+salaPar);const g=pincel(a);g.imageSmoothingEnabled=false;
  const vai=()=>g.drawImage(im,0,0,960,540);im.complete?vai():im.onload=vai;
- const q=pincel(d);if(depois[par])q.drawImage(depois[par],0,0);else{q.fillStyle='#160d0b';q.fillRect(0,0,960,540);q.fillStyle='#d9bfa0';q.font='600 26px "Work Sans",sans-serif';q.textAlign='center';q.fillText('Pintando esta sala…',480,280)}
+ const q=pincel(d);if(depois[salaPar])q.drawImage(depois[salaPar],0,0);else{q.fillStyle='#160d0b';q.fillRect(0,0,960,540);q.fillStyle='#d9bfa0';q.font='600 26px "Work Sans",sans-serif';q.textAlign='center';q.fillText('Pintando esta sala…',480,280)}
 }
 function montaPares(){
- botoes('g-par','par',PARES.map(q=>[q[0],q[1]]),par,v=>{par=v;mostraPar();pedeFoto()});
+ botoes('g-par','par',PARES.map(q=>[q[0],q[1]]),salaPar,v=>{salaPar=v;mostraPar();pedeFoto()});
  const f=$('regua'),m=()=>$('compara').style.setProperty('--x',f.value+'%');f.addEventListener('input',m);m();mostraPar();
  $('veja').addEventListener('toggle',()=>{if($('veja').open)pintaMapaInteiro($('inteiro'))});
 }
@@ -139,7 +138,7 @@ function montaPares(){
 const oficina={
  disco:mostraDisco,
  quadro(){olhaDisco();if(mesaVista&&!document.hidden&&(mesaSuja||!MOLE))desenhaMesa()},
- pintou(id){if(id===par)pedeFoto();if(id==='s')preparaMesa()},
+ pintou(id){if(id===salaPar)pedeFoto();if(id==='s')preparaMesa()},
  monta(){
   montaAtelie();montaPares();
   new IntersectionObserver(e=>{mesaVista=e[e.length-1].isIntersecting}).observe(mesa);

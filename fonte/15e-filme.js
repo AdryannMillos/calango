@@ -62,5 +62,5 @@ function desenhaFilme(){
 }
 function teclaFilme(e,segurando){const k=e.code;if(e.target.closest?.('#pula,#vira')&&(k==='Enter'||k==='Space'))return false;if(k==='Escape'){if(!segurando)pulaFolheto();return true}if(['Enter','Space','KeyX','KeyZ','KeyJ','ArrowRight','ArrowDown','ArrowUp','KeyD','KeyS','KeyW'].includes(k)){if(!segurando)segueFolheto();return true}return false}
 /* escurece, muda tudo de lugar e deixa a luz voltar. puxa: para onde ele é levado enquanto isso */
-function escurece(n,faz,puxa){apaga={t:0,n,faz,puxa,x:p.x,y:p.y};estado='apaga';p.vx=p.vy=0;p.atk=p.goleT=p.dashT=0;p.rest=false;$('msg').classList.remove('on');msgT=0}
+function escurece(n,faz,puxa){zeraPose();apaga={t:0,n,faz,puxa,x:p.x,y:p.y};estado='apaga';p.vx=p.vy=0;p.atk=p.goleT=0;p.rest=false;$('msg').classList.remove('on');msgT=0}
 function andaApaga(){const a=apaga,u=Math.min(1,++a.t/a.n);p.t++;if(a.puxa){const k=suave(0,.8,u);p.x=mistura(a.x,a.puxa[0]-p.w/2,k);p.y=mistura(a.y,a.puxa[1]-p.h/2,k);if(p.t%3===0)brasa(p.x+5+acaso(-14,14),p.y+10+acaso(-14,14),0,-.6)}escuro=suave(.45,1,u);if(u>=1){apaga=null;estado='jogo';a.faz()}}

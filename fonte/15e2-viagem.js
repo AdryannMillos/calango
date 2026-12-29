@@ -46,7 +46,7 @@ const ESTRADA=(()=>{
  const longe=()=>bloco('longe',900,g=>{const ps=[[0,-40],[70,-74],[150,-46],[230,-92],[330,-60],[410,-34],[520,-82],[610,-50],[700,-100],[800,-58],[900,-40]];g.beginPath();const b=X.rude(ps,2.6,14,8);b[b.length-1]=[900,b[0][1]];forma(g,[...b,[900,20],[0,20]],goiva(BARRO,K,-.5,80,1.6,6),{l:0,d:0});linha(g,b,K,2.6)});
  /* ---- o caminhãozinho: o mesmo da Rua do Meio, com a mudança em cima ---- */
  const escreve=(g,t,x,y,f,c,dir,al='center')=>{g.save();g.translate(x,y);g.scale(dir,1);g.font=f;g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(t,0,0);g.restore()};
- const heroi=()=>X.heroi('parado',0,{},{traje,arma,cauda:!!p.hasTail,garras:!!p.garras});
+ const heroi=()=>X.heroi('parado',0,{},{traje,arma,cauda:!!p.hasTail});
  const roda=(g,x,t)=>{g.save();g.translate(x,-19);bola(g,0,0,19.6);bola(g,0,0,12.8,12.8,O);bola(g,0,0,4.6,4.6,V);g.rotate(t);for(let i=0;i<4;i++){const a=i/4*TAU;bola(g,Math.cos(a)*8.4,Math.sin(a)*8.4,2.4,2.4,K)}linha(g,'M-12 0H12M0-12V12',K,1.3);g.restore()};
  function caminhaozinho(g,x,y,s,t,giro,dir,mexe){
   const pulo=mexe&&t%52<8?-Math.sin((t%52)/8*Math.PI)*3.4:0,b=mexe?Math.sin(t*.7)*.9+pulo:0;g.save();g.translate(x,y);g.scale(s,s);g.save();g.translate(0,b);
@@ -93,7 +93,7 @@ const ESTRADA=(()=>{
 })();
 /* ---- o que acontece: a luz apaga, a gravura corre até o outro lugar ficar pronto, ele salta ---- */
 function vaiDeCarona(k){
- carona={t:0,n:0,de:cur.id,para:k,x:0,v:0,cx:-160,chega:0,sai:0,sorte:Math.random()*6|0,dir:SALA[k].mx<SALA[cur.id].mx?-1:1};estado='viagem';som('buzina');apressa(k);
+ zeraPose();carona={t:0,n:0,de:cur.id,para:k,x:0,v:0,cx:-160,chega:0,sai:0,sorte:Math.random()*6|0,dir:SALA[k].mx<SALA[cur.id].mx?-1:1};estado='viagem';som('buzina');apressa(k);
 }
 function abreViagem(){
  const c=carona,q=$('quadra');q.textContent='';for(const[i,l]of QUADRAS[c.para].entries()){const s=el('span','',l);s.style.setProperty('--n',i);junta(q,s)}
@@ -113,6 +113,6 @@ function andaCarona(){
 }
 function chegaDeCarona(){
  const c=carona,r=SALA[c.para],o=naFileira(r,PARADAS[c.para][1]+1.6);carona=null;$('viagem').hidden=true;$('quadra').textContent='';ESTRADA.solta();fixas.delete(c.para);
- p.x=o.x-5;p.y=o.y-20;p.vx=p.vy=0;p.rest=false;p.safe={x:p.x,y:p.y};estado='jogo';const veio=trazDonos();entraSala(r);escuro=1;if(veio)msg(veio,420);
+ p.x=o.x-5;p.y=o.y-20;p.vx=p.vy=0;p.rest=false;p.safe={x:p.x,y:p.y};estado='jogo';const veio=trazDonos();falhaPromessa('carona');deCarona=true;entraSala(r);deCarona=false;escuro=1;if(veio)msg(veio,420);
 }
 function desenhaViagem(){const c=carona,k=MOLE?0:c.t;if(c.des===k)return;c.des=k;ESTRADA.pinta(c,k)}

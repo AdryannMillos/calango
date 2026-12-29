@@ -59,7 +59,7 @@ receita({
    if(m>=n+k*13+24){e.arma=0;e.folga=c.dur(52,40);c.vai('cansa')}}
  }
 });
-/* a lasca de tição da Moenda ela guardava para chutar */
+/* a lasca de rapadura da Moenda ela guardava para chutar */
 premios.find(q=>q.id==='lasca-e3-0').so=()=>vencidas.has('perna');
 /* ---------- Quibungo, no quintal da Capelinha: pela frente ele morde; pelas costas, engole. O couro é duro, e a boca das costas não é ---------- */
 /* onde ficam as bombinhas da festa: elas voltam para o mesmo lugar */
@@ -68,7 +68,7 @@ const bocaDas=e=>({x:e.x+e.w/2-e.dir*20,y:e.y+e.h-62});
 const levaBomba=()=>lutando()&&fera.mao>0;
 receita({
  id:'quibungo',nome:'Quibungo',sala:'e12',vida:92,tostoes:36,roteiro:['morde','engole','corre','engole'],
- arena:arenaDe('e12',3,37,{portas:[616]}),fora:[em('e12',676),em('e12',676)],repouso:9.6,chega:40,
+ arena:arenaDe('e12',3,37,{portas:[616]}),fora:[em('e12',676),em('e12',676)],premio:['rot-bocalivre',19,19],repouso:9.6,chega:40,
  dicas:['Palito não fura couro de Quibungo. Espere ele abrir a boca das costas e jogue uma bombinha lá dentro.','Quando ele puxa o ar, a bombinha vai sozinha para a boca. Você também vai: ande para longe.','Quando ele baixa a cabeça para correr, suba no andaime do alto.'],cores:['#5a4238','#8a3230','#ffc93c'],
  dizDuro:'O couro do Quibungo é duro. A boca das costas, não.',
  nova:v=>({w:60,h:70,k:.8,x:SALA.e12.x*T+(v?9.6:19)*T-30,y:SALA.e12.y*T+19*T-70,dir:v?1:-1,abre:0,fome:0,mao:0,bombas:BOMBAS.map(()=>0)}),
@@ -105,6 +105,12 @@ receita({
    c.chao(.42);if(!e.onGround)return;e.ar=false;e.vx=0;tremor=13;som('pisada');abala(c.cx,e.y+e.h,1);poeira(c.cx,e.y+e.h,14,0);ondas(c.cx,e.y+e.h,3);e.folga=c.dur(60,48);c.vai('cansa')}
  }
 });
+/* os fogos que ele traz no bolso também servem: a boca das costas puxa e engole. Devolve verdadeiro quando engoliu */
+function engole(q){
+ const e=fera;if(!e||e.id!=='quibungo'||cur.id!==e.def.sala||e.modo!=='engole'||e.abre<=.6||(q.x+q.w/2-e.x-e.w/2)*e.dir>=8)return false;
+ const b=bocaDas(e),dx=b.x-q.x-q.w/2,dy=b.y-q.y-q.h/2,d=Math.hypot(dx,dy)||1;if(d<26){som('lingua');e.modo='engasga';e.mt=0;e.arma=0;return true}
+ if(d<190){const f=Math.min(d,d<100?5.2:2.6);q.x+=dx/d*f;q.y+=dy/d*f}return false;
+}
 /* as bombinhas da arena: encostou, pegou; o botão de bater joga */
 function andaBombas(e){
  for(let i=0;i<e.bombas.length;i++)if(e.bombas[i]>0)e.bombas[i]--;

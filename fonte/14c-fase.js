@@ -87,12 +87,10 @@ function faseAtras(g,k,r,lx,ly,t){
 }
 /* na frente de quem anda: a parede de mentira */
 function faseFrente(g,k,r,t){let n=0;for(const f of r.veus){const p=k.vivas?.falsa?.[n++];if(!p||f.some>=1)continue;g.globalAlpha=1-f.some;cola(g,p,0,0);g.globalAlpha=1}}
-/* o que ele solta: bola de fogo, labareda para cima, onda da pisada e roda de fogo */
+/* o que ele solta: roda de fogo, e o rastro que a caixa deixa com o rótulo Arrasta-Pé */
 function desenhaTiros(g,a,t){
- for(const q of tiros){const x=q.x,y=q.y,cx=x+q.w/2,cy=y+q.h/2,u=q.t/q.vida;
-  if(q.k==='bola'){g.globalCompositeOperation='lighter';clareia(g,'#ff8a3c',cx,cy,34,.7);clareia(g,'#ffd98a',cx,cy,16,.8);g.globalCompositeOperation='source-over';g.save();g.translate(cx,cy);g.scale(Math.sign(q.vx)||1,1);for(const[c,s]of[['#3a0d08',9.4],['#f0501e',8.2],['#ffa63a',5.8],['#fff6c8',3.2]]){g.fillStyle=c;g.beginPath();g.moveTo(s,0);g.quadraticCurveTo(s*.8,s*.9,-s*.2,s*.8);g.quadraticCurveTo(-s*1.3,s*.7+Math.sin(t*.9)*s*.25,-s*2.2,s*.2+Math.sin(t*.8)*s*.3);g.quadraticCurveTo(-s*1.2,0,-s*1.9,-s*.5+Math.cos(t*.7)*s*.3);g.quadraticCurveTo(-s,-s*.6,-s*.2,-s*.8);g.quadraticCurveTo(s*.8,-s*.9,s,0);g.fill()}g.restore()}
-  else if(q.k==='labareda'){const k=Math.sin(Math.min(1,u*1.15)*Math.PI),h=q.h*(.4+.7*Math.min(1,u*3));g.save();g.translate(cx,y+q.h);g.globalCompositeOperation='lighter';clareia(g,'#ff7a2a',0,-h*.55,h*.75,.7*k);g.globalCompositeOperation='source-over';for(const[z,c]of[[1.12,'#3a0d08'],[1,'#f0501e'],[.7,'#ffa63a'],[.36,'#fff6c8']]){g.globalAlpha=Math.min(1,k*1.6);g.fillStyle=c;g.beginPath();g.moveTo(-6*z*k,2);for(let i=1;i<=12;i++){const v=i/12,w=19*z*k*Math.sin(Math.PI*(v*.82+.18))**.8;g.lineTo(-w+Math.sin(t*.8-i)*3*v,-h*v*z**.4)}for(let i=12;i>=1;i--){const v=i/12,w=19*z*k*Math.sin(Math.PI*(v*.82+.18))**.8;g.lineTo(w+Math.sin(t*.8-i+1.4)*3*v,-h*v*z**.4)}g.lineTo(6*z*k,2);g.fill()}g.restore()}
-  else if(q.k==='onda'){const k=1-u,w=q.w*.5*(.5+.6*Math.sqrt(u));g.globalCompositeOperation='lighter';clareia(g,'#ff8a3c',cx,y+q.h-6,w*1.1,.7*k);g.globalCompositeOperation='source-over';for(const s of[-1,1])for(const[z,c]of[[1.1,'#3a0d08'],[1,'#ff7a2a'],[.62,'#ffd27a']]){g.globalAlpha=Math.min(1,k*1.5);g.fillStyle=c;g.beginPath();g.moveTo(cx+s*w*.3,y+q.h);g.quadraticCurveTo(cx+s*w*.7,y+q.h-8*z,cx+s*w*.86,y+q.h-26*z*k);g.quadraticCurveTo(cx+s*w*(1+.06*z),y+q.h-10*z,cx+s*w*(1+.05*z),y+q.h);g.fill()}g.globalAlpha=1}
+ for(const q of tiros){const x=q.x,y=q.y;
+  if(q.k!=='estouro')desenhaRastro(g,q,t);
   else estrondo(g,{...q,cor:q.c||'#ffb060'},x,y);
  }
  g.globalAlpha=1;

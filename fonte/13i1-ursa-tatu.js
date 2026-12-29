@@ -1,11 +1,11 @@
 /* ---------- La Ursa, no Beco do Carnaval: pede dinheiro e, se não dão, ela pega ---------- */
 receita({
- id:'ursa',nome:'La Ursa',sala:'v7',vida:36,tostoes:10,roteiro:['danca','pandeiro','patada'],
- arena:arenaDe('v7',10,37,{portas:[152,600]}),fora:[em('v7',100),em('v7',624)],premio:['rot-arrasta',20,15],repouso:29,
+ id:'ursa',nome:'La Ursa',sala:'v7',vida:30,tostoes:10,roteiro:['danca','pandeiro','patada'],
+ arena:arenaDe('v7',10,37,{portas:[152,600]}),fora:[em('v7',100),em('v7',624)],premio:['gaveta',20,15],repouso:29,
  dicas:['Quando ela ergue o pandeiro, ele vai e volta: pule nas duas vezes, ou bata nele.','Ela pula alto na dança. Passe por baixo.'],cores:['#f0b83c','#d3402e','#3f8f5a','#f7ead0'],
  nova:v=>({w:32,h:40,x:SALA.v7.x*T+(v?29:26)*T-16,y:SALA.v7.y*T+15*T-40,dir:-1,bolso:0}),
  // quando ela acerta, leva tostões; vencida, devolve em dobro
- feriu(e){const n=Math.min(p.money,5);if(n){p.money-=n;e.bolso+=n;umaVez('ursa-leva','“A Ursa quer dinheiro!” Ela pegou os teus tostões. Vença a festa e ela devolve em dobro.')}},
+ feriu(e){const n=Math.max(0,Math.min(p.money,5));if(n){p.money-=n;e.bolso+=n;umaVez('ursa-leva','“A Ursa quer dinheiro!” Ela pegou os teus tostões. Vença a festa e ela devolve em dobro.')}},
  cai(e){if(e.mt===20&&e.bolso){for(let i=0;i<Math.min(40,e.bolso*2);i++)moedas.push({x:e.x+16,y:e.y+4,w:5,h:5,vx:(Math.random()-.5)*5,vy:-2.4-Math.random()*3,t:-i,onGround:false});e.bolso=0}},
  ronda(e,c){c.olha();const v=c.ab>96?1.15:c.ab<50?-.7:0;e.vx=mistura(e.vx,v*e.dir,.12);e.fase+=Math.abs(e.vx)*.16;c.chao()},
  escolhe:(e,c)=>[...(c.ab<66?['patada','patada','danca']:['pandeiro','danca','danca']),...(e.dois?['rola','moedas']:[])],
