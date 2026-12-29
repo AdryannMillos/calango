@@ -12,19 +12,21 @@ Ainda é um protótipo. São nove regiões e 99 lugares, com 37 bichos, 18 chefe
 
 | Região | Lugares | Chefes | O que se ganha por lá |
 | --- | --- | --- | --- |
-| Vila de Barro | 13 | La Ursa, Boi de Barro | faísca e o chifre que quebra parede rachada |
-| Serra do Lajedo | 12 | Zé Bolão, Carcará-Rei | garras para escalar e penas para um segundo pulo |
+| Vila de Barro | 13 | La Ursa, Boi de Barro | busca-pé, o jeito de se fechar na caixa e deslizar, e o chifre que quebra parede rachada |
+| Serra do Lajedo | 12 | Zé Bolão, Carcará-Rei | penas para um segundo pulo e a riscada longa (segurar e soltar o golpe) |
 | Gruta do Chocalho | 10 | Caranguejeira, Dona Cascavel | guizo que espanta bicho pequeno enquanto ele bebe |
-| Furna das Pinturas | 9 | Onça-Pintada | pisada de brasa, que fura assoalho podre |
-| Caatinga Branca | 12 | Cabriola, Bibiana | cabaça para nadar, labareda e a riscada longa (segurar e soltar o golpe) |
+| Furna das Pinturas | 9 | Onça-Pintada | bombinha, que fura assoalho podre |
+| Caatinga Branca | 12 | Cabriola, Bibiana | andar na parede e no teto, rojão e a cabaça de nadar |
 | Açude do Coronel | 11 | Coronel Teiú, Boitatá | a primeira carranca |
-| Engenho Mal-Assombrado | 12 | Perna Cabeluda, Quibungo, Rasga-Mortalha, Mestre Mamulengo | mais um palito de vida e outra carranca |
+| Engenho Mal-Assombrado | 12 | Perna Cabeluda, Quibungo, Rasga-Mortalha, Mestre Mamulengo | mais uma mosquinha de vida e outra carranca |
 | Brejo da Fulozinha | 11 | Comadre Fulozinha | a carranca que falta |
 | Olho d'Água | 9 | O Caudal, O Medo | a água de volta |
 
 O mapa é vendido em pedaços pelo Zé Cururu, um sapo cordelista que está escondido em cada região. Siga o som da viola e os papéis no chão.
 
 O Engenho é a casa das assombrações do Nordeste: Papa-Figo, Num-se-pode, Perna Cabeluda, Quibungo, Emparedada, cobra de ouro, botija e Rasga-Mortalha. Cada uma tem uma regra, e quem volta para a Vila ensina.
+
+A vida dele são mosquinhas dentro da caixa. Rótulos achados pelo sertão se colam na frente, nos lados e nas costas dela, e mudam o jeito de lutar; alguns combinam. No cruzeiro do Mirante, ele pode fazer promessa: cumpriu, o prêmio fica para sempre.
 
 O jogo guarda sozinho, no próprio navegador, até onde você chegou.
 
@@ -35,9 +37,10 @@ O jogo guarda sozinho, no próprio navegador, até onde você chegou.
 | andar | `←` `→` | direcional ou alavanca |
 | pular (segurando, pula mais alto) | `Espaço` | `A` |
 | bater; com `↑` ou `↓`, bate para cima ou para baixo | `X` | `X` |
-| carreira | `C` | `RT` ou `RB` |
+| fechar a caixa e deslizar, depois de ganhar | `C` | `RT` ou `RB` |
 | beber da quartinha, que é a cura | `V` | `B` |
-| faísca, depois que você aprende | `F` | `LT` ou `LB` |
+| busca-pé; com `↑`, rojão; com `↓`, bombinha, depois de ganhar | `F` | `LT` ou `LB` |
+| andar na parede e no teto, depois de aprender | `↑` encostado na pedra | para cima, encostado na pedra |
 | conversar, ler, deitar na rede | `↑` | `Y` ou para cima |
 | descer da prateleira | `↓` + `Espaço` | para baixo + `A` |
 | mapa | `M` | `Select` |
