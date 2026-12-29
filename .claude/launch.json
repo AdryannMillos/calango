@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "calango",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["testes/serve.mjs"],
+      "port": 8123
+    }
+  ]
+}
