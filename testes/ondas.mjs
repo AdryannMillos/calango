@@ -1,16 +1,16 @@
 // a ordem do jogo, provada: começa sem poder nenhum, anda por tudo o que dá, pega os poderes que achou, e repete até não haver mais nada novo.
-// ondas.mjs [troca=novo,…] [--fora=poder,…] [--ja=poder,…] [--prazo=s] [--porsala=s] [--saida=nome] · as três carrancas juntas abrem o portão
-//   troca: onde estava um prêmio passa a ter outro ("rot-arrasta=carreira,riscada=garras,garras=riscada")
+// ondas.mjs [troca=novo,…] [--fora=poder,…] [--ja=poder,…] [--prazo=s] [--porsala=s] [--folego=.85] [--saida=nome] · as três carrancas juntas abrem o portão
+//   troca: onde estava um prêmio passa a ter outro ("rojao=cola,cola=rojao")
 //   fora: poderes que não aparecem nunca (para saber o que só se alcança com eles)
 import {mina} from './mina.mjs';import {novo} from './jogador.mjs';import {writeFileSync} from 'node:fs';
 const args=process.argv.slice(2),opc=k=>(args.find(a=>a.startsWith('--'+k+'='))||'').split('=').slice(1).join('='),TROCA=Object.fromEntries((args.find(a=>!a.startsWith('--'))||'').split(',').filter(Boolean).map(q=>q.split('='))),FORA=new Set(opc('fora').split(',').filter(Boolean)),PRAZO=(+opc('prazo')||240)*1000,PORSALA=(+opc('porsala')||5)*1000,SAIDA=opc('saida')||'ondas';
-const J=novo(),M=mina(6),t0=Date.now(),PODER=['carreira','faisca','chifre','garras','penas','pisada','cabaca','labareda','riscada','guizo','candeeiro'],tem=new Set(opc('ja').split(',').filter(Boolean)),S={s:{ent:[{x:386,y:J.SALA.s.chao[386]}]}},ab=[],feito={},pegos=new Map(),ondas=[];
+const J=novo(),M=mina(6),t0=Date.now(),PODER=['busca','gaveta','chifre','cola','rojao','bomba','penas','cabaca','guizo','candeeiro','riscada'],FOLEGO=+(opc('folego')||.85),tem=new Set(opc('ja').split(',').filter(Boolean)),S={s:{ent:[{x:386,y:J.SALA.s.chao[386]}]}},ab=[],feito={},pegos=new Map(),ondas=[];
 const chega=id=>{const s=S[id];return s.ent.length};let onda=0,cortadas=new Set();
-// o que uma pessoa dá na mão: a faísca é do fogueteiro, na casa dele
-const DA={'v3 npc':'faisca'},dePremio=(sala,a)=>{const k=DA[sala+' '+a.split('@')[0]]||a;const q=TROCA[k]||k;return PODER.includes(q)?q:null};
-const kit=()=>[...tem].filter(k=>k!=='carreira'&&(tem.has('carreira')||k!=='chifre'));
-const uma=async id=>{const s=S[id],n=s.ent.length,assina=()=>kit().sort().join()+'|'+tem.has('carreira')+'|'+n+'|'+(J.SALA[id].obs.length?ab.length:0);const eu=assina();if(feito[id]?.eu===eu||feito[id]?.tudo&&feito[id].n===n)return;
- const D=tem.has('carreira'),v=await M.pede({sala:id,entradas:s.ent.slice(0,n),poderes:kit(),abertas:ab,nivel:tem.has('penas')?2:D?1:0,semDash:!D,cedo:1,prazo:PORSALA,tampa:0});if(v.erro){console.log(id,v.erro);feito[id]={eu};return}
+// o que uma pessoa dá na mão: o busca-pé é do fogueteiro, na casa dele
+const DA={'v3 npc':'busca'},dePremio=(sala,a)=>{const k=DA[sala+' '+a.split('@')[0]]||a;const q=TROCA[k]||k;return PODER.includes(q)?q:null};
+const kit=()=>[...tem];
+const uma=async id=>{const s=S[id],n=s.ent.length,assina=()=>kit().sort().join()+'|'+n+'|'+(J.SALA[id].obs.length?ab.length:0);const eu=assina();if(feito[id]?.eu===eu||feito[id]?.tudo&&feito[id].n===n)return;
+ const v=await M.pede({sala:id,entradas:s.ent.slice(0,n),poderes:kit(),abertas:ab,cedo:1,prazo:PORSALA,folego:FOLEGO,tampa:0});if(v.erro){console.log(id,v.erro);feito[id]={eu};return}
  for(const a of v.abertas)if(!ab.includes(a))ab.push(a);for(const a of v.pegos)if(!pegos.has(id+' '+a))pegos.set(id+' '+a,onda);if(v.estourou)cortadas.add(id);else cortadas.delete(id);
  feito[id]={eu,n,tudo:!v.semSaida.length&&!v.faltou.length,sem:v.semSaida,faltou:v.faltou};
  for(const o of v.saidas){const q=J.SALA[id].portas[o].para,z=S[q.sala]||(S[q.sala]={ent:[],onda});if(!z.ent.includes(q.porta.nome))z.ent.push(q.porta.nome)}};

@@ -2,10 +2,10 @@
 // uso: golpes.mjs chefe [golpe,golpe] [reflexo]
 import {regras} from './regras.mjs';
 const testa=regras(`
- const lig=s=>{for(const k of['l','r','u','dn','j','a','dash','h'])teclas[k]=0;for(const k of s)teclas[k]=1};
+ const lig=s=>{for(const k of['l','r','u','dn','j','a','dash','h','f'])teclas[k]=0;for(const k of s)teclas[k]=1};
  cauda=null;arma='fosforo';p=novoCalango();ouro=[];vistos.add('falsa');
  return function(o){
-  const d=CHEFES[o.chefe];vencidas.clear();lutas[d.id]=2;cur=SALA[d.sala];p=Object.assign(novoCalango(),{garras:true,rest:false,inv:0});estado='jogo';entraSala(cur,true);escuro=0;congela=0;
+  const d=CHEFES[o.chefe];vencidas.clear();lutas[d.id]=2;cur=SALA[d.sala];p=Object.assign(novoCalango(),{gaveta:true,rest:false,inv:0});estado='jogo';entraSala(cur,true);escuro=0;congela=0;
   const px=ARENA.x0+o.px,chao=x=>cur.y*T+cur.chao[x-cur.x*T|0];p.x=px-5;p.y=chao(px)-20;p.onGround=true;moedas=[];tralhas=[];
   const e=fera;portaFechada=true;portaT=1;e.entrada=e.cena=false;e.dois=!!o.dois;e.hp=o.dois?e.max/2-1:e.max;e.espera=1e9;e.n=0;e.roteiro=[];
   const prep=new Function('e','o','A','T0','px','chao','p',o.prep);prep(e,o,ARENA,typeof TOCAS==='undefined'?[]:TOCAS,px,chao,p);
@@ -26,7 +26,7 @@ const testa=regras(`
   }
   return{ok:true,t};
  }`)();
-const planos={'correr para longe':{d:-1},'correr para o lado dele':{d:1},'andar um pouco para longe':{d:-1,para:14},'andar um pouco para perto':{d:1,para:14},'pular parado':{pula:1},'pular para longe':{d:-1,pula:1},'pular para o lado dele':{d:1,pula:1},'carreira para longe':{d:-1,dash:1},'carreira para o lado dele':{d:1,dash:1},'pulo com carreira por cima dele':{d:1,pula:1,dash:1},'pulo com carreira para longe':{d:-1,pula:1,dash:1}};
+const planos={'correr para longe':{d:-1},'correr para o lado dele':{d:1},'andar um pouco para longe':{d:-1,para:14},'andar um pouco para perto':{d:1,para:14},'pular parado':{pula:1},'pular para longe':{d:-1,pula:1},'pular para o lado dele':{d:1,pula:1},'na caixa, para longe':{d:-1,dash:1},'na caixa, para o lado dele':{d:1,dash:1},'pula e fecha a caixa por cima dele':{d:1,pula:1,dash:1},'pula e fecha a caixa para longe':{d:-1,pula:1,dash:1}};
 const chaoCom="e.x=px+o.lado*o.d-e.w/2;e.y=chao(px+o.lado*o.d)-e.h;e.onGround=true;e.dir=-o.lado;e.mt=0;";
 const ar="e.x=px+o.lado*o.d-e.w/2;e.y=A.chao-116-e.h/2;e.dir=-o.lado;e.mt=0;";
 const G={

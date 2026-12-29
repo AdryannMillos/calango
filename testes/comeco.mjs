@@ -1,0 +1,27 @@
+// o começo do jogo de verdade, com as teclas do teclado: chegar da estrada, pegar a quartinha, ganhar o busca-pé, vencer a La Ursa, ganhar a caixa e sair pela primeira passagem baixa
+// só o caminho entre um lugar e outro é encurtado. FOTOS=1 guarda uma foto de cada passo
+import {jogo} from './base.mjs';
+/* gente com pressa: Enter, Espaço e o botão da capa apertados sem parar enquanto o jogo carrega */
+const pressa=`let zz_v=0;const zz_i=setInterval(()=>{const a=document.getElementById('abre');if(!a)return;if(!a.hidden){clearInterval(zz_i);window.zz_apertos=zz_v;return}zz_v++;for(const c of['Enter','Space'])for(const t of['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(t,{code:c,bubbles:true}));document.getElementById('jogar').click();document.getElementById('denovo').click()},90)`;
+const n=await jogo({w:1280,h:760,arq:'jogo.html',antes:pressa,salas:['s','v3','v7','f']}),J=e=>n.js(e),L=[],diz=(a,ok,x='')=>L.push((ok?'ok   ':'FALHA')+' '+a+(x!==''?' → '+x:''));
+const ate=async(c,t=9000)=>{const i=Date.now();while(Date.now()-i<t){if(await J(c).catch(()=>0))return true;await n.espera(40)}return false};
+const desce=k=>n.tecla(k,'keyDown'),sobe=k=>n.tecla(k,'keyUp'),toca=async(k,ms=60)=>{await desce(k);await n.espera(ms);await sobe(k)};
+const segura=async(k,c,t)=>{await desce(k);const v=await ate(c,t);await sobe(k);return v},foto=nome=>process.env.FOTOS?n.foto('co-'+nome+'.jpg'):0;
+const passa=async()=>{for(let i=0;i<60&&await J("estado==='fala'||estado==='pega'");i++){await toca('ArrowUp');await n.espera(150)}return J("estado==='jogo'")};
+const leva=async(s,x)=>{await J(`(()=>{const r=SALA['${s}'];p.rest=false;p.x=(r.x+${x})*T-5;p.y=r.y*T+r.chao[(${x}*T)|0]-20;p.vx=p.vy=0;p.safe={x:p.x,y:p.y};entraSala(r,true);return 1})()`);await ate(`estado==='jogo'&&!!cena['${s}']`);await n.espera(350)};
+diz('teclas apertadas durante o carregamento não começam o jogo antes da hora',await J("zz_apertos>3&&estado==='titulo'&&!filme&&!leJogo()"),await J("zz_apertos+' vezes'"));
+await J("$('jogar').click();1");await n.espera(500);
+diz('jogo novo abre com a história',await ate("estado==='filme'||!!filme",4000));await toca('Escape');diz('e ele chega da estrada, de pé, na porta de casa',await ate("estado==='jogo'&&cur.id==='s'&&!p.rest&&p.onGround"));await n.espera(400);diz('com o aviso de onde está a quartinha',await J("$('msg').classList.contains('on')&&/quartinha/.test($('msg').innerText)"),await J("$('msg').innerText.replace(/\\s+/g,' ')"));
+diz('de mãos vazias: cinco mosquinhas, sem poder e sem água',await J("p.hp===5&&p.max===5&&!Object.keys(PODERES).some(k=>p[k])&&!temQuartinha()&&!p.money"));await foto('1-chegada');
+diz('andando para a direita, pega a quartinha',await segura('ArrowRight',"temQuartinha()",6000));await n.espera(500);await foto('2-quartinha');diz('e volta a jogar',await passa());
+await J("p.hp=2;1");await n.espera(200);await toca('KeyV',1200);diz('V bebe um gole e cura',await ate("p.hp===4",3000),await J("p.hp+' de '+p.max+', goles '+p.goles"));
+await leva('v3',21);await foto('3-estopim');diz('Mestre Estopim conversa com ↑',await (async()=>{await desce('ArrowLeft');await ate("perto()?.quem==='estopim'||perto()?.k==='npc'",3000);await sobe('ArrowLeft');await toca('ArrowUp');return ate("estado==='fala'",1500)})(),await J("(perto()?.quem||perto()?.k||'ninguém')"));
+await passa();await n.espera(300);await passa();diz('e dá o busca-pé, com três cargas',await J("p.busca&&p.fogos.b===3"));
+await desce('ArrowRight');await n.espera(120);await sobe('ArrowRight');await toca('KeyF');diz('F solta um busca-pé',await ate("fogos.length>0&&p.fogos.b===2",1500));await foto('4-busca-pe');await n.espera(900);
+await leva('v7',5);await J("p.max=p.hp=5;1");diz('entrando no beco, a La Ursa acorda',await segura('ArrowRight',"fera&&fera.id==='ursa'&&portaFechada",6000));diz('e a luta começa',await ate("estado==='jogo'&&lutando()",9000));await foto('5-ursa');
+await J("fera.hp=Math.min(fera.hp,2);1");let v=false;for(let i=0;i<150&&!v;i++){const d=await J("p.hp=p.max;(fera.x+fera.w/2)-(p.x+5)"),k=d>0?'ArrowRight':'ArrowLeft';await desce(k);await n.espera(Math.abs(d)>34?120:30);await toca('KeyX',30);await sobe(k);await n.espera(60);v=await J("vencidas.has('ursa')")}
+diz('a pau, ela cai',v);await ate("estado==='jogo'",9000);await n.espera(1200);
+const x=await J("(()=>{const q=premios.find(q=>q.id==='gaveta');return q.x-p.x-5})()");diz('o prêmio fica no chão e dá para pegar',await segura(x>0?'ArrowRight':'ArrowLeft',"p.gaveta",9000),(x/16).toFixed(1)+' blocos');await n.espera(500);await foto('6-caixa');await passa();
+diz('andando para a direita, a parede baixa segura',await (async()=>{await desce('ArrowRight');await ate("p.x>(cur.x+37.6)*T",9000);await n.espera(500);const s=await J("p.x<(cur.x+39)*T&&cur.id==='v7'&&!p.caixa");return s})(),await J("((p.x+5)/T-cur.x).toFixed(1)"));await foto('7-parede-baixa');
+await toca('KeyC');const passou=await ate("p.x>(cur.x+39.6)*T||cur.id==='f'",2500);await foto('8-passou');diz('C fecha a caixa e ele passa por baixo',passou);diz('e cai na Feira, de pé e sem dano',await ate("cur.id==='f'&&estado==='jogo'&&p.onGround&&!p.caixa",7000),await J("cur.nome+', '+p.hp+' mosquinhas'"));await sobe('ArrowRight');await foto('9-feira');
+console.log(L.join('\n'));console.log(n.logs.length?'AVISOS '+n.logs.join(' | ').slice(0,500):'sem avisos');await n.fecha();process.exit(L.some(l=>l.startsWith('FALHA'))?1:0);

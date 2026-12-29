@@ -9,7 +9,7 @@ const roda=regras(`
   for(const r of salas)if(!SO||r.id===SO)for(const[nome,o]of Object.entries(r.portas))if(o.para){
    const q=SALA[o.para.sala],s=o.para.porta,jeitos=o.lado==='b'?['l','r']:['','anda'];let pior=null;
    for(const jeito of jeitos)for(let v=0;v<6;v++){
-    for(const k in teclas)teclas[k]=0;derrotados.clear();cur=q;p=novoCalango();p.rest=false;p.garras=p.penas=false;estado='jogo';fera=null;tralhas=[];portaFechada=false;
+    for(const k in teclas)teclas[k]=0;derrotados.clear();cur=q;p=novoCalango();p.rest=false;p.cola=p.penas=false;estado='jogo';fera=null;tralhas=[];portaFechada=false;
     const dl=s.lado==='e'||s.lado==='d',X=q.x*T,Y=q.y*T;
     if(dl){p.x=s.lado==='d'?X+q.w*T-4.9:X-5.1;p.y=Y+Math.min(s.piso,(s.a+s.n)*T)-20;p.face=s.lado==='d'?1:-1;p.vx=p.face*2.4}
     else{p.x=X+(s.a+s.n*(jeito==='l'?.3:.7))*T-5;p.y=s.lado==='c'?Y-10.5:Y+q.h*T-9;p.vy=s.lado==='c'?-6:5}

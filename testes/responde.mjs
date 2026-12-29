@@ -2,9 +2,9 @@
 import {novo} from './jogador.mjs';
 const ESTADOS={
  comeco:j=>{},
- faisca:j=>{j.p.faisca=true},
- meio:j=>{for(const k of['garras','chifre','penas','faisca'])j.p[k]=true;for(const k of['ursa','boi','rei','cobra'])j.vencidas.add(k)},
- quase:j=>{for(const k of['garras','chifre','penas','faisca','guizo','ticao','pisada','cabaca','labareda','riscada'])j.p[k]=true;for(const k in j.CHEFES)if(!['caudal','medo'].includes(k))j.vencidas.add(k);for(const k of['carranca1','carranca2','carranca3','ticao'])j.peguei.add(k)},
+ fogo:j=>{j.p.busca=true;j.encheFogos()},
+ meio:j=>{for(const k of['busca','gaveta','chifre','cola','penas'])j.p[k]=true;j.encheFogos();for(const k of['ursa','boi','rei','cobra'])j.vencidas.add(k)},
+ quase:j=>{for(const k of['busca','gaveta','chifre','cola','rojao','bomba','penas','cabaca','guizo','candeeiro','riscada'])j.p[k]=true;j.encheFogos();for(const k in j.CHEFES)if(!['caudal','medo'].includes(k))j.vencidas.add(k);for(const k of['carranca1','carranca2','carranca3'])j.peguei.add(k)},
  final1:j=>{ESTADOS.quase(j);j.feitos.add('final1')},
  final2:j=>{ESTADOS.quase(j);j.vencidas.add('caudal').add('medo');j.feitos.add('final1').add('cantiga').add('entrou').add('final2')},
 };

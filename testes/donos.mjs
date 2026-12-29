@@ -1,4 +1,4 @@
-// as dezoito caudas e os donos, quem volta a pé depois de um favor, e as partidas guardadas quando as caudas eram 64
+// as dezoito caudas e os donos, e quem volta a pé depois de um favor
 import {novo,diz} from './jogador.mjs';
 const T=16,fala=j=>{let l=[],n=0;while(j.estado==='fala'&&n++<30){if(j.conv)l.push(...(j.conv.i?[]:j.conv.linhas));j.anda(1);j.aperta('u')}for(let i=0;i<260&&j.estado==='pega';i++)j.anda(1);return l};
 const fam={},j0=novo().comeca('s');
@@ -24,10 +24,4 @@ const fam={},j0=novo().comeca('s');
  const k=vem('tucum',j=>{j.vai('f',493);j.bichosFora=1;for(let i=0;i<2;i++){j.anda(2);j.aperta('u');fala(j)}j.vencidas.add('aranha');j.anda(2);j.aperta('u');const l=fala(j).join(' ');diz('Dona Bilro reconhece a irmã',/Tucum/.test(l)&&j.feitos.has('tucum'))});
  k.vai('g4',300);diz('a gruta da Caranguejeira fica vazia, sem luta',!k.fera&&!k.lutando()&&!k.porta);
  const f=novo().comeca('s',300);f.visitadas.add('v3');diz('o faro do tatu aponta o que ficou para trás',/Meu faro/.test(f.fareja()),f.fareja())}
-// partidas antigas
-{const j=novo().comeca('s'),todas=['v1-0','v1-1','v2-0','v4-0','v8-0','a4-0','n1-0','g2-0','g5-1','k1-0','u4-1','z2-0'];const velho=n=>({peguei:['garras','lasca-v2-0',...Array.from({length:n},(_,i)=>'cauda-'+(todas[i]||'x'+i+'-0'))],devolvidas:Array.from({length:n},(_,i)=>'cauda-'+(todas[i]||'x'+i+'-0'))});
- const certo=[[0,0],[1,0],[4,1],[5,2],[10,4],[20,8],[32,10],[39,11],[40,12],[52,15],[63,17],[64,18]],mal=[];for(const[n,q]of certo){const d=j.traduzCaudas(velho(n));if(d.devolvidas.length!==q||new Set(d.devolvidas).size!==q||d.chegados.length!==q||!d.devolvidas.every(k=>j.DONOS[k.slice(6)])||!d.peguei.includes('garras')||!d.peguei.includes('lasca-v2-0')||d.devolvidas.some(k=>!d.peguei.includes(k)))mal.push(n+' virou '+d.devolvidas.length)}
- diz('caudas entregues antes viram gente de volta, na mesma proporção',!mal.length,mal.join(', '));
- const degraus=[5,10,15,20,25,32,40,52,64],novos=j.TROCAS.map(([k])=>k),dado=n=>degraus.filter(k=>k<=n).length,agora=n=>novos.filter(k=>k<=j.contaNova(n)).length;let erra='';for(let n=0;n<=64;n++)if(dado(n)!==agora(n))erra+=n+' ';diz('nenhum presente se perde nem se repete',!erra,erra);
- const d=j.traduzCaudas({peguei:['cauda-g5-1','cauda-v8-0','cauda-v1-0'],devolvidas:[]});diz('cauda achada e ainda não entregue também conta',d.devolvidas.length===0&&d.peguei.filter(k=>/^cauda/.test(k)).length===1,d.peguei.join(' '))}
 process.exit(0);

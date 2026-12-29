@@ -20,15 +20,15 @@ window.zz_borda=(o,pts,b,cx,cy,dir=1)=>{const xs=pts.map(q=>q[0]).sort((a,b)=>a-
 window.zz_media=l=>l.length?+(l.reduce((a,b)=>a+b,0)/l.length).toFixed(1):0;window.zz_maior=l=>l.length?+Math.max(...l).toFixed(1):0;1`);
 const lista=JSON.parse(await n.js(oque==='bichos'?"JSON.stringify([...new Set(ondeBichos.map(d=>d.t))])":"JSON.stringify(Object.keys(CHEFES))")).filter((t,i)=>soEstes?soEstes.includes(t):i%pn===pi-1),sai=[];
 for(const t of lista){
- const r=JSON.parse(await n.js(oque==='bichos'?`(async()=>{const R=window.__R||(window.__R=zz_riscos('fosforo')),o=zz_novo_(),d=ondeBichos.filter(d=>d.t==='${t}')[0];p.garras=true;p.hp=p.max=99;
-  entraSala(SALA[d.sala],true);if(PINTA_MOB['${t}'])prontaBicho('${t}');estado='jogo';let e=bichos.find(e=>e.t==='${t}');bichos=[e];const vistoM={};
-  for(let k=0;k<1500&&o.fotos<14;k++){if(!e||!e.vivo){poeBichos();e=bichos.find(e=>e.t==='${t}');bichos=[e]}
+ const r=JSON.parse(await n.js(oque==='bichos'?`(async()=>{const R=window.__R||(window.__R=zz_riscos('fosforo')),o=zz_novo_(),so=ondeBichos.filter(d=>d.t==='${t}'),d=so.find(d=>!CHEFE_DA[d.sala]||vencidas.has(CHEFE_DA[d.sala].id))||so[0];p.cola=true;p.hp=p.max=99;
+  derrotados.clear();entraSala(SALA[d.sala],true);if(PINTA_MOB['${t}'])prontaBicho('${t}');estado='jogo';let e=bichos.find(e=>e.t==='${t}');bichos=[e];const vistoM={};
+  for(let k=0;k<1500&&o.fotos<14;k++){if(!e||!e.vivo){derrotados.clear();poeBichos();e=bichos.find(e=>e.t==='${t}');bichos=[e]}
    const lado=(k/220|0)%2?1:-1,longe=[34,60,95][(k/90|0)%3];p.x=e.x+e.w/2+lado*longe-5;p.y=e.y+e.h-20;p.inv=0;p.rest=false;p.face=-lado;andaBichos();tralhas=[];
    if(e.modo==='fundo'||e.modo==='borbulha'||e.some||!e.vivo)continue;vistoM[e.modo]=(vistoM[e.modo]||0)+1;if(vistoM[e.modo]!==4&&vistoM[e.modo]!==16&&vistoM[e.modo]!==60)continue;
    const c={...e},cx=c.x+c.w/2,cy=c.y+c.h/2,m=zz_masc(g=>{g.translate(-cx,-cy);desenhaBicho(g,c,c.x,c.y)},110),pts=zz_pontos_(m);if(pts.length<12)continue;
    o.fotos++;o.modos[c.modo]=(o.modos[c.modo]||0)+1;const alvo=typeof alvoDe==='function'?alvoDe(c):c;zz_borda(o,pts,c,cx,cy,c.dir);zz_compara(R,pts,cx,cy,()=>zz_acerta_(c),o)}
   return JSON.stringify({t:'${t}',nome:(BICHARIO?.['${t}']||[])[0]||'',caixa:[e.w,e.h],ve:o.ve,pega:o.pega,fn:o.fn,fp:o.fp,longe:o.longe||0,fotos:o.fotos,dir:o.dir,fr:zz_media(o.fr||[]),co:zz_media(o.co||[]),sobra:{esq:[zz_media(o.x0),zz_maior(o.x0)],dir:[zz_media(o.x1),zz_maior(o.x1)],cima:[zz_media(o.y0),zz_maior(o.y0)],baixo:[zz_media(o.y1),zz_maior(o.y1)]},modos:o.modos})})()`
- :`(async()=>{const R=window.__R||(window.__R=zz_riscos('fosforo')),o=zz_novo_(),D=CHEFES['${t}'],mudos={};vencidas.clear();lutas[D.id]=1;p.garras=p.penas=p.chifre=true;p.hp=p.max=99;cena[D.sala]||apressa(D.sala);while(!cena[D.sala])await new Promise(r=>setTimeout(r,60));
+ :`(async()=>{const R=window.__R||(window.__R=zz_riscos('fosforo')),o=zz_novo_(),D=CHEFES['${t}'],mudos={};vencidas.clear();lutas[D.id]=1;p.cola=p.penas=p.chifre=true;p.hp=p.max=99;cena[D.sala]||apressa(D.sala);while(!cena[D.sala])await new Promise(r=>setTimeout(r,60));
   entraSala(SALA[D.sala],true);estado='jogo';p.x=ARENA.meio-5;p.y=chaoEm(ARENA.meio,cur.y*T+40)-20;comecaLuta();estado='jogo';const M={},T0=performance.now();
   for(let k=0;k<5200&&o.fotos<22&&performance.now()-T0<20000;k++){p.inv=60;p.hp=99;p.rest=false;p.knock=0;const L=ARENA.x1-ARENA.x0;p.x=ARENA.x0+30+(L-60)*(.5+.5*Math.sin(k*.004));p.y=chaoEm(p.x+5,cur.y*T+cur.h*T*.5)-20;if(k===1500)fera.hp=fera.max*.45;if(fera.hp<fera.max*.3)fera.hp=fera.max*.45;if(k===1501&&!fera.dois){fera.dois=true;fera.def.metade(fera,fera.x+fera.w/2)}
    andaFera();andaTralhas();if(estado!=='jogo')estado='jogo';const f=fera;f.px=f.x;f.py=f.y;const ch=f.modo+(f.dois?'2':'');M[ch]=(M[ch]||0)+1;if(M[ch]!==3&&M[ch]!==14&&M[ch]!==40)continue;

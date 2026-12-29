@@ -7,7 +7,7 @@ const cima=()=>J("toques.u=1;1"),texto=()=>J("$('fala').innerText.replace(/\\s+/
 const opcoes=async()=>{for(let i=0;i<40&&!await J("!$('opcoes').hidden&&!($('opcoes').hidden||!$('opcoes').querySelector('button'))");i++){if(await J("estado==='fala'"))await cima();await n.espera(120)}return op()};
 const clica=async q=>{await opcoes();return J(`(()=>{const b=[...$('opcoes').querySelectorAll('button')].find(b=>b.innerText.includes(${JSON.stringify(q)}));if(!b)return 'não achei';b.click();return 'cliquei'})()`)};
 const passa=async(m=14)=>{for(let i=0;i<m&&await J("estado==='fala'&&($('opcoes').hidden||!$('opcoes').querySelector('button'))");i++){await cima();await n.espera(170)}};
-await J("comeca(1);feitos.add('abertura');p.garras=true;p.money=60;1");
+await J("comeca(1);feitos.add('abertura');p.cola=true;p.money=60;1");
 if(qual==='tudo'||qual==='1'){
  await perto("coisas.find(c=>c.k==='sineta'&&c.sala==='k1')");await cima();await n.espera(400);diz('sineta antes de conhecer o Barrica: dá para consertar',(await opcoes()).includes('Consertar'),await op());
  await clica('Consertar');await n.espera(500);const b0=await texto();diz('o caminhão vem sem precisar conhecer antes',b0.includes('Barrica'),b0.slice(0,90));await passa();diz('e já pergunta para onde',(await opcoes()).includes('Rua do Meio'),await op());await clica('Ficar aqui');await n.espera(300);
