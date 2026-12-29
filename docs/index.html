@@ -8942,7 +8942,7 @@ function repoe(d){
   const g=d.garras?['garras']:[];d={...d,poderes:g,peguei:[...g,...(d.max===6?['ticao']:[])],vencidas:d.onca?['onca']:[],tampas:d.tampa?['s']:[],gold:d.v>=4?d.gold:[],tail:d.tail&&(d.v>=5?d.tail:{...em('l',560,260),money:d.tail.money})};
  }
  const poe=(c,l,vale=()=>true)=>{if(Array.isArray(l))for(const k of l)if(vale(k))c.add(k)};
- poe(vencidas,d.vencidas,k=>CHEFES[k]);poe(peguei,d.peguei,k=>PREMIO[k]);poe(comprados,d.comprados,k=>VENDAS[k]);poe(quebradas,d.quebradas,k=>typeof k==='string');poe(visitadas,d.visited,k=>SALA[k]);poe(ouroPego,d.gold,k=>typeof k==='string');
+ poe(vencidas,d.vencidas,k=>CHEFES[k]);poe(peguei,d.peguei,k=>PREMIO[k]||premios.some(q=>q.id===k));poe(comprados,d.comprados,k=>VENDAS[k]);poe(quebradas,d.quebradas,k=>typeof k==='string');poe(visitadas,d.visited,k=>SALA[k]);poe(ouroPego,d.gold,k=>typeof k==='string');
  if(Array.isArray(d.poderes))for(const k of d.poderes)if(PODERES[k])p[k]=true;
  if(Array.isArray(d.tampas))for(const k of d.tampas)if(tampas[k])tampas[k].aberta=true;
  if(typeof d.max==='number')p.max=p.hp=trava(d.max|0,5,d.v>=8?14:8);if(d.v>=8)repoeNovo(d,poe);else if(d.folheto){folhas.add('vila');for(const id of visitadas)if(SALA[id].regiao==='vila')riscadas.add(id);falou.cururu=1}if(typeof d.money==='number')p.money=Math.max(0,d.money|0);if(d.hasTail===false)p.hasTail=false;if(d.folheto)temMapa=true;
@@ -8954,8 +8954,15 @@ function repoe(d){
 function repoeNovo(d,poe){
  const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?trava(v|0,a,b):a,conta=(o,l)=>{if(l&&typeof l==='object')for(const k in l)if(typeof l[k]==='number')o[k]=l[k]};
  poe(achados,d.achados,k=>ROTULOS[k]);espacos=num(d.espacos,3,9);let livre=espacos;poe(usando,d.usando,k=>achados.has(k)&&(livre-=ROTULOS[k].custa)>=0);if(tem('santo')){p.max+=2;p.hp=p.max}
- p.afio=num(d.afio,0,4);poe(lidos,d.lidos);poe(folhas,d.folhas,k=>SAPO[k]);poe(riscadas,d.riscadas,k=>SALA[k]);poe(feitos,d.feitos);poe(pontos,d.pontos,k=>PARADAS[k]);poe(carimbos,d.carimbos);poe(devolvidas,d.devolvidas,k=>peguei.has(k));
+ p.afio=num(d.afio,0,4);poe(lidos,d.lidos);poe(folhas,d.folhas,k=>SAPO[k]);poe(riscadas,d.riscadas,k=>SALA[k]);poe(feitos,d.feitos);poe(pontos,d.pontos,k=>PARADAS[k]);poe(carimbos,d.carimbos);poe(devolvidas,d.devolvidas,k=>peguei.has(k));recupera();
  conta(falou,d.falou);conta(matou,d.matou);conta(lutas,d.lutas);trapos=num(d.trapos,0,99);jogado=num(d.jogado,0,1e9);leva=d.leva==='mel'?'mel':'';temMapa=folhas.size>0;
+}
+/* a versão de 24 de dezembro esquecia os achados quando a partida era aberta de novo. O que fica no chão dá para pegar
+   outra vez; lasca que alguém deu em mão, não, e rótulo que ele já tem não pode voltar para o chão. Esses voltam sozinhos */
+function recupera(){
+ const antes=quantos('lasca')>>2;if(feitos.has('mel'))peguei.add('lasca-mel');if(feitos.has('folia1'))peguei.add('lasca-folia');
+ const mais=(quantos('lasca')>>2)-antes;if(mais){p.max+=mais;p.hp=p.max}
+ for(const k of achados)if(premios.some(q=>q.id==='rot-'+k))peguei.add('rot-'+k);
 }
 /* o mundo como no primeiro dia */
 function esvazia(){
