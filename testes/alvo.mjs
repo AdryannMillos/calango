@@ -1,0 +1,41 @@
+// o que se vê contra o que vale: risco desenhado × bicho desenhado × acerto de verdade. alvo.mjs parte/partes [bichos|chefes]
+import {jogo} from './base.mjs';
+import {writeFileSync} from 'node:fs';
+const [parte_='1/1',oque='bichos']=process.argv.slice(2),soEstes=/^\d+\/\d+$/.test(parte_)?null:parte_.split(','),parte=soEstes?'1/1':parte_,[pi,pn]=parte.split('/').map(Number);
+const n=await jogo({w:1000,h:700,arq:process.env.ARQ||'jogo.html',salas:[]});
+await n.js(`comeca(1);zera();if(filme)fechaFolheto();
+window.zzGW=260;window.zzGH=200;window.__c=document.createElement('canvas');__c.width=zzGW;__c.height=zzGH;window.__g=__c.getContext('2d',{willReadFrequently:true});
+window.zz_masc=(des,lim)=>{const g=__g;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,zzGW,zzGH);g.setTransform(1,0,0,1,zzGW/2,zzGH/2);des(g);const d=g.getImageData(0,0,zzGW,zzGH).data,m=new Uint8Array(zzGW*zzGH);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>lim?1:0;return m};
+// risco: tudo o que aparece do golpe, do primeiro quadro até sumir, com o pé do calango no meio
+window.zz_riscos=(qual)=>{const o={};for(const dir of['s','u','d'])for(const B of[0,1]){const D={fosforo:14,picole:20,espinho:11}[qual],m=new Uint8Array(zzGW*zzGH);for(let a=D-1;a>0;a--){const q=zz_masc(g=>riscoVivo(g,dir==='s'?3:1,-(dir==='u'?17:dir==='d'?9:13),1,dir,!!B,1-a/D,qual,false,1),95);for(let i=0;i<m.length;i++)m[i]|=q[i]}o[dir+B]=m}return o};
+window.zz_cheio=(m,dir)=>{const ox=zzGW/2+(dir==='s'?3:1),oy=zzGH/2-(dir==='u'?17:dir==='d'?9:13),o=new Uint8Array(zzGW*zzGH);for(let i=0;i<m.length;i++)if(m[i]){const x=i%zzGW,y=i/zzGW|0,n=Math.ceil(Math.hypot(x-ox,y-oy));for(let k=0;k<=n;k++)o[(oy+(y-oy)*k/n|0)*zzGW+(ox+(x-ox)*k/n|0)]=1}const q=new Uint8Array(zzGW*zzGH),D=4;for(let y=D;y<zzGH-D;y++)for(let x=D;x<zzGW-D;x++){if(!o[y*zzGW+x])continue;for(let b=-D;b<=D;b++)for(let a=-D;a<=D;a++)q[(y+b)*zzGW+x+a]=1}return q};
+window.zz_pontos_=m=>{const l=[];for(let i=0;i<m.length;i++)if(m[i])l.push([i%zzGW-zzGW/2,(i/zzGW|0)-zzGH/2]);return l};
+window.zz_acerta_=e=>{const g=caixaGolpe();return typeof tocaEm==='function'?tocaEm(g,e):bate(g,e)};
+window.zz_acertaF_=()=>{const g=caixaGolpe();return tocaFera(g)?1:cascaFera(g)?2:0};
+// zz_compara, para uma foto do bicho, todo lugar em que o calango pode estar
+window.zz_compara=(R,pts,cx,cy,testa,o)=>{for(const k in R){const m=R[k],dir=k[0];for(let ox=-72;ox<=72;ox+=4)for(let oy=-64;oy<=84;oy+=4){let n=0;for(const[x,y]of pts){const X=x-ox+zzGW/2|0,Y=y-oy+zzGH/2|0;if(X>=0&&X<zzGW&&Y>=0&&Y<zzGH&&m[Y*zzGW+X])if(++n>=5)break}
+  p.x=cx+ox-5;p.y=cy+oy-20;p.face=1;p.golpeDir=dir;p.estoca=0;const v=n>=5,q_=testa(),h=q_===1||q_===true;if(v&&!q_)o.mudo=(o.mudo||0)+1;if(h&&!v){let L=0;const F=(o.F??={})[k]??=zz_cheio(m,dir);for(const[x,y]of pts){const X=x-ox+zzGW/2|0,Y=y-oy+zzGH/2|0;if(X>=0&&X<zzGW&&Y>=0&&Y<zzGH&&F[Y*zzGW+X]){L=1;break}}if(!L)o.longe=(o.longe||0)+1}o.ve+=v;o.pega+=h;o.fn+=v&&!h;o.fp+=h&&!v;if(v&&!h){const c=o.dir[dir];c.fn++}if(v)o.dir[dir].ve++}}};
+window.zz_novo_=()=>({ve:0,pega:0,fn:0,fp:0,fotos:0,dir:{s:{ve:0,fn:0},u:{ve:0,fn:0},d:{ve:0,fn:0}},x0:[],x1:[],y0:[],y1:[],modos:{}});
+window.zz_borda=(o,pts,b,cx,cy,dir=1)=>{const xs=pts.map(q=>q[0]).sort((a,b)=>a-b),ys=pts.map(q=>q[1]).sort((a,b)=>a-b),q=(l,u)=>l[Math.min(l.length-1,l.length*u|0)];o.x0.push(b.x-cx-q(xs,.03));o.x1.push(q(xs,.97)+1-(b.x+b.w-cx));o.y0.push(b.y-cy-q(ys,.03));o.y1.push(q(ys,.97)+1-(b.y+b.h-cy));const E=o.x0.at(-1),D=o.x1.at(-1);(o.fr??=[]).push(dir>0?D:E);(o.co??=[]).push(dir>0?E:D)};
+window.zz_media=l=>l.length?+(l.reduce((a,b)=>a+b,0)/l.length).toFixed(1):0;window.zz_maior=l=>l.length?+Math.max(...l).toFixed(1):0;1`);
+const lista=JSON.parse(await n.js(oque==='bichos'?"JSON.stringify([...new Set(ondeBichos.map(d=>d.t))])":"JSON.stringify(Object.keys(CHEFES))")).filter((t,i)=>soEstes?soEstes.includes(t):i%pn===pi-1),sai=[];
+for(const t of lista){
+ const r=JSON.parse(await n.js(oque==='bichos'?`(async()=>{const R=window.__R||(window.__R=zz_riscos('fosforo')),o=zz_novo_(),d=ondeBichos.filter(d=>d.t==='${t}')[0];p.garras=true;p.hp=p.max=99;
+  entraSala(SALA[d.sala],true);if(PINTA_MOB['${t}'])prontaBicho('${t}');estado='jogo';let e=bichos.find(e=>e.t==='${t}');bichos=[e];const vistoM={};
+  for(let k=0;k<1500&&o.fotos<14;k++){if(!e||!e.vivo){poeBichos();e=bichos.find(e=>e.t==='${t}');bichos=[e]}
+   const lado=(k/220|0)%2?1:-1,longe=[34,60,95][(k/90|0)%3];p.x=e.x+e.w/2+lado*longe-5;p.y=e.y+e.h-20;p.inv=0;p.rest=false;p.face=-lado;andaBichos();tralhas=[];
+   if(e.modo==='fundo'||e.modo==='borbulha'||e.some||!e.vivo)continue;vistoM[e.modo]=(vistoM[e.modo]||0)+1;if(vistoM[e.modo]!==4&&vistoM[e.modo]!==16&&vistoM[e.modo]!==60)continue;
+   const c={...e},cx=c.x+c.w/2,cy=c.y+c.h/2,m=zz_masc(g=>{g.translate(-cx,-cy);desenhaBicho(g,c,c.x,c.y)},110),pts=zz_pontos_(m);if(pts.length<12)continue;
+   o.fotos++;o.modos[c.modo]=(o.modos[c.modo]||0)+1;const alvo=typeof alvoDe==='function'?alvoDe(c):c;zz_borda(o,pts,c,cx,cy,c.dir);zz_compara(R,pts,cx,cy,()=>zz_acerta_(c),o)}
+  return JSON.stringify({t:'${t}',nome:(BICHARIO?.['${t}']||[])[0]||'',caixa:[e.w,e.h],ve:o.ve,pega:o.pega,fn:o.fn,fp:o.fp,longe:o.longe||0,fotos:o.fotos,dir:o.dir,fr:zz_media(o.fr||[]),co:zz_media(o.co||[]),sobra:{esq:[zz_media(o.x0),zz_maior(o.x0)],dir:[zz_media(o.x1),zz_maior(o.x1)],cima:[zz_media(o.y0),zz_maior(o.y0)],baixo:[zz_media(o.y1),zz_maior(o.y1)]},modos:o.modos})})()`
+ :`(async()=>{const R=window.__R||(window.__R=zz_riscos('fosforo')),o=zz_novo_(),D=CHEFES['${t}'],mudos={};vencidas.clear();lutas[D.id]=1;p.garras=p.penas=p.chifre=true;p.hp=p.max=99;cena[D.sala]||apressa(D.sala);while(!cena[D.sala])await new Promise(r=>setTimeout(r,60));
+  entraSala(SALA[D.sala],true);estado='jogo';p.x=ARENA.meio-5;p.y=chaoEm(ARENA.meio,cur.y*T+40)-20;comecaLuta();estado='jogo';const M={},T0=performance.now();
+  for(let k=0;k<5200&&o.fotos<22&&performance.now()-T0<20000;k++){p.inv=60;p.hp=99;p.rest=false;p.knock=0;const L=ARENA.x1-ARENA.x0;p.x=ARENA.x0+30+(L-60)*(.5+.5*Math.sin(k*.004));p.y=chaoEm(p.x+5,cur.y*T+cur.h*T*.5)-20;if(k===1500)fera.hp=fera.max*.45;if(fera.hp<fera.max*.3)fera.hp=fera.max*.45;if(k===1501&&!fera.dois){fera.dois=true;fera.def.metade(fera,fera.x+fera.w/2)}
+   andaFera();andaTralhas();if(estado!=='jogo')estado='jogo';const f=fera;f.px=f.x;f.py=f.y;const ch=f.modo+(f.dois?'2':'');M[ch]=(M[ch]||0)+1;if(M[ch]!==3&&M[ch]!==14&&M[ch]!==40)continue;
+   const b=caixaFera(),cx=b.x+b.w/2,cy=b.y+b.h/2,s=zzGW;const m=zz_masc(g=>{g.translate(-cx,-cy);NA_TELA[f.id].desenha(g,f,f.x+f.w/2,f.y+f.h)},120),pts=zz_pontos_(m);if(pts.length<30)continue;
+   if(!podeBater()){const O=mudos[f.modo]??=zz_novo_();zz_compara({s0:R.s0},pts.filter((_,i)=>i%3===0),cx,cy,()=>zz_acertaF_(),O);continue}
+   const pt=pts.filter((_,i)=>i%3===0);o.fotos++;o.modos[f.modo]=(o.modos[f.modo]||0)+1;zz_borda(o,pts,b,cx,cy);zz_compara(R,pt,cx,cy,()=>zz_acertaF_(),o)}
+  return JSON.stringify({t:'${t}',nome:D.nome,caixa:[fera.w,fera.h],ve:o.ve,pega:o.pega,fn:o.fn,fp:o.fp,longe:o.longe||0,fotos:o.fotos,dir:o.dir,fr:zz_media(o.fr||[]),co:zz_media(o.co||[]),sobra:{esq:[zz_media(o.x0),zz_maior(o.x0)],dir:[zz_media(o.x1),zz_maior(o.x1)],cima:[zz_media(o.y0),zz_maior(o.y0)],baixo:[zz_media(o.y1),zz_maior(o.y1)]},modos:o.modos,mudo:o.mudo||0,mudos:Object.fromEntries(Object.entries(mudos).map(([k,O])=>[k,O.ve?Math.round(100*(O.mudo||0)/O.ve):0]))})})()`));
+ sai.push(r);const pc=(a,b)=>b?(100*a/b).toFixed(0)+'%':'-';
+ console.log(`${r.t} ${r.nome} caixa ${r.caixa.join('x')} · fotos ${r.fotos} · SE VÊ E NÃO PEGA ${pc(r.fn,r.ve)} (lado ${pc(r.dir.s.fn,r.dir.s.ve)}, cima ${pc(r.dir.u.fn,r.dir.u.ve)}, baixo ${pc(r.dir.d.fn,r.dir.d.ve)}) · pega de longe ${pc(r.longe,r.pega)} · desenho passa da caixa: frente ${r.fr} costas ${r.co} cima ${r.sobra.cima} baixo ${r.sobra.baixo}${r.mudos&&Object.keys(r.mudos).length?' · em que não apanha, toque sem resposta: '+Object.entries(r.mudos).map(([k,v])=>k+' '+v+'%').join(', '):''}${r.mudo!==undefined?' · SEM RESPOSTA '+pc(r.mudo,r.ve):''}`)}
+if(n.logs.length)console.log(n.logs.join('\n').slice(0,900));writeFileSync(new URL('./saida/',import.meta.url).pathname.replace(/^\/(\w:)/,'$1')+`alvo-${oque}-${soEstes?soEstes[0]:pi}.json`,JSON.stringify(sai));await n.fecha();process.exit(0);

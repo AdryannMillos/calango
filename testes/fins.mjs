@@ -1,0 +1,34 @@
+// joga os dois finais de verdade: luta vencida no palito, cantiga, entrada, derrota lá dentro, abraço e volta
+import {jogo} from './base.mjs';
+const parte=process.argv[2]||'1',n=await jogo({w:1200,h:760,arq:'jogo.html'});const J=c=>n.js(c),fotos=[];
+const ate=async(c,s,t=20000)=>{const i=Date.now();while(Date.now()-i<t){if(await J(c).catch(()=>0)){console.log('ok',s,((Date.now()-i)/1000).toFixed(1)+'s');return true}await n.espera(60)}console.log('NÃO',s,await J("JSON.stringify({estado,sala:cur.id,modo:fera?.modo,mt:fera?.mt,x:p.x-cur.x*T|0,y:p.y-cur.y*T|0,hint:$('hint').textContent,filme:filme?.i})"));return false};
+const foto=async s=>{await n.foto(`fins-${parte}-${s}.jpg`)};
+await J("comeca(1);for(const k in PODERES)p[k]=true;peguei.add('garras').add('carranca1').add('carranca2').add('carranca3');for(const k in CHEFES)if(k!=='caudal'&&k!=='medo')vencidas.add(k);p.afio=4;p.max=p.hp=9;jogado=3600*60*4;for(const r of salas)visitadas.add(r.id);feitos.add('abertura');1");
+const vaiW6=async()=>{await J("cp=redes.findIndex(r=>r.sala==='w8');Object.assign(p,{rest:false,vx:0,vy:0,hp:p.max,inv:0});p.x=(SALA.w6.x+12)*T;p.y=(SALA.w6.y+22)*T-p.h;p.safe={x:p.x,y:p.y};entraSala(SALA.w6);1");await ate("estado==='jogo'&&cur.id==='w6'",'chegou na w6',30000)};
+const anda=(k,ms)=>J(`teclas.${k}=1;1`).then(()=>n.espera(ms)).then(()=>J(`teclas.${k}=0;1`));
+if(parte==='1'){
+ await vaiW6();await anda('r',900);await ate("fera.modo!=='espera'",'O Caudal acordou');await ate("estado==='jogo'&&lutando()",'luta começou');
+ await J("fera.modo='abre';fera.mt=0;1");await ate("fera.abre>.7",'abriu');await J("p.x=fera.x+6;p.inv=200;1");await n.espera(120);console.log('dica sem a cantiga: “'+await J("$('hint').textContent")+'”');await foto('aberto');
+ await J("p.inv=9999;for(let i=0;i<6&&fera.hp>0;i++){fera.modo='cansa';acertaFera(40)}1");await ate("fera.modo==='cai'",'caiu');await ate("fera.modo==='calma'",'em paz');await ate("estado==='apaga'",'escurece');await ate("!!filme",'final 1 começa');console.log(await J("JSON.stringify({id:filme.id,final1:feitos.has('final1'),caudal:vencidas.has('caudal'),trilha:trilha.id})"));
+ await n.espera(1500);console.log('música:',await J("BANDA.musica.id"));await n.tecla('Enter');await n.espera(200);console.log('versos à mostra',await J("filme.v"));await n.tecla('Enter','keyUp');await n.tecla('Enter');await n.espera(100);console.log('quadro',await J("filme.i"));await n.tecla('Enter','keyUp');
+ await n.tecla('Escape');await n.espera(300);console.log('Esc leva ao resumo:',await J("filme.quadros[filme.i].resumo"),'·',await J("$('estrofe').textContent"));await n.espera(500);await foto('resumo');
+ await J("document.getElementById('folheto').click()");await n.espera(100);console.log('clicar fora não fecha:',await J("!!filme"));await J("document.getElementById('vira').click()");await ate("estado==='jogo'&&cur.id==='w8'&&p.rest",'acordou na Beira',30000);await n.espera(900);await foto('beira');
+ console.log(await J("JSON.stringify({trilha,jabota2:coisas.filter(c=>c.sala==='w8'&&c.k==='npc'&&(!c.so||c.so())).map(c=>c.quem),guardado:JSON.parse(localStorage.getItem('calango-progresso')).feitos})"));
+}else{
+ await J("feitos.add('cantiga');for(const q of premios.filter(q=>q.tipo==='cauda').slice(0,12)){peguei.add(q.id);devolvidas.add(q.id)}1");
+ await vaiW6();await anda('r',900);await ate("estado==='jogo'&&lutando()",'luta começou');
+ await J("fera.modo='abre';fera.mt=0;1");await ate("fera.abre>.7",'abriu');await J("p.x=fera.x+6;p.inv=200;1");await ate("$('hint').textContent.includes('entrar')",'dica de entrar');await foto('entrar');
+ await n.tecla('ArrowUp');await n.espera(60);await n.tecla('ArrowUp','keyUp');await n.espera(500);await foto('entrando');await ate("cur.id==='w7'&&estado==='jogo'",'está dentro',30000);await n.espera(800);await foto('dentro');console.log(await J("JSON.stringify({x:p.x-cur.x*T|0,chao:p.onGround,medo:fera?.modo,emPazCaudal:vencidas.has('caudal')})"));
+ await J("p.x=(cur.x+3)*T;1");await ate("$('hint').textContent.includes('sair')",'dica de sair');await n.tecla('ArrowUp');await n.espera(60);await n.tecla('ArrowUp','keyUp');await ate("cur.id==='w6'&&estado==='jogo'",'saiu',30000);await n.espera(500);console.log(await J("JSON.stringify({modo:fera.modo,x:p.x-cur.x*T|0})"));
+ await J("p.x=fera.x+10;1");await ate("$('hint').textContent.includes('entrar')",'entra de novo sem luta');await n.tecla('ArrowUp');await n.espera(60);await n.tecla('ArrowUp','keyUp');await ate("cur.id==='w7'&&estado==='jogo'",'dentro outra vez',30000);
+ await anda('r',1500);await ate("estado==='jogo'&&lutando()",'O Medo luta');await n.espera(600);await foto('medo');
+ await J("p.money=30;p.hp=1;p.inv=0;machuca(p.x+40);1");await ate("estado==='jogo'&&cur.id==='w8'",'perdeu e acordou na Beira',30000);console.log(await J("JSON.stringify({cauda:cauda&&{sala:salaEm(Math.floor(cauda.x/T),Math.floor(cauda.y/T))?.id,x:cauda.x-SALA.w7.x*T|0,m:cauda.money},aviso:$('msg').textContent})"));
+ await vaiW6();await J("p.x=fera.x+10;1");await ate("$('hint').textContent.includes('entrar')",'porta aberta');await n.tecla('ArrowUp');await n.espera(60);await n.tecla('ArrowUp','keyUp');await ate("cur.id==='w7'&&estado==='jogo'",'dentro',30000);
+ await anda('l',450);await n.espera(200);console.log('pegou a cauda:',await J("p.hasTail&&!cauda"));await anda('r',1500);await ate("estado==='jogo'&&lutando()",'luta de novo');
+ await J("p.inv=99999;for(let i=0;i<8&&fera.hp>0;i++){fera.modo='cansa';acertaFera(30)}1");await ate("emPaz('medo')",'O Medo em paz');await n.espera(300);await J("p.x=(cur.x+20)*T;1");await n.espera(500);await foto('abraco');await J("p.x=(cur.x+22)*T-5;1");await ate("$('hint').textContent.includes('abraçar')",'dica de abraçar');
+ await n.tecla('ArrowUp');await n.espera(60);await n.tecla('ArrowUp','keyUp');await ate("!!filme",'final 2 começa');console.log(await J("JSON.stringify({id:filme.id,feitos:[...feitos].filter(k=>/final|cantiga|entrou/.test(k)),pct:quantoFoi()})"));
+ await n.espera(800);await J("while(filme.i<4)viraFolheto();1");await n.espera(3500);await foto('desfile');console.log('nome no desfile:',await J("$('estrofe').textContent"));
+ await n.tecla('Escape');await n.espera(600);await foto('resumo');console.log(await J("$('estrofe').textContent"));await J("document.getElementById('vira').click()");await ate("estado==='jogo'&&cur.id==='s'",'voltou para o Terreiro',30000);await n.espera(1500);await foto('terreiro');console.log(await J("JSON.stringify({chove:choveAgora(),lugar:BANDA.lugar_||'',musica:BANDA.musica.id,rumo:rumo()})"));
+ await J("p.rest=false;p.x=(SALA.w6.x+30)*T;p.y=(SALA.w6.y+22)*T-p.h;entraSala(SALA.w6);1");await ate("cur.id==='w6'&&estado==='jogo'",'w6 depois do fim',30000);await n.espera(700);await foto('nascente');
+}
+console.log(n.logs.join('\n').slice(0,1800)||'sem avisos');await n.fecha();process.exit(0);

@@ -1,0 +1,20 @@
+// monta as páginas de teste e roda a bateria, poucos por vez e com prioridade baixa, para não pesar no computador.
+//   node testes/roda.mjs              tudo
+//   node testes/roda.mjs regras       só os que não abrem navegador (menos de um minuto)
+//   node testes/roda.mjs tela         só os que abrem navegador
+//   node testes/roda.mjs salva fins1  só esses
+// a saída de cada um fica em testes/saida/r/nome.txt
+import {spawn,execFileSync} from 'node:child_process';import {mkdirSync,writeFileSync,rmSync} from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
+const aqui=path.dirname(fileURLToPath(import.meta.url)),raiz=path.join(aqui,'..'),saida=path.join(aqui,'saida'),r=path.join(saida,'r');mkdirSync(r,{recursive:true});
+// nome, tipo, prazo em segundos, comando
+const F='testes/saida/fechada.html',TESTES=[
+ ['portas','regras',100,'portas'],['ligas','regras',60,'ligas'],['chaves','regras',90,'chaves'],['cenas','regras',90,'cenas'],['cenas-novas','regras',90,'cenas-novas'],['falas','regras',90,'falas'],['responde','regras',90,'responde'],['rachadas','regras',90,'rachadas'],['moedas','regras',110,'moedas'],['travas','regras',60,'travas'],['chegada','regras',60,'chegada 66'],['dinheiro','regras',30,'dinheiro'],['gole','regras',60,'gole'],['donos','regras',60,'donos'],['lendas','regras',60,'lendas'],
+ ['volta-bicho','tela',90,'volta-bicho'],['pintado1','tela',90,'pintado 1/3'],['pintado2','tela',90,'pintado 2/3'],['pintado3','tela',90,'pintado 3/3'],['controle-jogar','tela',90,'controle jogar'],['controle-luta','tela',90,'ARQ=oficina.html controle luta'],['controle-menus','tela',90,'controle menus'],['controle-ajustes','tela',90,'controle ajustes'],['controle-trocas','tela',90,'controle trocas'],['controle-outros','tela',90,'controle outros'],['controle-celular','tela',90,'controle celular'],
+ ['atalhos1','tela',90,'atalhos 1'],['atalhos2','tela',90,'atalhos 2'],['atalhos3','tela',90,'atalhos 3'],['atalhos4','tela',90,'atalhos 4'],['lendast1','tela',100,'lendas-tela 1'],['lendast2','tela',100,'lendas-tela 2'],['salva','tela',90,'salva salva'],['antigas','tela',90,'salva antigas'],['fins1','tela',110,'fins 1'],['fins2','tela',110,'fins 2'],['portao','tela',90,'portao'],['maestro1','tela',90,'maestro 1'],['maestro2','tela',90,'maestro 2'],['vidareal1','tela',90,'vidareal 1'],['vidareal2','tela',90,'vidareal 2'],['vidareal3','tela',90,'vidareal 3'],['vidareal4','tela',90,'vidareal 4'],['carona1','tela',90,'carona-regras 1'],['carona2','tela',90,'carona-regras 2'],['carona3','tela',90,'carona-regras 3'],
+ ['final8-pc','tela',120,'final8 '+F+' computador'],['final8-fone','tela',120,'final8 '+F+' celular'],['cortados-pc','tela',120,'cortados jogo.html computador'],['cortados-fone','tela',120,'cortados jogo.html celular']];
+const quer=process.argv.slice(2),fila=TESTES.filter(t=>!quer.length||quer.includes(t[0])||quer.includes(t[1])),total=fila.length;
+for(const[nome,...op]of[['jogo.html','--jogo','--aberto'],['fechada.html','--jogo'],['oficina.html','--aberto']])execFileSync(process.execPath,[path.join(raiz,'monta.mjs'),path.join(saida,nome),...op]);
+let mal=0;const um=([nome,,prazo,cmd])=>new Promise(ok=>{const t=Date.now(),ps=cmd.split(' '),env={...process.env};while(ps[0].includes('=')){const[k,v]=ps.shift().split('=');env[k]=v}const[f,...a]=ps;let txt='',venceu=0;const c=spawn(process.execPath,[path.join(aqui,f+'.mjs'),...a],{cwd:raiz,env}),m=setTimeout(()=>{venceu=1;c.kill()},prazo*1000);c.stdout.on('data',d=>txt+=d);c.stderr.on('data',d=>txt+=d);
+ c.on('close',k=>{clearTimeout(m);writeFileSync(path.join(r,nome+'.txt'),txt);const ruim=venceu||k||/^(FALHA|RUIM|ERRO)/m.test(txt);if(ruim)mal++;console.log((venceu?'PRAZO ':ruim?'VEJA  ':'ok    ')+nome.padEnd(18)+((Date.now()-t)/1000).toFixed(0).padStart(4)+' s');for(const l of txt.split('\n').filter(l=>/^(FALHA|RUIM|ERRO)/.test(l)).slice(0,5))console.log('        '+l.slice(0,200));ok()})});
+await Promise.all([0,1,2].map(async()=>{while(fila.length)await um(fila.shift())}));
+console.log(mal?`${mal} de ${total} pedem uma olhada`:`${total} testes, tudo certo`);process.exit(mal?1:0);
