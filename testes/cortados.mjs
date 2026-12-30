@@ -24,8 +24,9 @@ const modo=async([nome,com,letras])=>J(`__modo=${JSON.stringify(nome)};${com?"__
 const tamanho=async([w,h])=>{await n.cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:movel?2:1,mobile:movel});await n.espera(140)};
 const cada=async f=>{for(const t of TAM){await tamanho(t);for(const m of MODOS){await modo(m);await f(t,m)}}};
 // 1. capa, com partida guardada e com a pergunta de apagar
-await J("$('jogar').textContent='Continuar';$('denovo').hidden=false;1");
-await cada(()=>J("__olha('#jogo','capa');$('denovo').dataset.certo=1;$('denovo').textContent='Tem certeza? Apaga a partida guardada.';__olha('#jogo','capa, apagar');desarmaDenovo();1"));
+await J("cp=redes.findIndex(r=>r.nome==='e6');jogado=60*3600*22.4|0;preparaMenu(true);1"); // o nome de lugar mais comprido, com o tempo de quem jogou muito
+await cada(async()=>{await J("__olha('#jogo','capa');perguntaCerteza(true);__olha('#jogo','capa, apagar');perguntaCerteza(false);1");for(const f of['ajustes','creditos'])await J(`abreCaderno('${f}');__olha('#caderno','${f} na capa');fechaCaderno();1`)});
+await J("cp=0;jogado=0;1");
 const t1=Date.now();
 // 2. os três folhetos, página por página
 await J("comeca(1);zera();if(filme)fechaFolheto();1");

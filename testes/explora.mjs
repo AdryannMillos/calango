@@ -101,7 +101,7 @@ export const explora=regras(`
     if(typeof e==='object'){p.x=X+e.x-5;p.y=Y+e.y-20;const z=no('c',null,0);z.raiz=e;continue}
     const d=r.portas[e];if(!d)continue;
     if(d.lado==='e'||d.lado==='d'){p.x=X+(d.lado==='e'?3:r.w*T-13);p.y=Y+Math.min(d.piso,1e6)-20;if(!cabe(p.x,p.y+1,10,16))continue;no('c',null,0).raiz=e} // porta ainda tapada por parede rachada: ninguém chega por ela
-    else for(const f of[.1,.5,.9]){p.onGround=false;p.x=trava((r.x+d.a+d.n*f)*T-5,(r.x+d.a)*T+1,(r.x+d.a+d.n)*T-11);p.y=d.lado==='c'?Y-6:Y+r.h*T-14;p.vy=d.lado==='c'?3:-7.6;no('n',null,0).raiz=e}
+    else for(const f of[.1,.5,.9]){p.onGround=false;p.x=trava((r.x+d.a+d.n*f)*T-5,(r.x+d.a)*T+1,(r.x+d.a+d.n)*T-11);p.y=d.lado==='c'?Y-6:Y+r.h*T-14;p.vy=d.lado==='c'?3:-7.6;const z=no('n',null,0);z.raiz=e;if(d.lado==='b'&&!p.cabaca&&fundaEm(p)){z.sai=true;if(!saidas.has(e))saidas.set(e,{de:z,t:20})}} // subiu para dentro d'água sem saber boiar: afunda e volta por onde veio
    }};
   let v=0,nvFeito=0,estourou=0;const ini=Date.now(),grossos=new Map();comeca_();
   for(let nv=0;nv<=nivel;nv++){if(nv===1&&!PO.gaveta||nv===2&&!PO.penas)continue;while(cresce(nv)==='abriu'&&v++<14){comeca_();grossos.clear()}nvFeito=nv;if(o.cedo&&tudo()||o.fuga&&nos.some(q=>q.sai))break}

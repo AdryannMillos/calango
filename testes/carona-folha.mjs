@@ -1,6 +1,6 @@
 // as oito chegadas numa folha só: carona-folha.mjs saida.jpg [par,par...] (par = de>para)
 import {jogo} from './base.mjs';
-const[,,saida,lista='v1>a4,a4>v1,v1>g,g>k1,k1>u1,u1>e1,e1>b1,b1>w1',passo='fim']=process.argv,ps=lista.split(',').map(s=>s.split('>'));
+const[,,saida,lista='v1>a4,a4>v1,v1>g,g>k3,k3>u2,u2>e2,e2>b3,b3>w1',passo='fim']=process.argv,ps=lista.split(',').map(s=>s.split('>'));
 const n=await jogo({w:1280,h:760,arq:process.env.ARQ||'jogo.html',salas:[]});
 await n.js(`comeca(1);zera();if(filme)fechaFolheto();p.rest=false;p.cola=true;naVista=false;1`);
 await n.canvas(saida,`(async()=>{const c=document.createElement('canvas'),W=760,H=430,ps=${JSON.stringify(ps)};c.width=W*2;c.height=H*Math.ceil(ps.length/2);const g=c.getContext('2d');let i=0;

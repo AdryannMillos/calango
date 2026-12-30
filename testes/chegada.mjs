@@ -18,7 +18,14 @@ const roda=regras(`
     for(let k=0;k<LIM&&!foi;k++){for(const t in toques)toques[t]=0;teclas.l=teclas.r=0;if(dir&&(jeito==='anda'&&k<22||o.lado==='b'&&k<26))teclas[dir]=1;const s0=cur;passo();fera=null;if(estado!=='jogo')break;if(cur!==s0)break;if(foi){if(!pior||k<pior[0])pior=[k,foi,jeito];pior[3]=(pior[3]||0)+1}}
    }
    if(pior)out.push([r.id,r.nome,nome,o.lado,o.para.sala,...pior]);
-  }return out}`);
-const t=Date.now(),L={e:'esquerda',d:'direita',c:'teto',b:'chão'},out=roda()(LIM,SO).sort((a,b)=>a[5]-b[5]);
+  }
+  // quem desce do caminhãozinho também chega: do lado da sineta, sem ninguém em cima
+  for(const[id,[nome,x]]of Object.entries(PARADAS))if(!SO||id===SO){const o=naFileira(SALA[id],x+1.6);let pior=null;
+   for(let v=0;v<6;v++){for(const k in teclas)teclas[k]=0;derrotados.clear();cur=SALA[id];p=novoCalango();p.rest=false;estado='jogo';fera=null;tralhas=[];portaFechada=false;p.x=o.x-5;p.y=o.y-20;entraSala(cur,true);foi=null;const X=p.x;
+    for(let k=0;k<LIM&&!foi;k++){for(const t in toques)toques[t]=0;passo();fera=null;if(estado!=='jogo')break;if(foi&&(!pior||k<pior[0]))pior=[k,foi,'',(pior?.[3]||0)+1]}
+    if(!foi&&(!cabe(p.x,p.y,10,19.9)||Math.abs(p.x-X)>1||!p.onGround))pior=[0,'lugar ruim para descer','',1]}
+   if(pior)out.push([id,nome,'sineta','s','caminhão',...pior])}
+  return out}`);
+const t=Date.now(),L={e:'esquerda',d:'direita',c:'teto',b:'chão',s:'descendo do caminhão'},out=roda()(LIM,SO).sort((a,b)=>a[5]-b[5]);
 for(const[id,nome,porta,lado,de,k,quem,jeito,vezes]of out)console.log(`${(id+' '+nome).padEnd(28)} porta ${porta} (${L[lado]}, vindo de ${de}): ${quem} aos ${(k/60).toFixed(2)} s${jeito==='anda'?', andando':''} (${vezes||1} de 12)`);
 console.log(`${out.length?'FALHA':'ok   '} ${out.length} chegadas em que se apanha antes de ${(LIM/60).toFixed(2)} s (${((Date.now()-t)/1000).toFixed(0)} s)`);process.exit(out.length?1:0);

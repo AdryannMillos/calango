@@ -4,6 +4,8 @@ import path from 'node:path';import {fileURLToPath} from 'node:url';import os fr
 if(!process.env.RAPIDO)try{os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL)}catch{}
 const D=process.env.FONTE||path.join(path.dirname(fileURLToPath(import.meta.url)),'..','fonte'),F=f=>readFileSync(path.resolve(D,f),'utf8');
 const armas=F('10-calango.js').match(/const ARMAS=\{[\s\S]*?\n\};/)[0];
+// PULO=.96: pulo um pouco mais fraco que o do jogo, para achar o que só dá certo no pulo perfeito
+const PULO=+(process.env.PULO||1),jogo13=F('13-jogo.js').replace('p.vy=-7.6;p.buf=0','p.vy=-7.6*'+PULO+';p.buf=0');if(PULO!==1&&jogo13===F('13-jogo.js'))throw new Error('mudou o lugar do pulo');
 const lutas=readdirSync(path.resolve(D)).filter(f=>/^13[a-z]\d*-.*\.js$/.test(f)).sort();
 const ANTES=readdirSync(path.resolve(D)).filter(f=>f==='01-base.js'||/^03.*\.js$/.test(f)||f==='04a-ligas.js').sort();
 // um documento de mentira, para as poucas linhas que mexem em botão
@@ -16,5 +18,5 @@ export function regras(extra){
  function conversa(n,l,r,f){conv={linhas:l,i:0,fim:f};estado='fala';p.vx=0;diario.push(n+': '+l[0])}
  let decide=ops=>ops.length-1;const pergunta=(n,t,ops,r)=>{conv={linhas:[t],i:0,opcoes:ops};estado='fala';p.vx=0;diario.push(n+': '+t+' ['+ops.map(o=>o.t+(o.p!==undefined?' '+o.p:'')+(o.off?' x':'')).join(' | ')+']')};
  function avancaFala(){if(conv.opcoes){const o=conv.opcoes[decide(conv.opcoes)];conv=null;estado='jogo';limpaToques();o?.faz?.();return}if(++conv.i<conv.linhas.length)return;const f=conv.fim;conv=null;estado='jogo';limpaToques();f&&f()}`;
- return new Function(ANTES.map(F).join('\n')+'\n'+armas+'\n'+falso+'\n'+F('13-jogo.js')+'\n'+lutas.map(F).join('\n')+'\n'+F('15e-filme.js').match(/function escurece[\s\S]*?\nfunction andaApaga[^\n]*/)[0]+'\n'+F('15f-finais.js')+'\n'+extra);
+ return new Function(ANTES.map(F).join('\n')+'\n'+armas+'\n'+falso+'\n'+jogo13+'\n'+lutas.map(F).join('\n')+'\n'+F('15e-filme.js').match(/function escurece[\s\S]*?\nfunction andaApaga[^\n]*/)[0]+'\n'+F('15f-finais.js')+'\n'+extra);
 }
