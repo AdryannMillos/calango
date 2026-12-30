@@ -80,12 +80,12 @@ const PREMIO={
  rotulo:q=>{const k=q.id.slice(4),r=ROTULOS[k];achados.add(k);return`Rótulo “${r.nome}”: ${r.diz} Deite numa rede para colar na caixa.`+(r.grande?' É dos grandes: só cabe na frente ou nas costas.':'')}
 };
 const temPremio=(id='ticao')=>{const q=premios.find(q=>q.id===id);return!peguei.has(id)&&cur.id===q.sala&&(!q.so||q.so())};
-/* onde ficam as moedas: sala, x, y; as do espinheiro vêm abertas em arco, mostrando o caminho do pulo */
-const ouroOnde=[['s',496,103],['s',632,183],['l',583,135],['a',509,167],['a',481,87],['g',60,183],['g',440,279],['g',54,375],['p',44,103],['c',56,103],['l',216,243,17,9],
- ['f',240,135],['f',304,87],['f',472,87],['o',568,167],['o',664,119],['n',120,135],['n',312,199],['n',520,199],['r',136,71],['r',392,167],['t',624,103],['q',72,103],['q',360,87],['q',136,327]];
+/* onde ficam as moedas: sala, x, y; as do espinheiro vêm abertas em arco, mostrando o caminho do pulo. O zero guarda a vez de uma que saiu */
+const ouroOnde=[0,['s',632,183],0,['a',509,167],0,['g',60,183],0,0,['p',44,103],['c',56,103],['l',216,243,17,9],
+ 0,['f',304,87],0,['o',568,167],0,0,['n',312,199],0,0,['r',392,167],['t',624,103],0,['q',360,87],0];
 /* água rasa: de onde até onde, em que altura, e para onde a correnteza empurra */
 const AGUAS={c:{x0:4*T+2,x1:10*T+10,y:252},r:{x0:262,x1:36*T,y:262,flui:.45}};
-const BICHO={esc:{w:26,h:12,hp:3,n:4},car:{w:20,h:13,hp:3,n:6},mor:{w:13,h:11,hp:2,n:2},gal:{w:15,h:18,hp:2,n:3},tra:{w:17,h:9,hp:2,n:3}};
+const BICHO={esc:{w:26,h:12,hp:3,n:2},car:{w:20,h:13,hp:3,n:3},mor:{w:13,h:11,hp:2,n:1},gal:{w:15,h:18,hp:2,n:2},tra:{w:17,h:9,hp:2,n:2}};
 const noTeto=(id,x,y)=>em(id,x,teto(id,x,y));
 const ondeBichos=[
  {t:'gal',...em('f',236),a:206,b:276},{t:'gal',...em('o',628),a:576,b:672},
@@ -172,7 +172,7 @@ function poeBichos(){
  const dono=CHEFE_DA[cur.id],guardada=dono&&!vencidas.has(dono.id); // sala de chefe ainda solto não tem bicho miúdo
  bichos=ondeBichos.map((d,ix)=>({...d,ix})).filter(d=>d.sala===cur.id&&!guardada&&!derrotados.has(d.ix)&&!temVizinho(d)).map((d,i)=>{const D=MOB[d.t],b=D||BICHO[d.t],pe=D?D.chao:d.t==='esc'||d.t==='gal';const e={...d,w:b.w,h:b.h,hp:D?Math.round(b.hp*dz*10)/10:b.hp,n:Math.max(1,Math.round(b.n*(.3+dz*.2))),x:d.x-b.w/2,y:pe?d.y-b.h:d.y,ox:d.x-b.w/2,oy:d.y,a:d.a+cur.x*T,b:d.b+cur.x*T,vx:0,vy:0,vivo:true,brilho:0,dir:-1,kx:0,modo:D?.modo||{mor:'dorme',car:'paira',tra:'fundo'}[d.t]||'anda',mt:0,arma:0,bote:0,merg:0,ft:i*37+(Math.random()*60|0),onGround:!!pe};D?.nasce?.(e);return e});
 }
-function listaOuro(){const o=[];ouroOnde.forEach(([id,x,y,abre=9,arco=2],i)=>{for(let k=0;k<3;k++){const n=i+'-'+k;if(!ouroPego.has(n))o.push({id:n,...em(id,x+(k-1)*abre-3,y-3-(k===1?arco:0)),w:6,h:6})}});return o}
+function listaOuro(){const o=[];ouroOnde.forEach((q,i)=>{if(!q)return;const[id,x,y,abre=9,arco=2]=q;for(let k=0;k<3;k++){const n=i+'-'+k;if(!ouroPego.has(n))o.push({id:n,...em(id,x+(k-1)*abre-3,y-3-(k===1?arco:0)),w:6,h:6})}});return o}
 
 function machuca(sx){
  zeraPose();fogeMosca();p.certos=0;p.aceso=0;p.hp--;aguenta();p.inv=tem('couro')?105:70;p.knock=14;p.rest=false;p.goleT=0;p.atk=0;p.carga=0;p.estoca=0;congela=6;som('dano');quebraPote();falhaPromessa('pancada');

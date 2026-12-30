@@ -4,16 +4,16 @@ for(const r of salas){
  for(const[x,texto,j]of r.placas||[])coisas.push({k:'placa',...naFileira(r,x,j),texto});
  for(const[x,titulo,texto,j,tipo='recado']of r.recados||[])coisas.push({k:tipo,rec:r.id+'-'+x,...naFileira(r,x,j),titulo,texto,faz:t=>{lidos.add(r.id+'-'+x);conversa(t.titulo,[].concat(t.texto),'recado')}});
  for(const[x,nome,j]of r.alavs||[])coisas.push({k:'alav',...naFileira(r,x,j),nome,faz:puxa});
- for(const[x,j]of r.ouro||[])ouroOnde.push([r.id,x*T,j*T-9]);
+ for(const q of r.ouro||[])ouroOnde.push(q&&[r.id,q[0]*T,q[1]*T-9]);
  (r.caudas||[]).forEach(([x,j],i)=>premios.push({id:`cauda-${r.id}-${i}`,tipo:'cauda',...em(r.id,x*T,j*T-12)}));
  (r.lascas||[]).forEach(([x,j],i)=>premios.push({id:`lasca-${r.id}-${i}`,tipo:'lasca',...em(r.id,x*T,j*T-15)}));
  for(const[id,x,j]of r.tesouros||[])premios.push({id,...(id.startsWith('rot-')?{tipo:'rotulo'}:id.startsWith('amolar')?{tipo:'amolar'}:{}),...em(r.id,x*T,j*T-15)});
- (r.cofres||[]).forEach(([x,j,n=5],i)=>cofres.push({id:`cofre-${r.id}-${i}`,...naFileira(r,x,j),n}));
+ (r.cofres||[]).forEach((q,i)=>{if(q)cofres.push({id:`cofre-${r.id}-${i}`,...naFileira(r,q[0],q[1]),n:q[2]??5})});
  for(const b of(r.bichos||'').split('|')){if(!b.trim())continue;const[t,xy,ab]=b.trim().split(/\s+/),[x,j]=xy.split(',').map(Number),[a,c]=ab?ab.split('-').map(Number):[x-5,x+5],D=MOB[t];
   const lugar=D?.teto||t==='mor'?noTeto(r.id,x*T,j*T):naFileira(r,x,j);ondeBichos.push({t,...lugar,a:a*T,b:c*T})}
 }
 /* as moedas que entraram no lugar das caudas que saíram: vão no fim da lista, para não trocar o número das que alguém já apanhou */
-for(const r of salas)for(const[x,j]of r.ouro2||[])ouroOnde.push([r.id,x*T,j*T-9]);
+for(const r of salas)for(const q of r.ouro2||[])ouroOnde.push(q&&[r.id,q[0]*T,q[1]*T-9]);
 /* ninguém ronda em cima de uma chegada: quem entra numa sala precisa de chão livre para ver o que tem nela antes de apanhar.
    De cada trecho de ronda sai o pedaço em volta das portas; quem voa ou pende do teto é empurrado para longe delas */
 const LONGE={e:5.5,d:5.5,b:5,c:2.6};

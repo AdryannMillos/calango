@@ -29,8 +29,9 @@ function curva(pontos,w){
 /* obstáculos que somem para sempre depois de vencidos: cada retângulo tem um nome, que vai para o progresso */
 const SOME='BaDK',PASSA='.=TBaDKPVfCZ';
 /* fresta: buraco de um bloco de altura. Em pé ele não passa; fechado na caixa, desliza por dentro. Só em chão reto: terra ondulada deixa o vão mais alto */
-/* recheio de uma sala nova, escrito em blocos: "12,8 30,6" são dois lugares. Um lugar x,j quer dizer "em pé na fileira j" */
-const nums=s=>s.trim().split(/\s+/).map(q=>q.split(',').map(Number)),RECHEIO=['ouro','ouro2','caudas','lascas','agua','raso','vento','pilao','fogo','balsa','velas','cofres','brilhos','cachoeira','neblina'];
+/* recheio de uma sala nova, escrito em blocos: "12,8 30,6" são dois lugares. Um lugar x,j quer dizer "em pé na fileira j".
+   Um traço guarda a vez de uma moeda que saiu do mapa: as partidas guardadas contam as moedas pela ordem */
+const nums=s=>s.trim().split(/\s+/).map(q=>q==='-'?null:q.split(',').map(Number)),RECHEIO=['ouro','ouro2','caudas','lascas','agua','raso','vento','pilao','fogo','balsa','velas','cofres','brilhos','cachoeira','neblina'];
 const corridas=(g,ch)=>{const o=[];g.forEach((l,j)=>{for(let i=0;i<l.length;i++)if(l[i]===ch){let k=i;while(l[k]===ch)k++;o.push({i,j,n:k-i,t:0,fora:0});i=k}});return o};
 function sala(id,regiao,nome,mx,my,w,h,clima,pontos,monta,extra={}){
  const g=Array.from({length:h},()=>Array(w).fill('.')),obs=[],veus=[],n=salas.length;

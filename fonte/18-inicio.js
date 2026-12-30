@@ -2,7 +2,7 @@
 const TECLA={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'dn',KeyS:'dn',Space:'j',KeyZ:'j',KeyX:'a',KeyJ:'a',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',KeyV:'h',KeyL:'h',KeyF:'f',KeyE:'f',Enter:'u'};
 let naVista=true;
 const extras=typeof oficina==='undefined'?null:oficina; // só existe na página da oficina
-const noBotao=e=>!!e.target.closest?.('#jogar,#denovo,#cheia,#calado,.botoes');
+const noBotao=e=>!!e.target.closest?.('#cheia,#calado,.botoes');
 const seguras=new Set(); // teclas que continuam apertadas: mapa e caderno só mudam no toque, nunca por segurar
 const foraDoJogo=e=>!naVista||!!e.target.closest?.('.oficina,summary,a');
 addEventListener('keydown',e=>{
@@ -17,19 +17,19 @@ function desceTecla(e,segurando){
  if(filme){if(teclaFilme(e,segurando))e.preventDefault();return}
  if(pausado){if(segurando&&!/^Arrow|^Key[WASD]$/.test(e.code)&&e.code!=='Tab'){if(/^Key[MI]$|Escape/.test(e.code))e.preventDefault();return}if(teclaCaderno(e))e.preventDefault();return}
  if(conv?.escolhe){const k=e.code;if(k==='ArrowUp'||k==='KeyW'){e.preventDefault();marcaOpcao(conv.sel-1);som('letra')}else if(k==='ArrowDown'||k==='KeyS'){e.preventDefault();marcaOpcao(conv.sel+1);som('letra')}else if(['Enter','Space','KeyX','KeyZ','KeyJ'].includes(k)){e.preventDefault();if(!segurando)escolhe(conv.sel)}else if(k==='Escape'||k==='KeyC'){e.preventDefault();if(!segurando)escolhe(conv.opcoes.length-1)}return}
- if(estado==='titulo'){if((e.code==='Enter'||e.code==='Space')&&!noBotao(e)){e.preventDefault();comeca()}return}
+ if(estado==='titulo'){if(teclaMenu(e,segurando))e.preventDefault();return}
  if(noBotao(e)&&(e.code==='Enter'||e.code==='Space'))return;
  if(e.code==='KeyM'||e.code==='KeyI'){e.preventDefault();if(!segurando)abreCaderno(e.code==='KeyM'?'mapa':'caixa');return}
  if(e.code==='Escape'){if(!segurando&&!document.fullscreenElement){e.preventDefault();abreCaderno(aba)}return}
  const k=TECLA[e.code];if(!k)return;e.preventDefault();if(!teclas[k])toques[k]=1;teclas[k]=1;
 }
-addEventListener('keyup',e=>{seguras.delete(e.code);const k=TECLA[e.code];if(k)teclas[k]=0;if(e.code==='Space'&&e.target.closest?.('#opcoes'))e.preventDefault()});
+addEventListener('keyup',e=>{seguras.delete(e.code);const k=TECLA[e.code];if(k)teclas[k]=0;if(e.code==='Space'&&e.target.closest?.('#opcoes,#abre'))e.preventDefault()});
 addEventListener('blur',()=>{seguras.clear();for(const k in teclas)teclas[k]=0});
 /* encostou o dedo na tela: os botões do celular voltam */
 $('jogo').addEventListener('pointerdown',e=>{if(e.pointerType==='touch')trocaModo(false)},{capture:true,passive:true});
 for(const b of document.querySelectorAll('#pad button')){
  const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();acordaSom();if(estado==='titulo'){comeca();return}if(k==='mapa'){abreCaderno('mapa');return}if(conv?.escolhe){if(k==='u'||k==='dn')marcaOpcao(conv.sel+(k==='u'?-1:1));else if(k==='a'||k==='j')escolhe(conv.sel);return}if(!teclas[k])toques[k]=1;teclas[k]=1});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();acordaSom();if(estado==='titulo'){if($('abre').hidden)return;if('ulrdn'.includes(k))andaMenu(k==='u'||k==='l'?-1:1);else if(k==='a'||k==='j')escolhido.click();return}if(k==='mapa'){abreCaderno('mapa');return}if(conv?.escolhe){if(k==='u'||k==='dn')marcaOpcao(conv.sel+(k==='u'?-1:1));else if(k==='a'||k==='j')escolhe(conv.sel);return}if(!teclas[k])toques[k]=1;teclas[k]=1});
  for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>teclas[k]=0);
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
@@ -46,17 +46,13 @@ document.addEventListener('fullscreenchange',()=>{$('cheia').textContent=documen
 const novato=()=>!feitos.has('abertura');
 function comeca(direto){
  if(estado!=='titulo'||$('abre').hidden)return; /* tecla, toque ou controle com pressa: enquanto o sertão é pintado, a capa ainda não abriu */
- estado='jogo';acordaSom();$('abre').hidden=true;cv.focus({preventScroll:true});if(matchMedia('(pointer:coarse)').matches)$('jogo').scrollIntoView({block:'start',behavior:MOLE?'auto':'smooth'});calmo=true;folga=6;if(direto!==1&&novato())comecoDoComeco();else saudacao();
+ if(pausado)fechaCaderno();estado='jogo';acordaSom();fechaMenu();cv.focus({preventScroll:true});if(matchMedia('(pointer:coarse)').matches)$('jogo').scrollIntoView({block:'start',behavior:MOLE?'auto':'smooth'});calmo=true;folga=6;if(direto!==1&&novato())comecoDoComeco();else saudacao();
 }
 function saudacao(){
  msg(!temQuartinha()?'Tem uma quartinha na porta de casa. Vá até lá: {lados} anda.':visitadas.size>1||temMapa?'Bem-vindo de volta.':'Converse com o sapo cordelista, debaixo da árvore: chegue perto e {aperte conversa}.',320);
 }
 /* primeiro dia: ele acaba de chegar da estrada, em pé, de frente para a casa dele */
 function chegaDaEstrada(){if(temQuartinha()||cur.id!=='s')return;const o=naFileira(SALA.s,16.3);Object.assign(p,{rest:false,x:o.x-5,y:o.y-p.h,face:1,vx:0,vy:0});p.px=p.x;p.py=p.y;p.safe={x:p.x,y:p.y};segue(1)}
-$('jogar').addEventListener('click',()=>comeca());
-/* apaga a partida guardada: pede para confirmar, porque no controle é fácil escorregar para cá */
-const DENOVO=$('denovo').textContent,desarmaDenovo=()=>{const b=$('denovo');delete b.dataset.certo;b.textContent=DENOVO};$('denovo').addEventListener('blur',desarmaDenovo);
-$('denovo').addEventListener('click',()=>{const b=$('denovo');if(estado!=='titulo'||$('abre').hidden)return;if(!b.dataset.certo){b.dataset.certo=1;b.textContent='Tem certeza? Apaga a partida guardada.';return}comeca(1);zera();comecoDoComeco()});
 const comecoDoComeco=()=>abreFolheto('abertura',()=>{feitos.add('abertura');chegaDaEstrada();saudacao()});
 $('folheto').addEventListener('click',e=>{if(e.target.closest('#pula'))pulaFolheto();else if(!filme?.quadros[filme.i]?.resumo||e.target.closest('#vira'))segueFolheto()});
 addEventListener('resize',()=>{if(filme)medeFolheto();if(carona?.aberta)ESTRADA.mede()});
@@ -75,6 +71,8 @@ const progresso=()=>({v:FORMA,max:p.max-(tem('santo')?2:0),afio:p.afio,poderes:O
 /* em página que não deixa guardar nada, o jogo segue sem isso */
 function guardaJogo(){if(p&&estado!=='titulo'&&!treino)try{localStorage.setItem(GAVETA,JSON.stringify(progresso()))}catch{}}
 function leJogo(){try{const d=JSON.parse(localStorage.getItem(GAVETA)||'null');return d&&d.v>=1&&d.v<=FORMA?d:null}catch{return null}}
+/* sinetas que mudaram de sala: quem já conhece a sala nova fica com ela consertada; quem não conhece recebe de volta os tostões da graxa */
+const SINETA_MUDOU={k1:'k3',u1:'u2',e1:'e2',b1:'b3'};
 /* devolve ao mundo o que estava guardado. O que não existir mais fica de fora, sem quebrar o resto */
 function repoe(d){
  if(!(d?.v>=1))return;
@@ -87,7 +85,7 @@ function repoe(d){
  {const q=d.promessa;if(q&&JURAS[q.k]&&!dons.has(q.k))promessa={k:q.k,leva:q.leva?1:0,pagou:q.pagou?1:0,...REGIOES[q.reg]&&Array.isArray(q.salas)?{reg:q.reg,salas:new Set(q.salas.filter(k=>SALA[k]))}:null}}
  poe(lidos,d.lidos);poe(folhas,d.folhas,k=>SAPO[k]);poe(riscadas,d.riscadas,k=>SALA[k]);poe(feitos,d.feitos);poe(pontos,d.pontos,k=>PARADAS[k]);poe(carimbos,d.carimbos);poe(devolvidas,d.devolvidas,k=>peguei.has(k));poe(chegados,d.chegados,k=>devolvidas.has(k));
  conta(falou,d.falou);conta(matou,d.matou);conta(lutas,d.lutas);trapos=num(d.trapos,0,99);jogado=num(d.jogado,0,1e9);leva=d.leva==='mel'?'mel':'';temMapa=folhas.size>0;
- p.money=typeof d.money==='number'?trava(d.money|0,-FIADO,1e9):0;if(d.hasTail===false)p.hasTail=false;if(TRAJES[d.traje])traje=d.traje;if(ARMAS[d.arma])arma=d.arma;p.hp=p.max;
+ p.money=typeof d.money==='number'?trava(d.money|0,-FIADO,1e9):0;if(Array.isArray(d.pontos))for(const k in SINETA_MUDOU)if(d.pontos.includes(k)){if(visitadas.has(SINETA_MUDOU[k]))pontos.add(SINETA_MUDOU[k]);else p.money+=8}if(d.hasTail===false)p.hasTail=false;if(TRAJES[d.traje])traje=d.traje;if(ARMAS[d.arma])arma=d.arma;p.hp=p.max;
  if(d.tail&&SALA[d.tail.sala]&&typeof d.tail.x==='number')cauda={x:SALA[d.tail.sala].x*T+d.tail.x,y:SALA[d.tail.sala].y*T+d.tail.y,w:14,h:4,vx:0,vy:0,money:Math.max(0,d.tail.money|0),t:0,onGround:false};
 }
 /* o mundo como no primeiro dia */
@@ -137,7 +135,7 @@ async function boot(d){
  await pintaUma(inicio);
  p=novoCalango();repoe(d);
  ouro=listaOuro();deitaNela();
- if(d===salvo){$('jogar').textContent='Continuar';$('denovo').hidden=false}
+ preparaMenu(d===salvo);
  // os primeiros quadros são os mais pesados (a placa de vídeo termina a pintura): acontecem ainda atrás do fósforo aceso.
  // (um fio transparente, porque o navegador não desenha o que está todo coberto). Os primeiros passam depressa e só
  // depois a fila aperta: a capa abre com dez quadros ligeiros seguidos, ou em dois segundos e meio
@@ -146,7 +144,7 @@ async function boot(d){
   desenha(1);if(!bons&&ensaios-->0)ensaiaFase(ctx);await Promise.race([new Promise(requestAnimationFrame),new Promise(r=>setTimeout(r,900))]);
   const a=performance.now();bons=a-u<40?bons+1:0;u=a;
  }
- $('carrega').style.opacity='';$('carrega').classList.remove('on');$('abre').hidden=false;$('hud').classList.add('on');
+ $('carrega').style.opacity='';$('carrega').classList.remove('on');abreMenu();$('hud').classList.add('on');
  new IntersectionObserver(e=>{naVista=e[e.length-1].isIntersecting;calmo=naVista&&estado!=='titulo'&&estado!=='espera';folga=calmo?6:30;if(!naVista)for(const k in teclas)teclas[k]=0},{threshold:.15}).observe($('jogo'));
  extras?.monta();requestAnimationFrame(laco);
  // sem ajudante, as salas vizinhas vão sendo pintadas enquanto a pessoa olha a capa

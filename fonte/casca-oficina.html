@@ -60,7 +60,7 @@ kbd.bt{display:inline-grid;place-items:center;min-width:1.75em;height:1.75em;pad
 kbd.bt:has(>.forma){vertical-align:-.14em}
 .forma{width:.95em;height:.95em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.1em}
 #folha button>.forma{margin:0 .18em}
-.com-controle :is(#abre .foco,#vira,#pula)::before,.com-controle .opcao.sel::after{content:var(--b-ok);color:var(--c-ok);display:inline-grid;place-items:center;flex:none;box-sizing:border-box;min-width:1.75em;height:1.75em;margin-right:.5em;padding:0 .45em;border:2px solid #6a4a35;border-radius:99px;background:#120a06;font:800 max(13px,.6em)/1 var(--letra);vertical-align:.08em}
+.com-controle :is(.menu .sel,#vira,#pula)::before,.com-controle .opcao.sel::after{content:var(--b-ok);color:var(--c-ok);display:inline-grid;place-items:center;flex:none;box-sizing:border-box;min-width:1.75em;height:1.75em;margin-right:.5em;padding:0 .45em;border:2px solid #6a4a35;border-radius:99px;background:#120a06;font:800 max(13px,.6em)/1 var(--letra);vertical-align:.08em}
 .com-controle #folheto #pula::before{content:var(--b-start);color:var(--c-start)}
 .com-controle .opcao.sel::after{margin:0 0 0 4px}
 #chefe.on+#hint{bottom:17%}
@@ -173,8 +173,8 @@ kbd.bt:has(>.forma){vertical-align:-.14em}
 #guia kbd{margin-right:2px}
 #caderno :is(button,summary,input):focus-visible,.com-controle #caderno .foco{outline:3px solid #1d7f93;outline-offset:2px}
 .com-controle #caderno .aba.foco{outline-offset:-5px}
-.com-controle #abre .foco{outline:3px solid var(--azul);outline-offset:3px}
-@container (max-width:620px){.aba{padding:0 9px;font-size:15px}#folha{padding:12px 12px 18px}.eu-dados{flex-direction:column;align-items:stretch}.eu{align-self:center}.legenda{display:none}.lupa button{padding:0 11px!important}.lados{grid-template-columns:repeat(2,auto)}}
+#folha .creditos li{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr);gap:0 18px;max-width:78ch;padding:5px 0}
+@container (max-width:620px){#folha .creditos li{grid-template-columns:1fr}.aba{padding:0 9px;font-size:15px}#folha{padding:12px 12px 18px}.eu-dados{flex-direction:column;align-items:stretch}.eu{align-self:center}.legenda{display:none}.lupa button{padding:0 11px!important}.lados{grid-template-columns:repeat(2,auto)}}
 /* o folheto de cordel: gravura de um lado, estrofe do outro */
 #folheto{position:absolute;inset:0;z-index:4;container-type:size;background:#140b08;color:#1d1412;cursor:pointer;outline:none}
 #livreto{--l:min(94cqh,51.5cqw);position:absolute;inset:0;margin:auto;width:calc(var(--l)*1.88);height:var(--l);display:grid;grid-template:var(--l)/var(--l) minmax(0,1fr);background:#efdfba;box-shadow:0 0 0 2px #cdb488,0 12px 44px rgba(0,0,0,.7)}
@@ -223,13 +223,24 @@ kbd.bt:has(>.forma){vertical-align:-.14em}
 .palito::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(#4a3a34,#1c1210);border-radius:2px}
 .palito::after{content:"";position:absolute;left:var(--p);bottom:3px;width:22px;height:34px;margin-left:-11px;background:radial-gradient(ellipse 34% 40% at 50% 70%,#fff6d4,#ffcf4a 55%,transparent 60%),radial-gradient(ellipse 50% 50% at 50% 60%,#ff8a24,rgba(255,110,30,.5) 60%,transparent 72%);border-radius:50% 50% 46% 46%/68% 68% 32% 32%;transform-origin:50% 100%;animation:arde .22s infinite alternate}
 @keyframes arde{to{transform:scale(.88,1.1) rotate(4deg)}}
-#abre{position:absolute;inset:auto 0 0;display:grid;justify-items:center;padding:5cqw 16px clamp(8px,2.6cqw,34px);background:linear-gradient(transparent,rgba(20,9,8,.7))}
-button{font:inherit;cursor:pointer}
-#jogar{min-height:52px;padding:0 clamp(26px,4cqw,54px);font:400 clamp(24px,3.6cqw,44px)/1.2 var(--titulo);color:#7d1a12;background:var(--amarelo);border:3px solid var(--tinta);border-radius:5px;box-shadow:inset 0 0 0 3px #f0c645,inset 0 0 0 5px var(--vermelho),0 4px 0 var(--tinta)}
-#jogar:hover{background:#ffd95f}
-#jogar:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px #f0c645,inset 0 0 0 5px var(--vermelho),0 1px 0 var(--tinta)}
-#denovo{min-height:44px;margin-top:6px;padding:0 16px;background:rgba(27,15,16,.72);color:var(--creme);border:2px solid var(--tinta);border-radius:5px;font-weight:600;font-size:clamp(14px,1.6cqw,18px)}
-#denovo:hover{color:var(--amarelo)}
+/* capa: o nome em cima e o menu embaixo dele. O item escolhido vira rótulo de caixa de fósforo; os outros ocupam o mesmo lugar, para nada pular */
+#abre{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,9,12,.86),rgba(20,9,12,.52) 27%,transparent 55%)}
+#abre h1{position:absolute;left:5.2%;top:6%;margin:0;font:400 12.6cqw/1 var(--titulo);color:#fff4dc;text-shadow:0 .045em 0 var(--tinta),0 0 .22em rgba(20,8,8,.55)}
+.menu{position:absolute;left:5.2%;top:41%;display:grid;justify-items:start;gap:clamp(2px,.45cqw,9px)}
+.menu button{padding:.2em .85em .28em;border:clamp(2px,.25cqw,5px) solid transparent;border-radius:5px;background:none;color:#fdf1d8;font:400 clamp(19px,2.5cqw,48px)/1.2 var(--titulo);text-align:left;text-shadow:0 .07em 0 var(--tinta),0 0 .3em rgba(20,9,8,.8)}
+.menu button.sel{border-color:var(--tinta);background:var(--amarelo);color:#7d1a12;text-shadow:none;box-shadow:inset 0 0 0 .1em #f0c645,inset 0 0 0 .17em #b3311f,0 .13em 0 var(--tinta)}
+.menu button.sel:active{transform:translateY(.1em);box-shadow:inset 0 0 0 .1em #f0c645,inset 0 0 0 .17em #b3311f,0 .03em 0 var(--tinta)}
+.menu button:focus-visible{outline:none}
+#guardada,#certeza-diz{margin:0 0 .2em;padding:.12em .65em;border-radius:4px;background:rgba(27,15,16,.72);color:#fff1d6;font:600 clamp(13px,1.2cqw,23px)/1.5 var(--letra)}
+#certeza-diz{max-width:19em;text-wrap:balance;margin-bottom:.5em;padding:.45em .8em;font-size:clamp(14px,1.5cqw,28px)}
+.na-direita#abre{background:linear-gradient(270deg,rgba(20,9,12,.86),rgba(20,9,12,.52) 27%,transparent 55%)}
+.na-direita#abre h1,.na-direita .menu{left:auto;right:5.2%}
+.na-direita .menu{justify-items:end}
+.capa #hud{visibility:hidden}
+@media (pointer:coarse){.menu button{min-height:44px}}
+/* celular deitado pequeno: a coluna sobe um pouco. Menor ainda, os itens ficam em fileira, embaixo */
+@container (max-width:700px){#abre h1{top:3%}.menu{top:34%}}
+@container (max-width:590px){#abre,.na-direita#abre{background:linear-gradient(transparent 45%,rgba(20,9,12,.88) 88%)}.menu,.na-direita .menu{inset:auto 3% 3%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}.menu button{font-size:17px;padding-inline:.7em}#guardada{order:-1;margin:0;background:none;text-shadow:0 1px 2px #14090c}:is(#guardada,#certeza-diz){flex:1 0 100%;max-width:none}#certeza-diz{margin:0 0 .3em}}
 :is(button,summary,a):focus-visible{outline:3px solid var(--azul);outline-offset:3px}
 .pad{display:none;justify-content:space-between;align-items:flex-end;gap:8px;padding:14px 8px 16px;user-select:none;-webkit-user-select:none}
 .pad .dp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:0 1 176px;min-width:144px}
@@ -255,7 +266,7 @@ button{font:inherit;cursor:pointer}
 #quadro,#jogo:fullscreen #quadro{width:min(100%,177.78svh);margin:0 auto}
 .pad{position:absolute;inset:auto 0 0;padding:0 10px 10px;pointer-events:none}
 .pad button{pointer-events:auto;background:rgba(51,29,19,.6);border-color:rgba(246,231,207,.35);font-size:15px}
-.lendo .pad{visibility:hidden}
+:is(.lendo,.capa) .pad{visibility:hidden}
 }
 .pe{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:18px}
 .teclas{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:0;list-style:none;color:var(--palha)}
@@ -336,7 +347,10 @@ a{color:#7fdcec}
 <div id="chefe" aria-hidden="true"><b id="nomechefe"></b><span><i></i><i></i></span></div>
 <div id="hint"></div>
 <div id="fala"><canvas id="rosto" width="300" height="300"></canvas><div><strong id="quem"></strong><p id="texto" aria-hidden="true"></p><span id="lido" class="so-leitor" aria-live="polite"></span><small id="segue">↑ ou clique para continuar</small></div><div id="opcoes" role="group" aria-label="Escolhas" hidden></div></div>
-<div id="abre" hidden><!--{nome}--><button id="jogar">Jogar</button><button id="denovo" hidden>Começar de novo</button></div>
+<div id="abre" hidden><!--{nome}-->
+<div id="menu" class="menu" role="group" aria-label="Menu"><button id="jogar" type="button">Novo jogo</button><small id="guardada" hidden></small><button id="denovo" type="button" hidden>Novo jogo</button><button id="vai-ajustes" type="button">Ajustes</button><button id="vai-creditos" type="button">Créditos</button></div>
+<div id="certeza" class="menu" role="group" aria-labelledby="certeza-diz" hidden><p id="certeza-diz">Começar do zero apaga a partida guardada.</p><button id="fica" type="button">Voltar</button><button id="apaga" type="button">Apagar e começar</button></div>
+</div>
 <div id="viagem" hidden><canvas id="estrada" width="640" height="300" aria-hidden="true"></canvas><p id="quadra" aria-hidden="true"></p><span id="viagem-lida" class="so-leitor" aria-live="polite"></span></div>
 <div id="carrega" class="on"><div class="palito"></div><p>Pintando o sertão…</p></div>
 <span id="resumo" class="so-leitor"></span>

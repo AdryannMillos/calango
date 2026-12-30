@@ -92,8 +92,7 @@ function olhaControle(ts){
   // quem vinha passando a conversa depressa não compra sem querer
   if(ts-CTRL.desde>280){if(sim)escolhe(conv.sel);else if(nao)escolhe(conv.opcoes.length-1)}
  }else if(onde==='titulo'){
-  const bs=[$('jogar'),$('denovo')].filter(b=>!b.hidden),i=bs.indexOf(document.activeElement);
-  if(dy&&!acordou){desarmaDenovo();bs[trava(i+dy,0,bs.length-1)].focus({preventScroll:true})}else if(sai)comeca();else if(sim)bs[Math.max(0,i)].click();
+  if($('abre').hidden)return;if((dy||dx)&&!acordou)andaMenu(dy||dx);else if(sim||sai)escolhido?.click();else if(nao)voltaMenu();
  }else if(onde==='fala'){if(sim||nao||deu('bater')||deu('conversa')||vira_.u)toques.u=1}
  else{
   if(deu('caderno'))return abreCaderno(aba);if(deu('mapa'))return abreCaderno('mapa');
@@ -108,14 +107,14 @@ function olhaControle(ts){
 function trocaModo(v){
  if(noControle===v)return;noControle=v;document.documentElement.classList.toggle('com-controle',v);if(!v){soltaTudo();CTRL.caiu=false;CTRL.pede=null;CTRL.foco?.classList.remove('foco');CTRL.foco=null}
  refazDicas();if(!v)return;
- if(estado==='titulo'){if(!document.activeElement?.closest?.('#abre'))$('jogar').focus({preventScroll:true})}
+ if(estado==='titulo'){if(!pausado)escolheItem(escolhido,true)}
  else if(!CTRL.apresentado&&estado==='jogo'&&!pausado&&msgT<=0)msg('Controle ligado. {pular} pula, {bater} bate e {caderno} abre o caderno.',300);
  CTRL.apresentado=true;
 }
 /* pilha acabou, cabo saiu: o jogo para e espera */
 function controleCaiu(){
  soltaTudo();CTRL.falta=0;CTRL.tem.delete(CTRL.i);CTRL.i=-1;CTRL.g=null;CTRL.pede=null;if(!noControle)return;
- CTRL.caiu=true;if(pausado)refazFolha();else if(naVista&&!document.hidden)abreCaderno(aba);poeGuia();
+ CTRL.caiu=true;if(pausado)refazFolha();else if(naVista&&!document.hidden&&!naCapa())abreCaderno(aba);poeGuia();
 }
 document.addEventListener('visibilitychange',()=>{CTRL.visto=0});
 addEventListener('gamepadconnected',()=>{}); // só de ter quem escute, o navegador já começa a procurar controles
@@ -127,10 +126,10 @@ function tremeControle(f,ms){
 }
 
 /* ===== o caderno pelo controle ===== */
-const passaFolha=d=>{som('papel');viraFolha(ABAS[(ABAS.findIndex(q=>q[0]===aba)+d+ABAS.length)%ABAS.length][0])};
+const passaFolha=d=>{som('papel');const l=abasDe();viraFolha(l[(l.findIndex(q=>q[0]===aba)+d+l.length)%l.length][0])};
 const mexiveis=()=>[...$('folha').querySelectorAll('button:not(:disabled),summary,input')].filter(q=>q.getClientRects().length);
 function controleNoCaderno(s,novo,dx,dy,{sim,nao,deu}){
- if(nao)return fechaCaderno();if(deu('mapa')&&!sim)return abreCaderno('mapa');
+ if(nao)return fechaCaderno();if(deu('mapa')&&!sim&&!naCapa())return abreCaderno('mapa');
  if(novo.includes(4))return passaFolha(-1);if(novo.includes(5))return passaFolha(1);
  if(aba==='mapa'&&$('mc')){
   const k=visao.dpr/visao.z*11,z=s.rt-s.lt;if(s.mx||s.my){visao.x+=s.mx*k;visao.y+=s.my*k;redesenha()}

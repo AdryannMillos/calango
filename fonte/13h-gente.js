@@ -99,7 +99,7 @@ const FALA={
  },
  barrica(){
   // na primeira vez ele se apresenta e já abre a porta: ninguém precisa falar duas vezes para viajar
-  if(!pontos.has('v1')){pontos.add('v1');return conversa('Seu Barrica',[...SOU_BARRICA,'Em toda região tem uma sineta enferrujada na beira do caminho. Conserte, toque, e eu apareço.'],'barrica',()=>{if(paradas('v1').length)viagem()})}
+  if(!pontos.has('v1')){pontos.add('v1');return conversa('Seu Barrica',[...SOU_BARRICA,'Em toda região tem uma sineta enferrujada, sempre perto de uma rede. Conserte, toque, e eu apareço.'],'barrica',()=>{if(paradas('v1').length)viagem()})}
   viagem();
  },
  estopim(){
@@ -153,8 +153,8 @@ function falaCom(t){perdeSonho();p.face=t.x>p.x?1:-1;t.olhou=1;feitos.add('viu-'
 /* chefe em paz também conversa */
 const DIZ_CHEFE={boi:['Mmmuu.','Ele encosta a testa em você. É morna, como barro saindo do forno.'],rei:['O Carcará-Rei ajeita uma pena e finge que não viu você. No chão, uma fita de romeiro, bem dobrada.'],cobra:['Dona Cascavel dorme batendo o guizo no compasso de um forró antigo.'],onca:['A onça está de volta à parede. Se olhar de lado, ela respira.'],tatu:['Zé Bolão está enrolado, roncando. A barriga vai e vem feito sanfona.'],aranha:['A caranguejeira tece devagar. Na teia dá para ler um nome pela metade: “Bil…”. As duas são irmãs.'],cabra:['Cabriola mastiga uma lata e olha para você com respeito. Ou com fome.'],coronel:['“Água de graça ninguém dá valor.” Ninguém responde. Ele também não acredita mais.'],boitata:['A lagoa está morna. Dois olhos piscam lá embaixo, sossegados.'],rasga:['A Rasga-Mortalha costura, com o bico, o pano que passou sete anos rasgando.'],mamu:['“Bis!”, pede Mestre Mamulengo, batendo palma sozinho com as mãos que lhe sobraram.'],fulo:['A Fulozinha trança o próprio cabelo e assobia. Perto. Então deve estar longe.'],perna:['A perna está encostada na parede, de meia. Bate o pé devagar, acompanhando uma orquestra que passou faz tempo.'],quibungo:['O Quibungo ronca pelas duas bocas. A das costas ainda solta fumaça, de vez em quando.']};
 for(const[id,l]of Object.entries(DIZ_CHEFE)){const d=CHEFES[id];if(!d||id==='onca')continue;const x=d.repouso||{boi:18,rei:30,cobra:22}[id]||20;coisas.push({k:'manso',quem:id,...naFileira(SALA[d.sala],x),so:()=>emPaz(id),perto:()=>fera&&fera.id===id?fera.x+fera.w/2:null,faz(){perdeSonho();conversa(d.nome,l,'chefe-'+id)}})}
-/* ---------- o caminhãozinho de Seu Barrica ---------- */
-const PARADAS={v1:['Rua do Meio',46.6],a4:['Mirante da Promessa',19.6],g:['Boca da gruta',7.6],k1:['Estrada da Retirada',9],u1:['Chão Rachado',10],e1:['Canavial',9.4],b1:['Subida da Névoa',6.4],w1:['Portão das Carrancas',19.6]};
+/* ---------- o caminhãozinho de Seu Barrica ---------- a sineta de cada região fica lá dentro, na sala de uma rede: nunca na entrada */
+const PARADAS={v1:['Rua do Meio',46.6],a4:['Mirante da Promessa',19.6],g:['Boca da gruta',7.6],k3:['Umbuzeiro Velho',19.6],u2:['Canoas Encalhadas',39.8],e2:['Bagaceira',21.6],b3:['Olho do Brejo',28.2],w1:['Portão das Carrancas',19.6]};
 for(const[id,[,x]]of Object.entries(PARADAS))if(id!=='v1')coisas.push({k:'sineta',id,...naFileira(SALA[id],x),faz:tocaSineta});
 const SOU_BARRICA=['Barrica, seu criado! Rola-bosta de profissão, motorista por vocação.','Este caminhãozinho era brinquedo de um menino que foi embora. Consertei roda por roda. Agora ele roda o sertão.'],paradas=aqui=>Object.keys(PARADAS).filter(k=>k!==aqui&&pontos.has(k));
 /* a sineta funciona para qualquer um: quem ainda não conhece Seu Barrica conhece na hora em que toca */

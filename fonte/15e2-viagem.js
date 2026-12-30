@@ -5,10 +5,10 @@ const QUADRAS={
  v1:['Voltar pra Rua do Meio','é coisa que não se apressa:','Barrica freia no canto','e a conversa já começa.'],
  a4:['Sobe a serra, caminhão,','que o Mirante fica em cima;','quem tem medo de ladeira','fecha o olho e puxa a rima.'],
  g:['Na boca da gruta escura','o dia para e se agacha;','por isso leve consigo','um palito e a sua caixa.'],
- k1:['Na Estrada da Retirada','muita gente foi embora;','a poeira guarda os passos','de quem voltou só agora.'],
- u1:['Chão Rachado já foi água,','já foi peixe e foi canoa;','hoje é mapa de saudade','que se lê andando à toa.'],
- e1:['No canavial fechado','o vento fala com a gente:','diz que o engenho parado','volta a moer de repente.'],
- b1:['Na névoa fina do brejo','até farol se atrapalha;','Barrica vai pelo cheiro','de mel, de folha e de palha.'],
+ k3:['Umbuzeiro guarda sombra','pra quem vem e pra quem vai;','Barrica desce e cochila','até ver se um umbu cai.'],
+ u2:['Canoa em cima do seco','não tem pressa de partir;','diz que a água é quem demora,','e ela espera sem dormir.'],
+ e2:['Bagaceira tem de tudo:','resto, sobra e assombração;','Barrica deixa o farol','aceso, por precaução.'],
+ b3:['Lá no Olho do Brejo chove','de manhã e de noitinha;','quem chega leva de graça','folha, reza e uma sombrinha.'],
  w1:['Carranca de cara feia','só assusta quem vacila;','Barrica olha pro lado','e estaciona na fila.']
 };
 const ESTRADA=(()=>{

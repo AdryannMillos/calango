@@ -1,5 +1,6 @@
 /* ---------- o caderno: mapa, caixa de rótulos, bolsa, bichos, recados e ajustes. O jogo para enquanto ele está aberto ---------- */
-const ABAS=[['mapa','Mapa'],['caixa','Caixa'],['bolsa','Bolsa'],['bichos','Bichos'],['recados','Recados'],['ajustes','Ajustes']];
+const ABAS=[['mapa','Mapa'],['caixa','Caixa'],['bolsa','Bolsa'],['bichos','Bichos'],['recados','Recados'],['ajustes','Ajustes']],
+ ABAS_DA_CAPA=[['ajustes','Ajustes'],['creditos','Créditos']],naCapa=()=>estado==='titulo',abasDe=()=>naCapa()?ABAS_DA_CAPA:ABAS; // antes de começar não há mapa nem bolsa para mostrar
 let aba='mapa',olhouMapa=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const junta=(pai,...f)=>{pai.append(...f.filter(Boolean));return pai};
@@ -12,17 +13,18 @@ function justa(w,h,k,f,c='fig',max=1.7){
  if(e<=a)return figura(w,h,k,()=>{},c);const l=(e-a+1)/z,q=(j-b+1)/z,s=Math.min(max,(w-2)/l,(h-2)/q);
  return figura(w,h,k,g=>{g.imageSmoothingQuality='high';g.drawImage(t,a,b,e-a+1,j-b+1,(w-l*s)/2,h-1-q*s-(h-2-q*s)*.35,l*s,q*s)},c);
 }
-const podeAbrir=()=>estado==='jogo'&&p;
+const podeAbrir=()=>(estado==='jogo'||naCapa()&&!$('abre').hidden)&&p;
 function abreCaderno(q='mapa'){
+ if(!abasDe().some(a=>a[0]===q))return;
  if(pausado){if(q===aba)return fechaCaderno();return viraFolha(q)}
  if(!podeAbrir())return;
  pausado=true;$('caderno').hidden=false;$('jogo').classList.add('lendo','caderno');for(const k in teclas)teclas[k]=0;som('papel');viraFolha(q);
 }
-function fechaCaderno(){if(!pausado)return;pausado=olhouMapa=false;CTRL.pede=null;$('caderno').hidden=true;$('jogo').classList.remove('lendo','caderno');for(const k in teclas)teclas[k]=0;limpaToques();chaveHud='';som('papel');cv.focus({preventScroll:true});guardaJogo()}
+function fechaCaderno(){if(!pausado)return;pausado=olhouMapa=false;CTRL.pede=null;$('caderno').hidden=true;$('jogo').classList.remove('lendo','caderno');for(const k in teclas)teclas[k]=0;limpaToques();chaveHud='';som('papel');if(naCapa()){aba='mapa';escolheItem(escolhido,true)}else cv.focus({preventScroll:true});guardaJogo()}
 function viraFolha(q){
  if(q!==aba)CTRL.pede=null;aba=q;const n=$('abas');n.textContent='';
- for(const[id,t]of ABAS){const b=el('button','aba',t);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',id===q);b.tabIndex=id===q?0:-1;b.addEventListener('click',()=>{if(id!==aba){som('papel');viraFolha(id)}});n.append(b);if(id===q)b.focus({preventScroll:true})}
- n.children[ABAS.findIndex(a=>a[0]===q)]?.scrollIntoView({block:'nearest',inline:'center'});
+ for(const[id,t]of abasDe()){const b=el('button','aba',t);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',id===q);b.tabIndex=id===q?0:-1;b.addEventListener('click',()=>{if(id!==aba){som('papel');viraFolha(id)}});n.append(b);if(id===q)b.focus({preventScroll:true})}
+ n.children[abasDe().findIndex(a=>a[0]===q)]?.scrollIntoView({block:'nearest',inline:'center'});
  const f=$('folha');f.textContent='';f.className='f-'+q;f.scrollTop=0;PAGINAS[q](f);poeGuia();
 }
 const PAGINAS={
@@ -101,11 +103,15 @@ const PAGINAS={
   junta(f,el('h2','','Som'),chave('Som ligado','Desliga tudo de uma vez: música, barulhos e o som do lugar.',!AJUSTE.mudo,v=>poeMudo(!v)),faixa_('m','Música',AJUSTE.musica,v=>{AJUSTE.musica=v;volumeSom()}),faixa_('e','Barulhos',AJUSTE.sons,v=>{AJUSTE.sons=v;volumeSom();som('moeda')}),
    el('h2','','Tela'),chave('Luzes e calor','Brilho macio, água que ondula e calor que treme. Desligue se o jogo ficar lento.',LENTE.quer,v=>{AJUSTE.lente=v;ligaLente(v)}),chave('Tremor nas pancadas','A tela balança quando o golpe é forte.',AJUSTE.tremor,v=>{AJUSTE.tremor=v}),document.fullscreenEnabled?junta(el('div','fileira'),telaCheia()):null);
   folhaControle(f,chave);
-  const t=el('ul','comandos');for(const[a,b]of COMANDOS())junta(t,junta(el('li'),poeDica(el('b'),a),poeDica(el('span'),b)));junta(f,el('h2','','Comandos'),t);
+  const t=el('ul','comandos');for(const[a,b]of COMANDOS())junta(t,junta(el('li'),poeDica(el('b'),a),poeDica(el('span'),b)));junta(f,el('h2','','Comandos'),t);if(naCapa())return;
   const lv=el('div','fileira');for(const id of JA_LIDO()){const b=el('button','','“'+LIVRO[id].nome+'”');b.type='button';b.addEventListener('click',()=>reveFolheto(id));lv.append(b)}junta(f,el('h2','','Folhetos'),el('p','','Para ver outra vez uma história que já passou.'),lv);
   const rv=el('button','grande',lutando()?'No meio da luta não dá':'Voltar para a última rede');rv.type='button';rv.disabled=lutando();rv.addEventListener('click',()=>{fechaCaderno();quebraPote();escurece(28,()=>acordaNa(redes[cp].sala,'De volta na última rede.',240))});
   junta(f,el('h2','','Ficou preso?'),el('p','',leva?'Ele volta para a rede sem perder tostão nem cauda. Só o pote de mel não aguenta a viagem.':'Ele volta para a rede onde deitou por último, sem perder tostão nem cauda.'),rv);
   const z=el('button','grande','Começar tudo de novo');z.type='button';z.addEventListener('click',()=>{if(z.dataset.certo){fechaCaderno();zera();comecoDoComeco();return}z.dataset.certo=1;z.textContent='Tem certeza? Apaga tudo. Toque outra vez.'});junta(f,el('h2','','Do zero'),z);
+ },
+ creditos(f){
+  const l=el('ul','creditos');for(const[a,b]of[['Ideia e direção','Quem inventou este calango.'],['Teste','Os amigos, que jogaram cada versão e reclamaram na hora certa.'],['Desenho, música e programa','Tudo sai do código, sem imagem nem som pronto, com a ajuda de uma inteligência artificial.'],['Letras','Rye, de Nicole Fally, e Work Sans, de Wei Huang, as duas de uso livre.']])junta(l,junta(el('li'),el('b','',a),el('span','',b)));
+  junta(f,el('h2','','Quem fez'),l,el('h2','','De onde vem a história'),el('p','','As assombrações, a botija enterrada, o cordel, a xilogravura, o mamulengo, o bumba meu boi, a La Ursa e o forró são do povo, que conta, risca, canta e dança tudo isso há muito tempo. Aqui foi tudo pego emprestado, com respeito.'),el('p','','Quem conhece a história de outro jeito também está certo.'));
  }
 };
 /* o mesmo botão que fica fora do jogo, ao alcance de quem está no controle */
@@ -155,7 +161,7 @@ function zoomMapa(k){visao.z*=k;redesenha()}
 function teclaCaderno(e){
  const k=e.code;
  if(k==='Escape'||k==='KeyM'&&aba==='mapa'||k==='KeyI'&&aba==='caixa'){if(!e.repeat)fechaCaderno();return true}
- if(k==='KeyM'||k==='KeyI'){if(!e.repeat)viraFolha(k==='KeyM'?'mapa':'caixa');return true}
+ if(k==='KeyM'||k==='KeyI'){if(!e.repeat&&!naCapa())viraFolha(k==='KeyM'?'mapa':'caixa');return true}
  const alvo=e.target,emAba=alvo.classList?.contains('aba'),seta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]}[k];
  if(alvo.type==='range')return false;
  if(aba==='mapa'&&seta&&$('mc')){visao.x+=seta[0]*44*visao.dpr/visao.z;visao.y+=seta[1]*36*visao.dpr/visao.z;redesenha();return true}
