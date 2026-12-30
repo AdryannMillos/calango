@@ -16,7 +16,7 @@ Jogo 2D de exploração e luta com um calango nordestino, para o navegador. Java
 ```
 node monta.mjs                  # refaz docs/index.html (o jogo) e oficina.html (página de trabalho, fora do git)
 node testes/serve.mjs           # abre o jogo desta pasta em http://localhost:8123, para testar antes de publicar (/oficina: página de trabalho, com atalhos; /amostra/nome: ideia em conversa, guardada em amostras/, fora do git e do jogo)
-node testes/roda.mjs regras     # testes sem navegador: menos de um minuto
+node testes/roda.mjs regras     # testes sem navegador: uns dois minutos
 node testes/roda.mjs            # todos os testes, poucos por vez e com prioridade baixa
 node testes/roda.mjs salva fins1   # só os que pedir; a saída fica em testes/saida/r/
 node testes/comeco.mjs                     # o começo jogado com as teclas de verdade, do zero até ganhar a caixa (FOTOS=1 guarda uma foto de cada passo)
@@ -24,12 +24,14 @@ node testes/duelo.mjs onca,boi 12 .35      # jogador automático contra chefes: 
 node testes/alvo.mjs 1/4                   # o que se vê do golpe contra o que ele acerta
 node testes/presos.mjs 1/4 nada            # existe lugar de onde não se sai sem poder nenhum?
 node testes/travado.mjs 1/4                # e com qualquer mistura de poderes? (demora; são quatro partes, uma de cada vez: com o computador ocupado a busca fica sem tempo e marca "?")
+node testes/bolsos.mjs                     # grupo de salas de onde não se volta ao Terreiro, no começo do jogo ("tudo 1/2": com todas as misturas de poderes; PULO=.96: com o pulo mais fraco)
+node testes/menu.mjs teclas                # o menu da capa, com o que a pessoa usa de verdade (teclas, mouse, toque, controle)
 node testes/ondas.mjs "rojao=cola,cola=rojao"   # em que ordem os poderes aparecem, e se todo lugar é alcançável (troca prêmios só na simulação)
 node testes/macaco.mjs 1/4                 # teclas à toa em todas as salas: ele entra na pedra, sai do mundo, alguma conta quebra?
 node testes/atoa.mjs 7 60 celular          # o mesmo na página de verdade: teclas, cliques, toques, caderno e recargas sem ordem (semente, segundos)
-node testes/dinheiro.mjs                   # quanto dinheiro o jogo dá contra quanto ele cobra
+node testes/dinheiro.mjs                   # quanto dinheiro o jogo dá, contando os presentes, contra quanto ele cobra
 node testes/travas.mjs                     # pontinha de pedra que segura o passo ou a caixa que desliza, no mapa inteiro
-node testes/chegada.mjs 66                 # alguém bate no calango assim que ele entra numa sala?
+node testes/chegada.mjs 66                 # alguém bate no calango assim que ele entra numa sala, a pé ou de caminhão?
 node testes/pintado.mjs 1/3                # tudo que segura e depois some (porteira, assoalho podre, parede rachada) está desenhado?
 node testes/suave.mjs b9:4 b1:20           # o jogo dá soquinho enquanto as salas em volta são pintadas?
 node testes/foto.mjs saida.jpg v1:52,17 r:24,14   # foto do que se vê em cada lugar (sala:x,y em blocos)
@@ -60,7 +62,7 @@ Os testes de tela precisam do Chrome ou do Edge (`CHROME=caminho` se ele não ac
 | `13f1-mobs`, `13g`, `13h-gente` | comportamento dos bichos; placas e recados; personagens, vendas e sinetas |
 | `14*` | efeitos, chefes na tela, lente, xilogravura |
 | `15*` | a tela, as dicas de botão, o maestro, os folhetos, a viagem de caminhão, os finais |
-| `16*` | mapa, caderno, controle de videogame |
+| `16*` | mapa, caderno, controle de videogame, menu da capa (`16d-menu`) |
 | `17*` | só da oficina, não vão para o jogo |
 | `18-inicio` | teclado, toque, progresso guardado, começo |
 
@@ -82,6 +84,8 @@ Nomes que aparecem em todo lugar: `p` é o calango, `cur` a sala de agora, `SALA
 
 **Fases**
 - De todo lugar se sai, com os poderes que a pessoa tem naquela hora. Poder que abre caminho nunca pode ser preciso para voltar (`presos.mjs`, com `nada` ou com a lista de poderes; `travado.mjs` confere todas as misturas, porque a pessoa pode pular um chefe e ir longe sem o poder dele).
+- Sair de uma sala para outra igualmente fechada não é sair: o `bolsos.mjs` confere se de cada porta dá para voltar ao Terreiro.
+- Degrau de subida tem até 3 blocos. O pulo inteiro sobe 3,8: um de 4 parece que dá, e não dá. Se é para ficar fora do alcance, que se veja de longe (5 ou mais).
 - O caminho obrigatório ensina aos poucos. O difícil é opcional.
 - Nada de quicar em espinho no caminho obrigatório, nem bola de espinho por cima de passagem que já tem espinho embaixo.
 - Por onde se sobe tem de ser óbvio. Toda moeda tem de dar para pegar sem malabarismo.
@@ -95,7 +99,14 @@ Nomes que aparecem em todo lugar: `p` é o calango, `cur` a sala de agora, `SALA
 - Rótulo grande cabe na frente e nas costas; pequeno, nos lados. O texto do rótulo, do par e da promessa diz exatamente o que o jogo faz (`rotulos.mjs`, `juras.mjs`).
 - Promessa quebrada se tenta de novo, sem castigo. O que se ganha com ela é para sempre.
 - Uma moeda vale um tostão. Uma passada pelo jogo dá entre 1,2 e 1,8 vez o que há para comprar (`dinheiro.mjs`).
+- Moeda é achado, não enfeite: um ou dois trios por sala, onde foi preciso procurar.
+- Sineta fica dentro da região, numa sala com rede, nunca na entrada, e funciona também para quem ainda não conhece Seu Barrica.
 - Chegou uma queixa: conserte e procure o mesmo problema no mapa inteiro.
+
+**Capa**
+- O jogo abre no menu: Continuar, Novo jogo, Ajustes e Créditos. Há sempre um item escolhido, e seta, mouse, dedo e controle mexem na mesma marca. Mudou o menu, confira com `menu.mjs` e em tela pequena.
+- Novo jogo com partida guardada pergunta antes de apagar, com Voltar já escolhido.
+- Nos créditos não entra nome de ninguém sem a pessoa pedir.
 
 **Textos**
 - Português do sertão, frase curta, humor seco. Cordel tem métrica (sete sílabas) e rima.
@@ -104,13 +115,13 @@ Nomes que aparecem em todo lugar: `p` é o calango, `cur` a sala de agora, `SALA
 - Texto novo passa por `cortados.mjs`, em tela de computador e de celular.
 
 **Progresso guardado**
-- Fica no navegador (`progresso()` e `repoe()` em `18-inicio.js`). Nome de sala, item ou sineta que muda precisa de tradução na hora de abrir uma partida antiga: ninguém pode perder o que já fez. (As partidas dos protótipos foram a exceção: o dono do jogo autorizou apagar, e a gaveta velha é esvaziada ao abrir.)
+- Fica no navegador (`progresso()` e `repoe()` em `18-inicio.js`). Nome de sala, item ou sineta que muda precisa de tradução na hora de abrir uma partida antiga: ninguém pode perder o que já fez. (As partidas dos protótipos foram a exceção: o dono do jogo autorizou apagar, e a gaveta velha é esvaziada ao abrir.) Exemplo: `SINETA_MUDOU`, em `18-inicio.js`.
 - O que se ganha tem de estar lá quando o jogo é fechado e aberto de novo. O `salva.mjs antigas` guarda uma partida com tudo o que existe e confere; conjunto novo em `progresso()` entra na lista dele.
 
 ## O que costuma pegar
 
 - Boneco muito maior que o calango para o jogo na primeira vez que aparece. Ponha o tamanho dele em `PONTOS_DE` (`09-boneco.js`) e deixe pronto na porta da sala (`CUSTOSOS`, em `14e0-molde.js`).
-- Moeda nova em sala antiga vai em `ouro2`: a partida guardada conta as moedas pela ordem.
+- Moeda nova em sala antiga vai em `ouro2`: a partida guardada conta as moedas pela ordem. Moeda ou cofrinho que sai vira `-` na lista, para a conta dos outros não mudar.
 - Saída pelo teto pede uma prateleira bem debaixo da abertura. Mexeu nas prateleiras de uma sala, rode `ondas.mjs` e veja se as salas continuam aparecendo na mesma ordem.
 - Todos os arquivos dividem os mesmos nomes. Antes de criar uma função ou constante, procure se o nome já existe. Desenhos em `BI` também não podem repetir nome. O `nomes.mjs` confere, no jogo e na oficina.
 - A primeira vez que o navegador desenha de um jeito novo (risco em degradê, imagem com largura quebrada), a placa de vídeo para por um quarto de segundo, até quando quem pinta é o ajudante. Prefira forma cheia; o que não der para trocar vai em `ensaiaFase` (`14c-fase.js`), que roda atrás da tela de abertura.

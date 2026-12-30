@@ -28,7 +28,7 @@ O Engenho é a casa das assombrações do Nordeste: Papa-Figo, Num-se-pode, Pern
 
 A vida dele são mosquinhas dentro da caixa. Rótulos achados pelo sertão se colam na frente, nos lados e nas costas dela, e mudam o jeito de lutar; alguns combinam. No cruzeiro do Mirante, ele pode fazer promessa: cumpriu, o prêmio fica para sempre.
 
-O jogo guarda sozinho, no próprio navegador, até onde você chegou.
+O jogo guarda sozinho, no próprio navegador, até onde você chegou. Na volta, é só escolher Continuar no menu.
 
 ## Comandos
 
